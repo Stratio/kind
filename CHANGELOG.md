@@ -9,6 +9,16 @@ All notable changes to this project will be documented in this file.
   upgrade page (EKS MachineDeployments must be migrated on 0.9.x first, IAM step and permissions, one cluster-autoscaler with provider `aws`, `keos.yaml` mount for `ecr_pull_through.py`, orphan control-plane Node/etcd member cleanup on Azure);
   operations manual (MachinePool annotation, min/max edit rejections, cluster-autoscaler logs per provider);
   `iam:UpdateAssumeRolePolicy` in the temporary AWS policy, `Microsoft.Compute/disks/delete` in the Azure workers role, offline cluster-autoscaler and azurefile-csi-driver 1.35.11 images
+* [PLT-5520] Azure: the azurefile-csi-driver controller no longer runs on control-plane nodes, where the cloud config's
+  user-assigned identity (the nodes identity) is not assigned and provisioning fails with `Identity not found`. `create cluster`
+  sets `controller.tolerations: {}` in the chart values, as for azuredisk-csi-driver; `upgrade-provisioner.py` sets the same
+  value on the release's current values and never skips the azurefile-csi-driver chart, which stays at the same version.
+* [PLT-5510] `upgrade-provisioner.py` with Capsule 1.0.x, which generates its webhooks from `CapsuleConfiguration default`
+  (`spec.admission`): the system namespaces are excluded from Capsule's namespace webhooks there, and the original
+  `objectSelector` of each one is put back at the end; Capsule 0.x keeps its webhook configurations as before.
+  On EKS the exclusion stays until the EKS add-ons, which EKS updates after the `k8s_version` bump, are ACTIVE: the
+  script now waits for every add-on of the `AWSManagedControlPlane` to be ACTIVE at its version and the control plane
+  Ready (30 min), and fails naming the add-on and its issue otherwise. The backup also saves `CapsuleConfiguration default`.
 * [PLT-5145] `upgrade-providers.py` migrates clusters without a private registry: CAPI, CAPA and CAPZ keep the images of
   their manifests and CAPG comes from `<keos_registry>/stratio`, as `create cluster` does; new `--private` flag, as in
   `upgrade-provisioner.py`, to take every provider from the `keos_registry`. It stops before any change only when the
@@ -17,7 +27,7 @@ All notable changes to this project will be documented in this file.
   image tag an earlier run already set in `00-cluster-operator-helm-chart-default-values` and goes on with the HelmRelease.
 * [PLT-5299] GKE: CAPG `1.13.1-0.1.0-M2` on create and as the `upgrade-providers.py` target; the upgrade image ships the CAPG
   `1.6.1-0.4.3` manifests (the version clusters created with 0.9.9 run) and uses it in its `clusterctl` local repository.
-  `DEPENDENCIES`/`docs/images` pin the next milestones, `cloud-provisioner` 0.10.0-m.10 (0.10.0-m.9 was cut still pinning m.8) and `cluster-operator` 0.8.0-m.3,
+  `DEPENDENCIES`/`docs/images` pin the next milestones, `cloud-provisioner` 0.10.0-m.13 (0.10.0-m.9 was cut still pinning m.8, 0.10.0-m.11 still pinning m.10) and `cluster-operator` 0.8.0-m.3,
   which `upgrade-providers.py` and `upgrade-provisioner.py` install by default.
 * [PLT-5145] Latest versions compatible with Kubernetes 1.37 on every provider and minor (1.35, 1.36, 1.37), `create cluster` and `upgrade-provisioner.py`:
   Cluster API, kubeadm providers and `clusterctl` v1.13.6 → v1.13.8; CAPA and `clusterawsadm` v2.13.0 → v2.13.1; CAPZ v1.26.1 → v1.26.2 (bundled ASO v2.18.0);
