@@ -415,7 +415,7 @@ NOTE: El parámetro `ecr_pull_through_cache_enabled` es una configuración _day-
 
 ==== Imagen de _cluster-autoscaler_
 
-Con `deploy_autoscaler: true`, _Stratio Cloud Provisioner_ instala _cluster-autoscaler_ en EKS y en Azure no gestionado. En EKS, _cluster-autoscaler_ usa el proveedor `aws` y requiere `spec.security.aws.create_iam: true`. Con ese valor, _Stratio Cloud Provisioner_ asocia la política IAM de _cluster-autoscaler_ al _role_ `eks-nodegroup` de los nodos.
+Con `deploy_autoscaler: true`, _Stratio Cloud Provisioner_ instala _cluster-autoscaler_ en EKS y en Azure no gestionado. En EKS, _cluster-autoscaler_ usa el proveedor `aws`. Con `spec.security.aws.create_iam: true`, _Stratio Cloud Provisioner_ asocia la política IAM de _cluster-autoscaler_ al _role_ `eks-nodegroup` de los nodos. Con `create_iam: false`, el _role_ `eks-nodegroup.cluster-api-provider-aws.sigs.k8s.io` ya debe tener asociadas las políticas `cluster-autoscaler.cluster-api-provider-aws.sigs.k8s.io` y `AmazonEBSCSIDriverPolicy`. Si falta alguna, la validación del descriptor falla e indica cuáles.
 
 La imagen depende de la versión de Kubernetes del _cluster_ y del registro:
 
@@ -736,11 +736,6 @@ Los parámetros de la fase del _keos-installer_ se indicarán en este apartado.
 |_Flavour_ de instalación que indica el tamaño del _cluster_ y su resiliencia. Por defecto, es "production".
 |development
 |Sí
-
-|_version_
-|Versión del _keos-installer_.
-|1.0.0
-|No
 |===
 
 === Ejemplo de descriptor
