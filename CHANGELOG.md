@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file.
 
+## 0.9.11 (upcoming)
+
+* [fix-documentacion] Docs (known issues): the cluster-autoscaler entry no longer limits EKS to clusters upgraded from 0.7.
+  It affects the EKS _MachinePool_ groups and the _MachineDeployment_ groups not yet migrated, and the condition is a
+  node after the last cluster-autoscaler restart.
+
 ## 0.9.10 (2026-11-27)
 
 * [PLT-5557] The cloud-provisioner and cloud-provisioner-upgrade images download the CAPG manifests (`metadata.yaml`,
