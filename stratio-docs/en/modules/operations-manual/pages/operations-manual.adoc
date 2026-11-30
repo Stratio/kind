@@ -323,70 +323,70 @@ NOTE: On unmanaged Azure, there will be a _MachineHealthCheck_ for the _control-
 
 ==== Fault tolerance test on a node
 
-If a node fails, a controller detects it and replaces it: it deletes it and creates another node in the same group, ensuring it maintains the same characteristics.
+When a node fails, a controller detects it and replaces it: it removes it and creates another node in the same group, so the new node retains the same characteristics.
 
-To simulate a failure on a virtual machine, delete it from the cloud provider's web console.
+To simulate a virtual machine failure, remove it from the cloud provider's web console.
 
-The recovery of the node comprises the following phases and estimated times (which may vary according to the provider and the flavor):
+The recovery of the node goes through the following phases, with these estimated times (which can vary according to the provider and the flavor):
 
 [source,text]
 ----
 . Terminate VM from console: 0s
 . New VM is Provisioning: 50s
-. Old Machine is Deleted & the new one is Provisioned: 1m5s
+. Old Machine is Deleted & the new one is Provisioned: 1m 5s
 . New Machine is Running & new k8s node is NotReady: 1m 50s
 . New k8s node is Ready: 2m
 ----
 
-NOTE: En Azure no gestionado, si el nodo reemplazado es del _control-plane_, actualiza después su _GlobalNetworkPolicy_. Consulta la <<azure-sustitucion-control-plane,sustitución de nodos del _control-plane_ en Azure no gestionado>>.
+NOTE: In unmanaged Azure, when the replaced node is of the _control-plane_, update the _GlobalNetworkPolicy_ of the _control-plane_ afterward. See the <<azure-sustitucion-control-plane, replacement of _control-plane_ nodes in unmanaged Azure>>.
 
-[[azure-sustitucion-control-plane]]
-=== Sustitución de nodos del _control-plane_ en Azure no gestionado
+[#azure-sustitucion-control-plane]
 
-En Azure no gestionado, los nodos del _control-plane_ se sustituyen en estos casos:
+=== Replacement of _control-plane_ nodes in unmanaged Azure
 
-* Cuando el _MachineHealthCheck_ del _control-plane_ reemplaza un nodo que ha fallado.
-* Cuando cambias en el _KeosCluster_ el tamaño, la imagen o los discos del _control-plane_. Son los campos `size`, `node_image`, `root_volume`, `cri_volume`, `etcd_volume` y `extra_volumes`, y el cambio sustituye todos los nodos del _control-plane_, uno a uno.
-* Cuando actualizas la versión de Kubernetes.
+In unmanaged Azure, the _control-plane_ nodes are replaced in these cases:
 
-La instalación de _Stratio KEOS_ crea la _GlobalNetworkPolicy_ `allow-all-traffic-from-control-plane`. Esta política permite el tráfico que sale de los nodos del _control-plane_ a partir de dos IP por nodo: la IP interna y la IP de túnel de Calico.
+* When the _MachineHealthCheck_ of the _control-plane_ replaces a node that has failed.
+* When the size, the image, or the disks of the _control-plane_ are changed in the _KeosCluster_ (fields `size`, `node_image`, `root_volume`, `cri_volume`, `etcd_volume`, and `extra_volumes`). This change replaces all the _control-plane_ nodes, one by one.
+* When the Kubernetes version is updated.
 
-La política no se actualiza sola. Un nodo nuevo recibe otra IP de túnel y su tráfico hacia los _pods_ de otros nodos deja de estar permitido. Por ejemplo, su _API Server_ no alcanza los _webhooks_ de admisión que se ejecutan en otros nodos.
+The installation of _Stratio KEOS_ creates the `allow-all-traffic-from-control-plane` _GlobalNetworkPolicy_. This policy allows the outbound traffic from the _control-plane_ nodes and identifies each node through two IP addresses: its internal IP and its Calico tunnel IP.
 
-Por eso, **cada vez que se sustituya un nodo del _control-plane_, regenera la política con las IP de los nodos actuales**.
+The policy is not updated automatically. When a new node receives a different tunnel IP, its traffic to the pods on other nodes is no longer allowed. For example, its API Server does not receive the admission webhooks that run on other nodes.
 
-NOTE: Si actualizas la versión de Kubernetes con `upgrade-provisioner.py`, el proceso abre la política antes de actualizar el _control-plane_ y la regenera al terminar. No tienes que hacerlo tú.
+For this reason, *each time a _control-plane_ node is replaced, the policy is regenerated with the IPs of the current nodes*.
 
-==== Cambio planificado del _control-plane_
+NOTE: When the Kubernetes version is updated with `upgrade-provisioner.py`, the process opens the policy before updating the _control-plane_ and regenerates it when it finishes, so this does not need to be done manually.
 
-Antes de cambiar el _control-plane_ en el _KeosCluster_, abre la política al rango de IP de Calico. Así, los nodos nuevos tienen acceso desde que se unen al _cluster_.
+==== Planned change of the _control-plane_
 
-CAUTION: Mientras la política esté abierta, permite el tráfico desde cualquier _pod_ del _cluster_ hacia todos los _pods_. Regenérala en cuanto termine la sustitución.
+Before changing the _control-plane_ in the _KeosCluster_, open the policy for the Calico IP range. In this way, the new nodes have access from the time they join the cluster.
 
-. Guarda una copia de la política actual:
+CAUTION: While the policy is open, it allows traffic from any pod in the cluster to all the pods. Regenerate it as soon as the replacement finishes.
+
+. Save a copy of the current policy:
 +
 [source,bash]
 ----
 kubectl get globalnetworkpolicies.crd.projectcalico.org allow-all-traffic-from-control-plane -o yaml > allow-all-traffic-from-control-plane-backup.yaml
 ----
 
-. Consulta el rango de IP de Calico:
+. Check the Calico IP range:
 +
 [source,bash]
 ----
 kubectl get ippools.crd.projectcalico.org -o custom-columns=NAME:.metadata.name,CIDR:.spec.cidr
 ----
 
-. Añade ese rango a la política. Sustituye `<cidr_calico>` por el valor de la columna `CIDR`:
+. Add that range to the policy. Replace `<cidr_calico>` with the value of the `CIDR` column:
 +
 [source,bash]
 ----
 kubectl patch globalnetworkpolicies.crd.projectcalico.org allow-all-traffic-from-control-plane --type json -p '[{"op":"add","path":"/spec/ingress/0/source/nets/-","value":"<cidr_calico>"}]'
 ----
 
-. Aplica el cambio en el _KeosCluster_ con `kubectl patch`.
-
-. Espera a que el _KeosCluster_ vuelva a estar listo (`ready: true`) y a que todos los nodos del _control-plane_ estén _Ready_:
+. Apply the change in the _KeosCluster_ with `kubectl patch`.
+. Wait for the _KeosCluster_ to be ready again (`ready: true`) and for all the _control-plane_ nodes to be _Ready_:
 +
 [source,bash]
 ----
@@ -394,21 +394,22 @@ kubectl -n cluster-<cluster_name> get keoscluster <cluster_name> --subresource=s
 kubectl get nodes -l node-role.kubernetes.io/control-plane=
 ----
 
-. <<azure-regenerar-politica-control-plane,Regenera la política con los nodos actuales>>.
+. <<azure-regenerar-politica-control-plane, Regenerate the policy with the current nodes>>.
 
-[[azure-regenerar-politica-control-plane]]
-==== Regenerar la política con los nodos actuales
+[#azure-regenerar-politica-control-plane]
 
-Sigue estos pasos cuando todos los nodos del _control-plane_ estén _Ready_. Sirven tanto después de un cambio planificado como después de que el _MachineHealthCheck_ reemplace un nodo.
+==== Regenerate the policy with the current nodes
 
-. Guarda los nodos del _control-plane_ en un fichero:
+Follow these steps when all the _control-plane_ nodes are _Ready_. They apply both after a planned change and after the _MachineHealthCheck_ replaces a node.
+
+. Save the _control-plane_ nodes to a file:
 +
 [source,bash]
 ----
 kubectl get nodes -l node-role.kubernetes.io/control-plane= -o json > cp-nodes.json
 ----
 
-. Comprueba que todos los nodos tienen IP de túnel de Calico:
+. Check that all the nodes have a Calico tunnel IP:
 +
 [source,bash]
 ----
@@ -416,34 +417,34 @@ jq '.items | length' cp-nodes.json
 jq '[.items[].metadata.annotations | select(has("projectcalico.org/IPv4VXLANTunnelAddr") or has("projectcalico.org/IPv4IPIPTunnelAddr"))] | length' cp-nodes.json
 ----
 +
-*Salida esperada:* el mismo número en los dos comandos. Si no coincide, espera unos minutos y repite desde el paso 1.
+*Expected output:* the same number in both commands. If they don't match, wait a few minutes and repeat from step 1.
 
-. Genera el cambio de la política. Por cada nodo, incluye su IP de túnel y su IP interna con máscara `/32`:
+. Generate the file with the policy change. The command includes, for each node, its tunnel IP and its internal IP with the `/32` mask:
 +
 [source,bash]
 ----
 jq '{spec:{order:0,selector:"all()",ingress:[{action:"Allow",source:{nets:[.items[] | (((.metadata.annotations["projectcalico.org/IPv4VXLANTunnelAddr"] // .metadata.annotations["projectcalico.org/IPv4IPIPTunnelAddr"]) // empty) + "/32"), (.status.addresses[] | select(.type=="InternalIP") | .address + "/32")]}}]}}' cp-nodes.json > gnp-patch.json
 ----
 
-. Prueba el cambio sin aplicarlo:
+. Test the change without applying it:
 +
 [source,bash]
 ----
 kubectl patch globalnetworkpolicies.crd.projectcalico.org allow-all-traffic-from-control-plane --type merge --patch-file gnp-patch.json --dry-run=server -o jsonpath='{.spec.ingress[0].source.nets}'
 ----
 +
-*Salida esperada:* las IP del fichero `gnp-patch.json`, sin las de los nodos que ya no existen.
+*Expected output:* the IPs of the `gnp-patch.json` file, without those of the nodes that no longer exist.
 
-. Aplica el cambio:
+. Apply the change:
 +
 [source,bash]
 ----
 kubectl patch globalnetworkpolicies.crd.projectcalico.org allow-all-traffic-from-control-plane --type merge --patch-file gnp-patch.json
 ----
 +
-El cambio sustituye la lista completa de IP. Si abriste la política antes de un cambio planificado, también la cierra.
+The change replaces the complete list of IP addresses. When the policy was opened before a planned change, this step also closes it.
 
-. Comprueba etcd como se indica en la <<verificacion-etcd,verificación de etcd>>.
+. Check the status of etcd as indicated in the <<verificacion-etcd, verification of etcd>>.
 
 === Static scaling
 
