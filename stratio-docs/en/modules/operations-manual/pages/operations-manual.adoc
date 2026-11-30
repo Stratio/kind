@@ -712,6 +712,7 @@ kubectl -n cluster-<cluster_name> patch KeosCluster <cluster_name> --type merge 
 NOTE: The controller provisions a new node of the worker group with the updated version and, once it is _Ready_ in Kubernetes, deletes a node with the previous version. This way, the configured number of nodes is guaranteed.
 
 [[verificacion-etcd]]
+
 ==== Verification of etcd
 
 One way to ensure etcd is correct after upgrading an unmanaged _control-plane_ is to open a terminal on any etcd pod, verify the cluster state, and compare the IP addresses of the registered members with those of the _control-plane_ nodes.
