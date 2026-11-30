@@ -14,6 +14,7 @@ All notable changes to this project will be documented in this file.
   user-assigned identity (the nodes identity) is not assigned and provisioning fails with `Identity not found`. `create cluster`
   sets `controller.tolerations: {}` in the chart values, as for azuredisk-csi-driver; `upgrade-provisioner.py` sets the same
   value on the release's current values and never skips the azurefile-csi-driver chart, which stays at the same version.
+<<<<<<< HEAD
 * [PLT-5510] `upgrade-provisioner.py` with Capsule 1.0.x, which generates its webhooks from `CapsuleConfiguration default`
   (`spec.admission`): the system namespaces are excluded from Capsule's namespace webhooks there, and the original
   `objectSelector` of each one is put back at the end; Capsule 0.x keeps its webhook configurations as before.
@@ -38,6 +39,24 @@ All notable changes to this project will be documented in this file.
   with the cloud-controller-manager/cloud-node-manager images v1.35.14, v1.36.11 and v1.37.5 per minor.
   Bootstrap image: Helm v3.22.1 with the `helm-s3` plugin pinned to v0.17.2, AWS CLI 2.41.1. Upgrade image: Helm v3.22.1 (same major as the bootstrap image),
   `kubectl` 1.37.2, `yq` v4.54.3, AWS CLI 2.41.1; the backup runs the `clusterctl-<CAPI version>` binary the image ships. Go 1.26.11. `DEPENDENCIES`/`docs/images` updated
+=======
+* [PLT-5180] Docs (installation, EKS): the `ecr_pull_through_cache_enabled` prerequisites now include the IAM policy that
+  MachinePool nodes need on the `eks-nodegroup` role (JSON and `aws iam create-policy`), how to set it with
+  `nodegroup_extra_policy_arn` (only with `create_iam: true`), and its ARN in the `clusterawsadm` example.
+* [PLT-5569] Docs (operations manual, GKE): MachinePools of autoscaled groups created with 0.9.9 or earlier lack the
+  `cluster.x-k8s.io/replicas-managed-by` annotation; the note says it does not affect autoscaling and how it is added.
+
+## 0.9.9 (2026-11-19)
+
+* [PLT-5299] Bump CAPG (`cluster-api-gcp-controller` image and its `metadata.yaml`/`infrastructure-components.yaml` manifests) 1.6.1-0.4.2 → 1.6.1-0.4.3 (Stratio/cluster-api-provider-gcp#54: zlib CVE-2026-4738 and Go vulnerabilities, Go 1.26.10, `golang.org/x/net` v0.60.0, `go.opentelemetry.io/otel` v1.45.0) in `DEPENDENCIES`, `docs/images`, both Dockerfiles, `pkg/commons/cluster.go` and the `CAPG` constant of `upgrade-provisioner.py`
+* EKS `upgrade-provisioner.py`: the second cluster-autoscaler (release `cluster-autoscaler-aws`, cloudProvider aws, for MachinePools)
+  now names its Deployment, ServiceAccount, Service, RBAC and PodDisruptionBudget `cluster-autoscaler-aws-cluster-autoscaler`,
+  the same names `create cluster` gives the cluster-autoscaler of EKS. The release, its ConfigMaps, lease and status ConfigMap keep
+  the name `cluster-autoscaler-aws`.
+* [PLT-5381] `upgrade-provisioner.py` (Azure): a worker group scaled to 0 nodes by the cluster-autoscaler no longer stops the upgrade.
+  The wait for each group's nodes at every Kubernetes step treated a group with no Node as not converged and failed after its timeout;
+  a group whose desired and current replicas are 0 is now converged once its MachineDeployment is.
+>>>>>>> 31a50736 ([PLT-5569] Docs 0.9: MachinePools de GKE sin la anotación replicas-managed-by (#1095))
 * [PLT-5382] GKE with `logging_config` on: GKE's `event-exporter` pod (kube-system) is added to the `allow-traffic-to-gcp-imds-capg`
   GlobalNetworkPolicy. The `deny-all-traffic-to-gcp-imds` policy blocked its call to the metadata server, so the pod crash-looped
   as soon as it restarted after the policy was applied and the upgrade pod health check stopped there. New clusters get it from

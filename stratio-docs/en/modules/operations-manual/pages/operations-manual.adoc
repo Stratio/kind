@@ -436,6 +436,33 @@ spec:
       ...
 ----
 
+<<<<<<< HEAD
+=======
+NOTE: In EKS, the _MachinePool_ objects with `min_size` and `max_size` carry the `cluster.x-k8s.io/replicas-managed-by` annotation, which leaves the number of replicas to the cluster-autoscaler. Do not remove it: without it, CAPA may send EKS an outdated replica count.
+
+[NOTE]
+====
+On GKE, the _MachinePools_ of groups with `min_size` and `max_size` created with _Stratio Cloud Provisioner_ 0.9.9 or earlier do not include this annotation. Its absence does not affect the autoscaling. _cluster-operator_ adds it when `quantity`, `min_size`, or `max_size` of the group is changed in the _KeosCluster_. It can also be added with this command:
+
+[source,bash]
+----
+kubectl -n cluster-<cluster-name> annotate machinepool <machinepool> cluster.x-k8s.io/replicas-managed-by=external-autoscaler
+----
+
+====
+
+NOTE: In EKS, the cluster rejects a change of `min_size`, `max_size`, or `quantity` in a _MachinePool_ group in these cases:
+
+* The EKS nodegroup is not in `ACTIVE` state (for example, because it has an in-progress change made from the console or from the AWS CLI).
+* The desired size of the nodegroup does not yet match that of its Auto Scaling group. This happens for a few minutes after each cluster-autoscaler change.
+* Any nodegroup is left with a minimum above its number of nodes or with a maximum below it. That number of nodes is the one the new `quantity` sets if you change it; otherwise, it is the current one.
+* The cluster cannot query AWS with its credentials.
+
+In the first two cases, repeat the change after a few minutes.
+
+NOTE: cluster-autoscaler may not scale a group from zero after changing its labels or its taints. See the xref:ROOT:known-issues.adoc#cluster-autoscaler-grupo-sin-nodos-etiquetas-taints[known issue and its solution].
+
+>>>>>>> 31a50736 ([PLT-5569] Docs 0.9: MachinePools de GKE sin la anotación replicas-managed-by (#1095))
 ==== Test
 
 To test the autoscaling, a _Deployment_ can be created with enough replicas so that they cannot be scheduled on the current nodes:

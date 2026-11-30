@@ -436,6 +436,33 @@ spec:
       ...
 ----
 
+<<<<<<< HEAD
+=======
+NOTE: En EKS, los _MachinePool_ con `min_size` y `max_size` llevan la anotación `cluster.x-k8s.io/replicas-managed-by`, que deja el número de réplicas en manos de _cluster-autoscaler_. No la quites: sin ella, CAPA puede enviar a EKS un número de réplicas desfasado.
+
+[NOTE]
+====
+En GKE, los _MachinePool_ de grupos con `min_size` y `max_size` creados con _Stratio Cloud Provisioner_ 0.9.9 o anterior no incluyen esta anotación. Su ausencia no afecta al autoescalado. _cluster-operator_ la añade cuando cambias `quantity`, `min_size` o `max_size` del grupo en el _KeosCluster_. También puedes añadirla con este comando:
+
+[source,bash]
+----
+kubectl -n cluster-<nombre-cluster> annotate machinepool <machinepool> cluster.x-k8s.io/replicas-managed-by=external-autoscaler
+----
+
+====
+
+NOTE: En EKS, el _cluster_ rechaza un cambio de `min_size`, `max_size` o `quantity` en un grupo _MachinePool_ en estos casos:
+
+* El _nodegroup_ de EKS no está en estado `ACTIVE` (por ejemplo, porque tiene en curso un cambio hecho desde la consola o desde la CLI de AWS).
+* El tamaño deseado del _nodegroup_ aún no coincide con el de su _Auto Scaling group_. Ocurre durante unos minutos después de cada cambio de _cluster-autoscaler_.
+* Algún _nodegroup_ se queda con un mínimo por encima de su número de nodos o con un máximo por debajo de él. Ese número de nodos es el que fija la nueva `quantity` si la cambias; si no, el actual.
+* El _cluster_ no puede consultar AWS con sus credenciales.
+
+En los dos primeros casos, repite el cambio pasados unos minutos.
+
+NOTE: Puede que _cluster-autoscaler_ no escale un grupo desde cero después de cambiar sus etiquetas o sus _taints_. Consulta el xref:ROOT:known-issues.adoc#cluster-autoscaler-grupo-sin-nodos-etiquetas-taints[problema conocido y su solución].
+
+>>>>>>> 31a50736 ([PLT-5569] Docs 0.9: MachinePools de GKE sin la anotación replicas-managed-by (#1095))
 ==== Prueba
 
 Para probar el autoescalado, se puede crear un _Deployment_ con suficientes réplicas de modo que no se puedan ejecutar en los nodos actuales:
