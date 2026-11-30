@@ -352,9 +352,9 @@ En Azure no gestionado, los nodos del _control-plane_ se sustituyen en estos cas
 
 La instalación de _Stratio KEOS_ crea la _GlobalNetworkPolicy_ `allow-all-traffic-from-control-plane`. Esta política permite el tráfico saliente desde los nodos del _control-plane_ e identifica cada nodo mediante dos direcciones IP: su IP interna y su IP de túnel de Calico.
 
-La política no se actualiza automáticamente. Cuando un nodo nuevo recibe otra IP de túnel, su tráfico hacia los _pods_ de otros nodos deja de estar permitido. Por ejemplo, su _API Server_ no recibe los _webhooks_ de admisión que se ejecutan en otros nodos.
+La política no se actualiza automáticamente. Cuando un nodo nuevo recibe otra IP de túnel, su tráfico hacia los _pods_ de otros nodos deja de estar permitido. Por ejemplo, su _API Server_ no alcanza los _webhooks_ de admisión que se ejecutan en otros nodos.
 
-Por eso, *cada vez que se sustituya un nodo del _control-plane_, se regenera la política con las IP de los nodos actuales*.
+Por eso, *cada vez que se sustituya un nodo del _control-plane_, regenera la política con las IP de los nodos actuales*.
 
 NOTE: Si actualizas la versión de Kubernetes con `upgrade-provisioner.py`, el proceso abre la política antes de actualizar el _control-plane_ y la regenera al finalizar, así que no tienes que hacerlo manualmente.
 

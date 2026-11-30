@@ -323,9 +323,9 @@ NOTE: On unmanaged Azure, there will be a _MachineHealthCheck_ for the _control-
 
 ==== Fault tolerance test on a node
 
-When a node fails, a controller detects it and replaces it: it removes it and creates another node in the same group, so the new node retains the same characteristics.
+When a node fails, a controller detects it and replaces it: it deletes it and creates another node in the same group, so the new node retains the same characteristics.
 
-To simulate a virtual machine failure, remove it from the cloud provider's web console.
+To simulate a virtual machine failure, delete it from the cloud provider's web console.
 
 The recovery of the node goes through the following phases, with these estimated times (which can vary according to the provider and the flavor):
 
@@ -347,16 +347,16 @@ NOTE: In unmanaged Azure, when the replaced node is of the _control-plane_, upda
 In unmanaged Azure, the _control-plane_ nodes are replaced in these cases:
 
 * When the _MachineHealthCheck_ of the _control-plane_ replaces a node that has failed.
-* When the size, the image, or the disks of the _control-plane_ are changed in the _KeosCluster_ (fields `size`, `node_image`, `root_volume`, `cri_volume`, `etcd_volume`, and `extra_volumes`). This change replaces all the _control-plane_ nodes, one by one.
-* When the Kubernetes version is updated.
+* When you change the size, the image, or the disks of the _control-plane_ in the _KeosCluster_ (fields `size`, `node_image`, `root_volume`, `cri_volume`, `etcd_volume`, and `extra_volumes`). This change replaces all the _control-plane_ nodes, one by one.
+* When you upgrade the Kubernetes version.
 
 The installation of _Stratio KEOS_ creates the `allow-all-traffic-from-control-plane` _GlobalNetworkPolicy_. This policy allows the outbound traffic from the _control-plane_ nodes and identifies each node through two IP addresses: its internal IP and its Calico tunnel IP.
 
-The policy is not updated automatically. When a new node receives a different tunnel IP, its traffic to the pods on other nodes is no longer allowed. For example, its API Server does not receive the admission webhooks that run on other nodes.
+The policy is not updated automatically. When a new node receives a different tunnel IP, its traffic to the pods on other nodes is no longer allowed. For example, its API Server cannot reach the admission webhooks that run on other nodes.
 
-For this reason, *each time a _control-plane_ node is replaced, the policy is regenerated with the IPs of the current nodes*.
+For this reason, *each time a _control-plane_ node is replaced, regenerate the policy with the IPs of the current nodes*.
 
-NOTE: When the Kubernetes version is updated with `upgrade-provisioner.py`, the process opens the policy before updating the _control-plane_ and regenerates it when it finishes, so this does not need to be done manually.
+NOTE: When you upgrade the Kubernetes version with `upgrade-provisioner.py`, the process opens the policy before updating the _control-plane_ and regenerates it when it finishes, so you don't need to do it manually.
 
 ==== Planned change of the _control-plane_
 
@@ -442,7 +442,7 @@ kubectl patch globalnetworkpolicies.crd.projectcalico.org allow-all-traffic-from
 kubectl patch globalnetworkpolicies.crd.projectcalico.org allow-all-traffic-from-control-plane --type merge --patch-file gnp-patch.json
 ----
 +
-The change replaces the complete list of IP addresses. When the policy was opened before a planned change, this step also closes it.
+The change replaces the complete list of IP addresses. If you opened the policy before a planned change, this step also closes it.
 
 . Check the status of etcd as indicated in the <<verificacion-etcd, verification of etcd>>.
 
