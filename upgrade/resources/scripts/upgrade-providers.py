@@ -21,15 +21,15 @@ sys.stdout.reconfigure(line_buffering=True)
 CLUSTERCTL_V1BETA1 = "v1.10.10"
 CAPI_KUBEADM_V1BETA1 = "v1.10.10"
 # Phase 2: everything to the v1beta2 contract. v1.13 is the n-3 limit from v1.10.
-CLUSTERCTL_V1BETA2 = "v1.13.6"
-CAPI = "v1.13.6"
-CAPA = "v2.13.0"
+CLUSTERCTL_V1BETA2 = "v1.13.8"
+CAPI = "v1.13.8"
+CAPA = "v2.13.1"
 # Stratio CAPG fork rebased on upstream v1.13.1 (PLT-4891).
-CAPG = "1.13.1-0.1.0-M1"
-# Last CAPZ built against CAPI v1.13 (go.mod @ v1.26.1); moved in one step from 0.9's v1.21.3.
-CAPZ = "v1.26.1"
+CAPG = "1.13.1-0.1.0"
+# Last CAPZ built against CAPI v1.13 (go.mod @ v1.26.2); moved in one step from 0.9's v1.21.3.
+CAPZ = "v1.26.2"
 # Default target cluster-operator: the first line that writes and reads the core objects as v1beta2.
-CLUSTER_OPERATOR = "0.8.0-m.2"
+CLUSTER_OPERATOR = "0.8.0"
 MIN_CORE_FOR_PHASE2 = (1, 10)
 # upgrade-provisioner.py 0.9.x leaves cluster-operator on this line; anything else means it did not run.
 SOURCE_OPERATOR_LINE = "0.7."
@@ -68,6 +68,8 @@ EGRESS_POLICY = "allow-all-egress"
 EGRESS_POLICY_YAML = ("apiVersion: networking.k8s.io/v1\nkind: NetworkPolicy\nmetadata:\n  name: allow-all-egress\n"
                       "spec:\n  egress:\n  - {}\n  podSelector: {}\n  policyTypes:\n  - Egress\n")
 CA_DEPLOYMENT = "cluster-autoscaler-clusterapi-cluster-autoscaler"
+# The other CAs upgrade-provisioner.py stops (upgrade_lib/versions.py): provider aws, they scale the MachinePools.
+AWS_CA_DEPLOYMENTS = ("cluster-autoscaler-aws-cluster-autoscaler", "cluster-autoscaler-aws")
 OPERATOR_DEPLOYMENT = "keoscluster-controller-manager"
 OPERATOR_VALUES_CM = "00-cluster-operator-helm-chart-default-values"
 # Read through the same API version before and after, so any field the migration drops shows up as a diff.
@@ -112,6 +114,7 @@ def parse_args():
     parser.add_argument("--storage-migration-timeout", type=int, default=3, help="Minutes without any CRD settling before the script migrates the leftovers itself")
     parser.add_argument("--resume-from", help="Backup dir of a previous run that failed mid-clusterctl: tolerate missing/stopped providers and compare content against its snapshot")
     parser.add_argument("--dry-run", action="store_true", help="Run checks, backups and 'clusterctl upgrade plan' for real; only print mutating steps")
+    parser.add_argument("--private", action="store_true", help="Pull the providers from the keos_registry even if the ClusterConfig has no private registry (as upgrade-provisioner.py)")
     return vars(parser.parse_args())
 
 
@@ -283,7 +286,38 @@ def snapshot(cluster_name):
         c = d["spec"]["template"]["spec"]["containers"][0]
         snap["deployments"][f"{ns}/{deploy}"] = {"image": c["image"], "replicas": d["spec"].get("replicas"), "args": c.get("args", []),
                                                  "priorityClassName": d["spec"]["template"]["spec"].get("priorityClassName")}
+    snap["autoscalers"] = autoscaler_replicas()
     return snap
+
+
+def autoscaler_replicas():
+    '''Replicas of every cluster-autoscaler Deployment present (absent ones left out).'''
+    replicas = {}
+    for deploy in (CA_DEPLOYMENT,) + AWS_CA_DEPLOYMENTS:
+        raw = run(f"{kubectl} -n kube-system get deploy {deploy} --ignore-not-found -o jsonpath='{{.spec.replicas}}'").strip()
+        if raw:
+            replicas[deploy] = int(raw)
+    return replicas
+
+
+def restore_aws_autoscalers(replicas_by_deploy, check=True):
+    '''The aws CAs do not read the CAPI API: back to their replicas only after verify(), so it sees a stable cluster.'''
+    if not replicas_by_deploy:
+        return
+    info("Starting the aws cluster-autoscaler again:")
+    for deploy, replicas in replicas_by_deploy.items():
+        scale("kube-system", deploy, replicas, wait=False)
+    summary = ", ".join(f"{d} {r}" for d, r in replicas_by_deploy.items())
+    if not check or config["dry_run"]:
+        print(f"OK ({summary})")
+        return
+    not_ready = []
+    for deploy, replicas in replicas_by_deploy.items():
+        run(f"{kubectl} -n kube-system rollout status deploy {deploy} --timeout 180s", allow_errors=True, retries=0)
+        ready = run(f"{kubectl} -n kube-system get deploy {deploy} -o jsonpath='{{.status.readyReplicas}}'", allow_errors=True).strip() or "0"
+        if int(ready) < replicas:
+            not_ready.append(f"{deploy} {ready}/{replicas} ready")
+    print(f"WARN ({'; '.join(not_ready)}) — check its pods" if not_ready else f"OK ({summary})")
 
 
 def content_snapshot(cluster_name):
@@ -393,18 +427,17 @@ def backup(backup_dir, cluster_name, core_version):
 
 # ---------------------------------------------------------------- clusterctl
 
-def get_registry(keos_cluster, cluster_config):
-    if not cluster_config["spec"].get("private_registry"):
-        return None, False
+def get_registry(keos_cluster, cluster_config, private_flag):
+    '''keos_registry URL, ECR pull-through and the effective private mode (ClusterConfig or --private, as upgrade-provisioner.py).'''
     registry, pull_through = None, False
     for r in keos_cluster["spec"].get("docker_registries", []):
         if r.get("keos_registry"):
             registry = r["url"]
         pull_through = pull_through or bool(r.get("ecr_pull_through_cache_enabled"))
-    return registry, pull_through
+    return registry, pull_through, bool(cluster_config["spec"].get("private_registry")) or private_flag
 
 
-def write_clusterctl_config(path, core_version, infra_version, registry, pull_through):
+def write_clusterctl_config(path, core_version, infra_version, registry, pull_through, private):
     '''Own config file per phase, so the one upgrade-provisioner.py uses is never touched.'''
     cfg = {"providers": [
         {"name": "cluster-api", "type": "CoreProvider", "url": f"{CAPI_REPO}/cluster-api/{core_version}/core-components.yaml"},
@@ -413,7 +446,10 @@ def write_clusterctl_config(path, core_version, infra_version, registry, pull_th
         {"name": infra["name"], "type": "InfrastructureProvider",
          "url": f"{CAPI_REPO}/{infra['repo']}/{infra_version}/infrastructure-components.yaml"},
     ]}
-    if registry:
+    if registry and not private and infra["name"] == "gcp":
+        # Public registry: only CAPG comes from the keos_registry (its manifest names a placeholder image), as on create.
+        cfg["images"] = {infra["repo"]: {"repository": f"{registry}/{infra['image']}", "tag": infra_version}}
+    elif registry and private:
         k8s = "k8s/" if pull_through else ""
         quay = "quay/" if pull_through else ""
         cfg["images"] = {
@@ -756,12 +792,16 @@ def upgrade_operator(operator_version):
     values = cm["data"]["values.yaml"]
     image = run(f"{kubectl} -n kube-system get deploy {OPERATOR_DEPLOYMENT} -o jsonpath='{{.spec.template.spec.containers[0].image}}'").strip()
     repo, current = image.rsplit(":", 1)
-    if values.count(f"tag: {current}") != 1:
+    # A relaunch after a failed HelmRelease upgrade finds the values already on the target tag.
+    already_set = values.count(f"tag: {operator_version}") == 1
+    if not already_set and values.count(f"tag: {current}") != 1:
         print("FAILED")
-        raise Exception(f"expected exactly one 'tag: {current}' in {OPERATOR_VALUES_CM}")
+        raise Exception(f"expected exactly one 'tag: {current}' or 'tag: {operator_version}' in {OPERATOR_VALUES_CM}")
     cm["data"]["values.yaml"] = values.replace(f"tag: {current}", f"tag: {operator_version}")
     cm["metadata"] = {"name": cm["metadata"]["name"], "namespace": cm["metadata"]["namespace"]}
-    if config["dry_run"]:
+    if already_set:
+        print(f"\n[INFO] {OPERATOR_VALUES_CM} already has image tag {operator_version}: kept")
+    elif config["dry_run"]:
         print(f"\n[DRY-RUN] would set image tag {current} -> {operator_version} in {OPERATOR_VALUES_CM}")
     else:
         subprocess.run(f"{kubectl} apply -f -", shell=True, input=json.dumps(cm), text=True, check=True, capture_output=True)
@@ -834,9 +874,11 @@ def verify(before, keos_name):
     for pdb in kjson("get pdb -A")["items"]:
         if pdb["metadata"]["namespace"] in [ns for ns, _ in PROVIDER_DEPLOYMENTS[:2]] and pdb.get("status", {}).get("disruptionsAllowed", 0) < 1:
             problems.append(f"PDB {pdb['metadata']['namespace']}/{pdb['metadata']['name']} allows 0 disruptions")
-    kc = kjson(f"-n cluster-{keos_name} get keoscluster {keos_name}").get("status", {})
-    if not (kc.get("ready") and kc.get("phase") == "Provisioned"):
-        problems.append(f"KeosCluster is {kc.get('ready')}/{kc.get('phase')}")
+    # A transient Syncing (replicas changed outside this script) settles on its own: wait only if nothing else failed.
+    if problems or not wait_keoscluster_ready(keos_name, timeout_seconds=300):
+        kc = kjson(f"-n cluster-{keos_name} get keoscluster {keos_name}").get("status", {})
+        if not (kc.get("ready") and kc.get("phase") == "Provisioned"):
+            problems.append(f"KeosCluster is {kc.get('ready')}/{kc.get('phase')}")
     for p in problems:
         print(f"  [FAIL] {p}")
     if problems:
@@ -848,16 +890,16 @@ def wait_keoscluster_ready(name, timeout_seconds=600):
     info("Waiting for the KeosCluster to be ready/Provisioned:")
     if config["dry_run"]:
         print("DRY-RUN")
-        return
+        return True
     deadline = time.time() + timeout_seconds
     while time.time() < deadline:
         s = kjson(f"-n cluster-{name} get keoscluster {name}").get("status", {})
         if s.get("ready") and s.get("phase") == "Provisioned":
             print("OK")
-            return
+            return True
         time.sleep(15)
     print("FAILED")
-    raise Exception("KeosCluster did not reach ready/Provisioned")
+    return False
 
 
 # ---------------------------------------------------------------- main
@@ -904,12 +946,12 @@ if __name__ == "__main__":
         with open(os.path.join(config["resume_from"], "snapshot-before.json")) as f:
             before = json.load(f)
         print(f"[INFO] Resuming: content and object names are compared against {config['resume_from']}/snapshot-before.json")
-    registry, pull_through = get_registry(keos_cluster, cluster_config)
-    print(f"[INFO] Private registry: {registry or 'no'}{' (ECR pull-through)' if pull_through else ''}")
-    if infra["image"] and not registry:
+    registry, pull_through, private = get_registry(keos_cluster, cluster_config, config["private"])
+    print(f"[INFO] Private registry: {(registry or 'none in the KeosCluster') if private else 'no'}{' (ECR pull-through)' if private and pull_through else ''}")
+    if not registry and (private or infra["name"] == "gcp"):
         hand_over_backup(backup_dir)
-        sys.exit(f"[ERROR] {infra['name']} {infra_target} is pulled from the private registry and the cluster has none. Nothing was changed. Backup: {backup_dir}")
-    cfg_v1beta2 = write_clusterctl_config(os.path.join(backup_dir, "clusterctl-v1beta2.yaml"), CAPI, infra_target, registry, pull_through)
+        sys.exit(f"[ERROR] {infra['name']} {infra_target} is pulled from the keos_registry and the KeosCluster has none. Nothing was changed. Backup: {backup_dir}")
+    cfg_v1beta2 = write_clusterctl_config(os.path.join(backup_dir, "clusterctl-v1beta2.yaml"), CAPI, infra_target, registry, pull_through, private)
 
     if not at_target:
         info("Validating the plan (clusterctl upgrade plan, read-only):")
@@ -926,15 +968,20 @@ if __name__ == "__main__":
         if input("Press ENTER to start the migration or any other key to abort: ") != "":
             sys.exit(0)
 
-    ca_replicas = int(run(f"{kubectl} -n kube-system get deploy {CA_DEPLOYMENT} --ignore-not-found -o jsonpath='{{.spec.replicas}}'", allow_errors=True).strip() or 0)
+    # Live replicas; at 0 after a killed run, only a --resume-from relaunch recovers them from the first run's snapshot.
+    autoscalers = {d: r or before.get("autoscalers", {}).get(d, 0) for d, r in autoscaler_replicas().items()}
+    ca_replicas = autoscalers.get(CA_DEPLOYMENT, 0)
+    aws_ca = {d: r for d, r in autoscalers.items() if d != CA_DEPLOYMENT and r}
     webhooks_deleted = False
     capsule_plan = []
     egress_added = []
     try:
-        if ca_replicas:
+        stopped = [d for d, r in autoscalers.items() if r]
+        if stopped:
             info("Stopping cluster-autoscaler:")
-            scale("kube-system", CA_DEPLOYMENT, 0, wait=False)
-            print("OK")
+            for deploy in stopped:
+                scale("kube-system", deploy, 0, wait=False)
+            print(f"OK ({', '.join(stopped)})")
         stop_operator()
         if not at_target:
             capsule_plan = capsule_exclude_clusterctl_namespaces(backup_dir)
@@ -944,7 +991,7 @@ if __name__ == "__main__":
             egress_added = kubeadm_egress_allow()
 
         if phase1 and not at_target:
-            cfg_v1beta1 = write_clusterctl_config(os.path.join(backup_dir, "clusterctl-v1beta1.yaml"), CAPI_KUBEADM_V1BETA1, infra_current, registry, pull_through)
+            cfg_v1beta1 = write_clusterctl_config(os.path.join(backup_dir, "clusterctl-v1beta1.yaml"), CAPI_KUBEADM_V1BETA1, infra_current, registry, pull_through, private)
             clusterctl_apply(config["clusterctl_v1beta1"], cfg_v1beta1,
                              f"--bootstrap kubeadm:{CAPI_KUBEADM_V1BETA1} --control-plane kubeadm:{CAPI_KUBEADM_V1BETA1}",
                              os.path.join(backup_dir, "clusterctl-phase1.log"), "Phase 1")
@@ -974,10 +1021,17 @@ if __name__ == "__main__":
         webhooks_deleted = False
         upgrade_operator(config["cluster_operator"])
         restart_cluster_autoscaler(ca_replicas)
-        wait_keoscluster_ready(cluster_name)
-    except Exception as e:
-        print(f"\n[ERROR] {e}")
+        if not wait_keoscluster_ready(cluster_name):
+            raise Exception("KeosCluster did not reach ready/Provisioned")
+    except (Exception, KeyboardInterrupt) as e:
+        print(f"\n[ERROR] {e or type(e).__name__}")
         print("[INFO] Recovery: restoring webhooks, cluster-operator and cluster-autoscaler (no downgrade is attempted)")
+        try:
+            if ca_replicas:
+                scale("kube-system", CA_DEPLOYMENT, ca_replicas, wait=False)
+            restore_aws_autoscalers(aws_ca, check=False)
+        except Exception as ca_error:
+            print(f"[ERROR] Restoring cluster-autoscaler failed: {ca_error} — scale it back by hand: {', '.join(f'{d} {r}' for d, r in autoscalers.items() if r)}")
         try:
             capsule_restore(capsule_plan)
             kubeadm_egress_remove(egress_added)
@@ -985,8 +1039,6 @@ if __name__ == "__main__":
                 restore_keoscluster_webhooks(backup_dir)
             run(f"{kubectl} -n kube-system patch helmrelease cluster-operator --type merge -p '{{\"spec\":{{\"suspend\":false}}}}'", mutating=True, allow_errors=True)
             scale("kube-system", OPERATOR_DEPLOYMENT, 2, wait=False)
-            if ca_replicas:
-                scale("kube-system", CA_DEPLOYMENT, ca_replicas, wait=False)
         except Exception as recovery_error:
             print(f"[ERROR] Recovery also failed: {recovery_error} — manual intervention required, backup in {backup_dir}")
         hand_over_backup(backup_dir)
@@ -1001,7 +1053,10 @@ if __name__ == "__main__":
             for line in lost + added:
                 print(f"  [CONTENT] {line}")
     finally:
-        hand_over_backup(backup_dir)
+        try:
+            restore_aws_autoscalers(aws_ca)
+        finally:
+            hand_over_backup(backup_dir)
     minutes, seconds = divmod(time.time() - start, 60)
     print(f"[INFO] upgrade-providers finished in {int(minutes)}m{int(seconds)}s — backup: {backup_dir}")
     print("[INFO] Mode was: " + ("DRY-RUN (no changes were applied)" if config["dry_run"] else "REAL — changes were applied"))
