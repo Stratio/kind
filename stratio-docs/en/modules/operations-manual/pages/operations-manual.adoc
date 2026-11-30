@@ -442,12 +442,13 @@ NOTE: In EKS, the _MachinePool_ objects with `min_size` and `max_size` carry the
 
 [NOTE]
 ====
-En GKE, los _MachinePool_ de grupos con `min_size` y `max_size` creados con _Stratio Cloud Provisioner_ 0.9.9 o anterior no llevan esta anotación. Su ausencia no afecta al autoescalado. _cluster-operator_ la añade cuando cambias `quantity`, `min_size` o `max_size` del grupo en el _KeosCluster_. También puedes añadirla con este comando:
+On GKE, the _MachinePools_ of groups with `min_size` and `max_size` created with _Stratio Cloud Provisioner_ 0.9.9 or earlier do not include this annotation. Its absence does not affect the autoscaling. _cluster-operator_ adds it when `quantity`, `min_size`, or `max_size` of the group is changed in the _KeosCluster_. It can also be added with this command:
 
 [source,bash]
 ----
-kubectl -n cluster-<nombre-cluster> annotate machinepool <machinepool> cluster.x-k8s.io/replicas-managed-by=external-autoscaler
+kubectl -n cluster-<cluster-name> annotate machinepool <machinepool> cluster.x-k8s.io/replicas-managed-by=external-autoscaler
 ----
+
 ====
 
 NOTE: In EKS, the cluster rejects a change of `min_size`, `max_size`, or `quantity` in a _MachinePool_ group in these cases:
