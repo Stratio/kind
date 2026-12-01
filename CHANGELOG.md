@@ -36,6 +36,8 @@ All notable changes to this project will be documented in this file.
   than an hour; it points to the operations manual to get a new one.
 * [fix-documentacion] Docs (installation): the "Cluster creation" sample output is the step list of a real GKE create; it
   showed steps the binary no longer runs and lacked the Helm, Flux and cleanup steps.
+* [fix-documentacion] Docs (quick start, EKS): the create sample output is the step list of a real EKS create with ECR as
+  private registry, `create_iam`, cluster-autoscaler and `eks_lb_controller`.
 
 ## 0.9.10 (2026-11-27)
 

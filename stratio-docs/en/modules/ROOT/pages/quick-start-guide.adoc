@@ -80,26 +80,33 @@ Creating temporary cluster "example-eks" ...
  ✓ Preparing nodes 📦
  ✓ Writing configuration 📜
  ✓ Starting control-plane 🕹️
- ✓ Installing CNI 🔌
  ✓ Installing StorageClass 💾
+ ✓ Pulling initial Helm Charts 🧭
+ ✓ Installing Private CNI 🎖️
+ ✓ Deleting local storage plugin 🎖️
  ✓ Installing CAPx 🎖️
  ✓ Generating secrets file 📝🗝️
  ✓ Installing keos cluster operator 💻
+ ✓ [CAPA] Ensuring IAM security 👮
  ✓ Creating the workload cluster 💥
  ✓ Saving the workload cluster kubeconfig 📝
+ ✓ Installing Calico in workload cluster 🔌
  ✓ Preparing nodes in workload cluster 📦
- ✓ Installing AWS LB controller in workload cluster ⚖️
- ✓ Installing StorageClass in workload cluster 💾
- ✓ Enabling workload clusters self-healing 🏥
  ✓ Installing CAPx in workload cluster 🎖️
+ ✓ Configuring Flux in workload cluster 🧭
+ ✓ Reconciling the existing Helm charts in workload cluster 🧲
+ ✓ Enabling workload cluster's self-healing 🏥
  ✓ Configuring Network Policy Engine in workload cluster 🚧
- ✓ Installing cluster-autoscaler in workload cluster 🗚
+ ✓ Installing StorageClass in workload cluster 💾
+ ✓ Installing cluster-autoscaler in workload cluster 💻
  ✓ Installing keos cluster operator in workload cluster 💻
+ ✓ Installing AWS LB controller in workload cluster ⚖️
  ✓ Creating cloud-provisioner Objects backup 🗄️
  ✓ Moving the management role 🗝️
  ✓ Executing post-install steps 🎖️
  ✓ Generating the KEOS descriptor 📝
  ✓ Rotating and generating override_vars structure ⚒️
+ ✓ Cleaning up temporary cluster 🧹
 
 The cluster has been installed successfully. Please refer to the documents below on how to proceed:
 1. Post-installation Stratio cloud-provisioner documentation
