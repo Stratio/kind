@@ -84,11 +84,11 @@ Asegúrate de que el directorio de trabajo incluya los siguientes elementos. Sol
 
 Este paso es común a los tres _scripts_ de la imagen: `ecr_pull_through.py`, `upgrade-provisioner.py` y `activate-capa-machinepool-features.py`.
 
-Descarga la imagen:
+Descarga la imagen. Sustituye `0.9.X` por el último parche publicado de la 0.9 (por ejemplo, `0.9.10`) en este comando y en los siguientes:
 
 [source,bash]
 ----
-docker pull <registry>/cloud-provisioner-upgrade:0.9.9
+docker pull <registry>/stratio/cloud-provisioner-upgrade:0.9.X
 ----
 
 Arranca el contenedor:
@@ -96,14 +96,14 @@ Arranca el contenedor:
 [source,bash]
 ----
 docker run \
-  --name cloud-provisioner-upgrade-0.9.9 \
+  --name cloud-provisioner-upgrade-0.9.X \
   --net host \
   -it \
   -v $PWD/secrets.yml:/upgrade/secrets.yml \
   -v $PWD/.kube/config:/upgrade/.kube/config \
   -v $PWD/backup:/upgrade/backup \
   -v $PWD/keos.yaml:/upgrade/keos.yaml \
-  <registry>/cloud-provisioner-upgrade:0.9.9
+  <registry>/stratio/cloud-provisioner-upgrade:0.9.X
 ----
 
 NOTE: Monta el _keos.yaml_ que usa _Stratio KEOS_ (el de su directorio de trabajo). Si activas la caché _pull-through_, `ecr_pull_through.py` establece en él `docker_registry.ecr_pull_through_cache_enabled: true`. Antes de arrancar el contenedor, comprueba que el fichero existe: si no existe, Docker crea un directorio con ese nombre y el _script_ termina indicando que no pudo actualizar _keos.yaml_.

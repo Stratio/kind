@@ -23,7 +23,7 @@ IMPORTANT: Antes de empezar, lee por completo esta página y la del procedimient
 
 IMPORTANT: Solo se admiten _clusters_ con la versión 1.32 de Kubernetes. Si tu _cluster_ tiene una versión anterior, sigue primero el procedimiento de actualización correspondiente hasta alcanzar la versión admitida.
 
-El _script_ y todas sus dependencias están en la imagen de Docker `cloud-provisioner-upgrade:0.9.9`, así que no necesitas instalarlas en tu máquina:
+El _script_ y todas sus dependencias están en la imagen de Docker `cloud-provisioner-upgrade:0.9.X`, así que no necesitas instalarlas en tu máquina:
 
 [%header,cols="2,4,1"]
 |===

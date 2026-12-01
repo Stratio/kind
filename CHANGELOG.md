@@ -22,6 +22,9 @@ All notable changes to this project will be documented in this file.
 * [fix-documentacion] Docs (operations manual, GKE): declaring a label GKE already set on the node pool does not recreate
   its nodes; only a new label does.
 * [fix-documentacion] Docs (release notes): entry for 0.9.10.
+* [fix-documentacion] Docs (upgrade): the upgrade image path is `<registry>/stratio/cloud-provisioner-upgrade` (the commands
+  had no `stratio/`, a path that does not exist in the registries) and the commands use `0.9.X` with a note to use the
+  latest published 0.9 patch.
 
 ## 0.9.10 (2026-11-27)
 
