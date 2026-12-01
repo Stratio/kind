@@ -2,11 +2,20 @@
 
 All notable changes to this project will be documented in this file.
 
-## 0.9.10 (upcoming)
+## 0.9.11 (upcoming)
 
 * [PLT-5570] Docs (operations manual, unmanaged Azure): replacing control-plane nodes (self-healing, `size`/`node_image`/disk
   changes in the `KeosCluster`) now tells how to open the `allow-all-traffic-from-control-plane` GlobalNetworkPolicy before a
   planned change and how to regenerate it with the current control-plane nodes afterwards.
+
+## 0.9.10 (2026-11-27)
+
+* [PLT-5557] The cloud-provisioner and cloud-provisioner-upgrade images download the CAPG manifests (`metadata.yaml`,
+  `infrastructure-components.yaml`) with `curl -f`: a CAPG version without a GitHub release now fails the build instead of
+  leaving a "Not Found" page as the manifest.
+* [PLT-5557] GKE: node pools with autoscaling keep the size the autoscaler sets. cluster-operator 0.7.6 → 0.7.7
+  (quantity applied pool by pool on GKE, edits rejected while a pool is not RUNNING) and cluster-api-provider-gcp
+  1.6.1-0.4.3 → 1.6.1-0.4.4 (no node pool resize with autoscaling enabled).
 * [PLT-5520] Azure: the azurefile-csi-driver controller no longer runs on control-plane nodes, where the cloud config's
   user-assigned identity (the nodes identity) is not assigned and provisioning fails with `Identity not found`. `create cluster`
   sets `controller.tolerations: {}` in the chart values, as for azuredisk-csi-driver; `upgrade-provisioner.py` sets the same
@@ -14,6 +23,8 @@ All notable changes to this project will be documented in this file.
 * [PLT-5180] Docs (installation, EKS): the `ecr_pull_through_cache_enabled` prerequisites now include the IAM policy that
   MachinePool nodes need on the `eks-nodegroup` role (JSON and `aws iam create-policy`), how to set it with
   `nodegroup_extra_policy_arn` (only with `create_iam: true`), and its ARN in the `clusterawsadm` example.
+* [PLT-5569] Docs (operations manual, GKE): MachinePools of autoscaled groups created with 0.9.9 or earlier lack the
+  `cluster.x-k8s.io/replicas-managed-by` annotation; the note says it does not affect autoscaling and how it is added.
 
 ## 0.9.9 (2026-11-19)
 

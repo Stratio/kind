@@ -27,7 +27,7 @@ ARG YQ_VERSION=v4.53.6
 ARG KUBECTL_VERSION=1.35.8
 ARG HELM_VERSION=4.3.0
 ARG CAPA=v2.9.3
-ARG CAPG=1.6.1-0.4.3
+ARG CAPG=1.6.1-0.4.4
 ARG CAPZ=v1.21.3
 
 # =========================
@@ -130,7 +130,7 @@ RUN mkdir -p \
 # Download provider artifacts
 RUN for i in metadata.yaml infrastructure-components.yaml; do \
       curl -L https://github.com/kubernetes-sigs/cluster-api-provider-aws/releases/download/${CAPA}/${i} -o ${CAPI_REPO}/infrastructure-aws/${CAPA}/${i} && \
-      curl -L https://github.com/Stratio/cluster-api-provider-gcp/releases/download/${CAPG}/${i} -o ${CAPI_REPO}/infrastructure-gcp/${CAPG}/${i} && \
+      curl -fL https://github.com/Stratio/cluster-api-provider-gcp/releases/download/${CAPG}/${i} -o ${CAPI_REPO}/infrastructure-gcp/${CAPG}/${i} && \
       curl -L https://github.com/kubernetes-sigs/cluster-api-provider-azure/releases/download/${CAPZ}/${i} -o ${CAPI_REPO}/infrastructure-azure/${CAPZ}/${i}; \
     done
 
