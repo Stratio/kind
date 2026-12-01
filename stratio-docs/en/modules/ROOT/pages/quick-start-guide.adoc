@@ -226,7 +226,7 @@ As for the _control-plane_, in the cluster descriptor you can indicate that it i
 NOTE: If IP ranges are already created, the specified names (services++_++secondary++_++range++_++name and cluster++_++secondary++_++range++_++name) must be used. If they do not exist, CIDR notation (services++_++ipv4++_++cidr++_++block and cluster++_++ipv4++_++cidr++_++block) must be used to create them, but both methods cannot be used simultaneously.
 
 * _master++_++authorized++_++networks++_++config_ (optional/immutable): represents the cluster authorized networks configuration.
-** _cidr++_++blocks_ (optional, since _gcp++_++public++_++cidrs++_++access++_++enabled_ is always "true"): list of CIDR blocks that are allowed to access the master.
+** _cidr++_++blocks_ (optional): list of CIDR blocks that are allowed to access the master.
 *** _cidr++_++block_ (mandatory in case _cidr++_++blocks_ is present): IP range in CIDR notation that will be allowed to access the master.
 *** _display++_++name_ (optional): name of the authorized network.
 ** _gcp++_++public++_++cidrs++_++access++_++enabled_ (default: "false", if _enable++_++private++_++endpoint_ is "true"): indicates whether access to Google Compute Engine public IP addresses is allowed.
@@ -291,7 +291,7 @@ For any extra customization, the file must be modified before running the _keos-
       - subnet_id: "subnet-name"
 ----
 
-* Kubernetes version must be (1.28) and supported by GKE.
+* Kubernetes version must be 1.35 and supported by GKE.
 * _worker++_++nodes_ group names cannot be repeated.
 
 TIP: For more details, see the xref:operations-manual:installation.adoc[installation guide].
