@@ -21,7 +21,7 @@ The table answers, with one row per decision, what you need to size the window o
 | <<outage, Downtime and availability>>
 
 | How long does it take?
-| Measured in test environments, with few nodes and without the volume or the workloads of a customer environment: take it as an indicative minimum. It takes about 6 minutes on GKE and about 11 minutes on EKS and Azure VMs. The previous _dry-run_ takes between half a minute and 4 minutes. On a cluster that comes from 0.7.x, with the kubeadm providers still below v1.10, the _script_ adds one more phase.
+| Measured in test environments, with few nodes and without the volume or the workloads of a customer environment: take it as an indicative minimum. It takes about 5 minutes on GKE and about 7 minutes on EKS and Azure VMs. The previous _dry-run_ takes between half a minute and 4 minutes. On a cluster that comes from 0.7.x, with the kubeadm providers still below v1.10, the _script_ adds one more phase.
 | <<phases, Steps>>
 
 | Can the work be split into several windows?
@@ -70,7 +70,7 @@ The upgrade is only supported in three environments, and any other combination o
 | 1
 | `upgrade-providers.py`
 | The Cluster API core and its _bootstrap_ and _control-plane_ providers, the infrastructure provider, and _cluster-operator_.
-| _cluster-operator_ 0.8.0 reads and writes the Cluster API objects in `v1beta2`, so it needs Cluster API to be on v1.13.6 already.
+| _cluster-operator_ 0.8.0 reads and writes the Cluster API objects in `v1beta2`, so it needs Cluster API to be on v1.13.8 already.
 
 | 2
 | 0.10.x `upgrade-provisioner.py`
@@ -85,15 +85,15 @@ Target versions of the first step:
 | Component | Target version | Notes
 
 | Cluster API, _bootstrap_, and _control-plane_
-| v1.13.6
+| v1.13.8
 | If the kubeadm providers are below v1.10, the _script_ first upgrades them to v1.10.10.
 
 | CAPA (EKS)
-| v2.13.0
+| v2.13.1
 |
 
 | CAPZ (Azure VMs)
-| v1.26.1
+| v1.26.2
 | Includes Azure Service Operator v2.18.0.
 
 | CAPG (GKE)
@@ -241,7 +241,7 @@ The second step upgrades the cluster _charts_ and the Kubernetes version. It sta
 | <<step2-outage, Downtime and availability>>
 
 | How long does it take?
-| Measured in test environments, with few nodes and without the volume or the workloads of a customer environment: take it as an indicative minimum. It takes about 26 minutes on GKE (1.35 → 1.36), about 34 minutes on EKS (1.35 → 1.37), and about 82 minutes on Azure VMs (1.35 → 1.36 → 1.37).
+| Measured in test environments, with few nodes and without the volume or the workloads of a customer environment: take it as an indicative minimum. It takes about 34 minutes on EKS (1.35 → 1.37), about 74 minutes on GKE (1.35 → 1.36 → 1.37), and about 82 minutes on Azure VMs (1.35 → 1.36 → 1.37).
 | <<step2-providers, Differences by provider>>
 
 | Can it be rolled back?
@@ -264,7 +264,7 @@ The second step upgrades the cluster _charts_ and the Kubernetes version. It sta
 | `upgrade-providers.py` finished and the providers are on the versions in <<components, Components and upgrade order>>.
 | When it starts, `upgrade-provisioner.py` checks that each provider is exactly on its target version. If not, it stops without changing anything.
 
-| The cluster registry has the 0.10.x _charts_ and images: Calico v3.33.0, Flux 2.18.4, _cert-manager_ v1.21.2, _cluster-operator_ 0.8.0, and, on EKS and on Azure VMs with a private registry, the Stratio _cluster-autoscaler_ `v1.36.1-0.1` image.
+| The cluster registry has the 0.10.x _charts_ and images: Calico v3.33.1, Flux 2.18.4, _cert-manager_ v1.21.3, _cluster-operator_ 0.8.0, and, on EKS and on Azure VMs with a private registry, the upstream _cluster-autoscaler_ `v1.37.0` image.
 | The _cluster_ pulls them from that registry and the _script_ doesn't check beforehand that they exist.
 
 | On Azure VMs, the cluster is on Kubernetes 1.35.
@@ -292,7 +292,7 @@ The second step upgrades the cluster _charts_ and the Kubernetes version. It sta
 | One _patch_ per _minor_ (`1.35`→`1.36`→`1.37`), each one with the node image from `--node-image-map`. When it ends, the _script_ pins the _cloud-controller-manager_ to the version of the target _minor_.
 
 | GKE
-| A single step, `1.35`→`1.36`. The _script_ uses the highest _patch_ of the cluster's _release channel_ and waits for every _node pool_ to reach that version.
+| One _patch_ per _minor_ (`1.35`→`1.36`→`1.37`). In each step, the _script_ uses the highest _patch_ of the cluster's _release channel_ and waits for every _node pool_ to reach that _minor_ before the next one.
 |===
 
 [#step2-point-of-no-return]
@@ -313,5 +313,5 @@ The point of no return is the _patch_ of `KeosCluster.spec.k8s_version`. The _sc
 
 === Warnings of the second step
 
-* On EKS, and on Azure VMs with a private registry, the _script_ leaves _cluster-autoscaler_ on the Stratio image, `v1.36.1-0.1`. It must already be replicated in `<registry>/stratio/cluster-autoscaler` before you launch it.
-* With Calico v3.33.0, `kubectl get tigerastatus` shows `tiers` as _Degraded_ with the message "Waiting for Tigera API server". This is expected: _Stratio Cloud Provisioner_ doesn't deploy the Calico API server. The rest of the Calico components stay `Available`.
+* On EKS and on Azure VMs, the _script_ leaves _cluster-autoscaler_ on the upstream `v1.37.0` image. With a private registry, it must already be replicated in `<registry>/autoscaling/cluster-autoscaler` before you launch it. With ECR _pull-through cache_, the cache pulls it into `<registry>/k8s/autoscaling/cluster-autoscaler`.
+* With Calico v3.33.1, `kubectl get tigerastatus` shows `tiers` as _Degraded_ with the message "Waiting for Tigera API server". This is expected: _Stratio Cloud Provisioner_ doesn't deploy the Calico API server. The rest of the Calico components stay `Available`.

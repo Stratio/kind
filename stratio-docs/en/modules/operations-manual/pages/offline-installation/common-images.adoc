@@ -31,79 +31,79 @@ Associated with the charts that _Stratio Cloud Provisioner_ installs in all clus
 | v1.8.5
 
 | *tigera-operator*
-| *v3.33.0*
+| *v3.33.1*
 |
 |
 
 |
 |
-| quay.io/calico/calico
-| v3.33.0
+| docker.io/calico/calico
+| v3.33.1
 
 |
 |
-| quay.io/calico/node
-| v3.33.0
+| docker.io/calico/node
+| v3.33.1
 
 |
 |
-| quay.io/calico/third-party-cni-plugins
-| v3.33.0
+| docker.io/calico/third-party-cni-plugins
+| v3.33.1
 
 |
 |
-| quay.io/calico/whisker
-| v3.33.0
+| docker.io/calico/whisker
+| v3.33.1
 
 |
 |
 | quay.io/tigera/operator
-| v1.44.0
+| v1.44.1
 
 | *crd.projectcalico.org.v1*
-| *v3.33.0*
+| *v3.33.1*
 |
 |
 
 | *cert-manager*
-| *v1.21.2*
+| *v1.21.3*
 |
 |
 
 |
 |
 | quay.io/jetstack/cert-manager-controller
-| v1.21.2
+| v1.21.3
 
 |
 |
 | quay.io/jetstack/cert-manager-cainjector
-| v1.21.2
+| v1.21.3
 
 |
 |
 | quay.io/jetstack/cert-manager-webhook
-| v1.21.2
+| v1.21.3
 
 |
 |
 | quay.io/jetstack/cert-manager-acmesolver
-| v1.21.2
+| v1.21.3
 
 |
 |
 | quay.io/jetstack/cert-manager-startupapicheck
-| v1.21.2
+| v1.21.3
 
 | *cluster-autoscaler*
-| *9.59.0*
+| *9.60.0*
 |
 |
 
 |
 |
-| stratio-releases.repo.stratio.com/autoscaling/cluster-autoscaler
-| v1.36.1-0.1
+| registry.k8s.io/autoscaling/cluster-autoscaler
+| v1.37.0
 
 | *cluster-operator*
 | *0.8.0*
@@ -116,24 +116,24 @@ Associated with the charts that _Stratio Cloud Provisioner_ installs in all clus
 | 0.8.0
 
 | *Installed by Cluster API - CAPI Component*
-| *v1.13.6*
+| *v1.13.8*
 |
 |
 
 |
 |
 | registry.k8s.io/cluster-api/kubeadm-bootstrap-controller
-| v1.13.6
+| v1.13.8
 
 |
 |
 | registry.k8s.io/cluster-api/kubeadm-control-plane-controller
-| v1.13.6
+| v1.13.8
 
 |
 |
 | registry.k8s.io/cluster-api/cluster-api-controller
-| v1.13.6
+| v1.13.8
 |===
 
 == Other images

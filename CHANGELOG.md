@@ -4,6 +4,7 @@ All notable changes to this project will be documented in this file.
 
 ## 0.10.1 (upcoming)
 
+* [PLT-5145] Docs 0.10 reviewed against live 0.10.0 runs: known issues page, upgrade, installation, quick start, operations manual, offline images, API reference and release notes.
 * [PLT-5180] Docs for the EKS cluster-autoscaler with provider `aws` on 0.10:
   installation (`create_iam` required with the autoscaler, `mp_role_name` only `eks-nodegroup`, MachinePools only on EKS, cluster-autoscaler image per Kubernetes minor, its IAM policy on `eks-nodegroup` outside the IAM stack);
   upgrade page (EKS MachineDeployments must be migrated on 0.9.x first, IAM step and permissions, one cluster-autoscaler with provider `aws`, `keos.yaml` mount for `ecr_pull_through.py`, orphan control-plane Node/etcd member cleanup on Azure);
@@ -14,7 +15,7 @@ All notable changes to this project will be documented in this file.
 * [PLT-5014] cluster-autoscaler docs: `upgrade-provisioner.py` leaves the Stratio `v1.36.1-0.1` image on EKS, and on Azure VMs with a private registry (it must be in `<registry>/stratio/cluster-autoscaler` beforehand), and the offline image list points to `stratio-releases.repo.stratio.com`
 * [PLT-5014] Upgrade docs review for 0.9.x → 0.10.x: durations stated as minimums from test environments (including the 1.37 jumps), `upgrade-providers.py` also moves cluster-operator, the pre-check also rejects cordoned nodes, EKS minor stepping attributed to CAPA, the Azure node images marked as Platform test images (final ones from PIT) and the node-image Kubernetes and etcd versions set to 1.37, the GKE channel check uses `get-server-config` with `jq`, the Stratio cluster-autoscaler image added to the registry checklist, and wording fixes in the route page and upgrade steps
 * [PLT-4931] Upgrade docs: document `upgrade-providers.py` (prerequisites, container, flags, dry-run, steps, `--resume-from`, verification, EKS and GKE kubeconfig) and add the 0.9.x → 0.10.x route to the upgrade planning index with its fact sheet
-* [PLT-4931] Offline installation docs: Cluster API v1.13.6, CAPA v2.13.0, CAPZ v1.26.1 (ASO v2.18.0), CAPG `1.13.1-0.1.0` and cluster-operator 0.8.0
+* [PLT-4931] Offline installation docs: Cluster API v1.13.8, CAPA v2.13.1, CAPZ v1.26.2 (ASO v2.18.0), CAPG `1.13.1-0.1.0` and cluster-operator 0.8.0
 
 ## 0.10.0 (2026-11-27)
 

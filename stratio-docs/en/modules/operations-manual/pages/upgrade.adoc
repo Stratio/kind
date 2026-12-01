@@ -18,24 +18,24 @@ To guarantee a reproducible execution environment, the `cloud-provisioner-upgrad
 
 * *Common components* for all platforms:
 ** _cluster-operator_: `0.8.0`
-** _cert-manager_: `v1.21.2`
+** _cert-manager_: `v1.21.3`
 ** _flux2_: `2.18.4`
-** _tigera-operator_: `v3.33.0`
-** _cluster-autoscaler_: `9.59.0`
+** _tigera-operator_: `v3.33.1`
+** _cluster-autoscaler_: `9.60.0`
 
 * Platform-specific *_charts_*:
 ** EKS (if installed):
-*** _aws-load-balancer-controller_: `3.4.3`
+*** _aws-load-balancer-controller_: `3.6.3`
 ** Azure VMs:
-*** _azuredisk-csi-driver_: `1.36.0`
+*** _azuredisk-csi-driver_: `1.36.3`
 *** _azurefile-csi-driver_: `1.35.11`
-*** _cloud-provider-azure_: `1.36.0`
+*** _cloud-provider-azure_: `1.37.4`
 
 * *Kubernetes version*: 1.37 on EKS, Azure VMs and GKE.
 
 This _script_ doesn't upgrade Cluster API or its providers: `upgrade-providers.py` does it beforehand and leaves them on the versions in the xref:operations-manual:upgrade-overview/from-0-9-x-to-0-10-x.adoc#components[route sheet].
 
-NOTE: In `cloud-provider-azure`, the _script_ also pins the image _tag_ of `cloudControllerManager`/`cloudNodeManager` to a known, published version, because the _chart_ itself can reference a _tag_ that isn't published yet for some _minors_. When it upgrades the _chart_, it uses the one for the cluster's current _minor_. When the `k8s_version` _bump_ ends, it switches it to the one for the target _minor_: `v1.37.0` for 1.37. If a _minor_ isn't in the _script_'s internal table, it warns and leaves the _chart_ default values as they are.
+NOTE: In `cloud-provider-azure`, the _script_ also pins the image _tag_ of `cloudControllerManager`/`cloudNodeManager` to a known, published version, because the _chart_ itself can reference a _tag_ that isn't published yet for some _minors_. When it upgrades the _chart_, it uses the one for the cluster's current _minor_. When the `k8s_version` _bump_ ends, it switches it to the one for the target _minor_: `v1.37.5` for 1.37. If a _minor_ isn't in the _script_'s internal table, it warns and leaves the _chart_ default values as they are.
 
 == Requirements
 
@@ -78,14 +78,14 @@ kubectl get keosclusters.installer.stratio.com -A
 +
 NOTE: On GKE, if `READY` is not `true` and some `MachinePool` remains in `ScalingUp`, check whether CAPG is in a reconciliation loop due to the GKE automatic labels: the `capg-controller-manager` logs repeat the "Node pool config update required" message. See xref:operations-manual:operations-manual.adoc#_reconciliation_loop_in_gke_due_to_automatic_labels[Reconciliation loop on GKE due to automatic labels].
 
-** Healthy nodes:
+** Nodes in good state:
 +
 [source,bash]
 ----
 kubectl get nodes
 ----
 +
-*Expected output:* all nodes with `STATUS = Ready`.
+*Expected output:* all the nodes with `STATUS = Ready`.
 
 ** Running machines:
 +
@@ -150,6 +150,7 @@ kubectl get helmrelease -A
 * *It does not check the state of the `HelmRelease` directly; only that of the pods as an indirect indicator.* That is why the manual check above (`kubectl get helmrelease -A`) is still necessary; it is not redundant.
 * If it finds any problem, it *aborts the upgrade before starting*, unless `--skip-preflight-checks` is indicated (assuming the risk) or `--dry-run` (which only reports that it would abort).
 * On GKE, the pod check includes the addons managed by Google, such as `event-exporter-gke` or `konnectivity-agent`. If any of them fail, the script aborts even though it is not part of _Stratio KEOS_. Before using `--skip-preflight-checks`, which omits all the checks, identify whose pod it is: if its image comes from `gke-release`, it is a Google component.
+* GKE instala `event-exporter-gke` cuando el _cluster_ tiene `logging_config` habilitado. Ese _pod_ consulta el servidor de metadatos de la VM, y la política de red que restringe ese acceso lo deja en `CrashLoopBackOff`. Antes de la comprobación de los _pods_, el _script_ añade `event-exporter-gke` a las excepciones de la `GlobalNetworkPolicy` `allow-traffic-to-gcp-imds-capg` y, si la modifica, reinicia el _pod_. Así, ese fallo no detiene la actualización.
 --
 
 === Permissions
@@ -239,11 +240,11 @@ WARNING: The `--private` flag is only necessary if you want to *force the use of
 
 This step is common to `ecr_pull_through.py` and `upgrade-provisioner.py` (see <<_migration_to_ecr_pull_through_cache, migration to ECR pull-through cache>> and <<upgrade_provisioner_sintaxis, syntax of `upgrade-provisioner.py`>> respectively). `upgrade-providers.py` uses the same image with different mounts (see <<upgrade_providers, migration of the providers to Cluster API v1beta2>>).
 
-Download the image:
+Download the image. Replace `0.10.X` with the latest published 0.10 patch (for example, `0.10.0`) in this command and in the following ones:
 
 [source,bash]
 ----
-docker pull <registry>/cloud-provisioner-upgrade:0.10.X
+docker pull <registry>/stratio/cloud-provisioner-upgrade:0.10.X
 ----
 
 Start the container:
@@ -259,7 +260,7 @@ docker run \
   -v ~/.aws:/upgrade/.aws \
   -v $PWD/backup:/upgrade/backup \
   -v $PWD/keos.yaml:/upgrade/keos.yaml \
-  <registry>/cloud-provisioner-upgrade:0.10.X
+  <registry>/stratio/cloud-provisioner-upgrade:0.10.X
 ----
 
 NOTE: Monta el _keos.yaml_ que usa _Stratio KEOS_ (el de su directorio de trabajo). Si activas la caché _pull-through_, `ecr_pull_through.py` establece en él `docker_registry.ecr_pull_through_cache_enabled: true`. Antes de arrancar el contenedor, comprueba que el fichero existe: si no existe, Docker crea un directorio con ese nombre y el _script_ termina indicando que no pudo actualizar _keos.yaml_.
@@ -373,12 +374,12 @@ kubectl get keoscluster <cluster-name> -n cluster-<cluster-name> -o jsonpath='{.
 [[upgrade_providers]]
 == Migration of the providers to Cluster API v1beta2
 
-The `upgrade-providers.py` _script_ migrates a `cloud-provisioner 0.9.X` cluster to Cluster API v1.13.6, which uses the `v1beta2` API. It doesn't change the Kubernetes version or replace nodes. It runs only once per cluster, before upgrading to `cloud-provisioner 0.10.X`.
+The `upgrade-providers.py` _script_ migrates a `cloud-provisioner 0.9.X` cluster to Cluster API v1.13.8, which uses the `v1beta2` API. It doesn't change the Kubernetes version or replace nodes. It runs only once per cluster, before upgrading to `cloud-provisioner 0.10.X`.
 
 It upgrades, in this order:
 
-. The Cluster API core and its _bootstrap_ and _control-plane_ providers, from v1.10.10 to v1.13.6.
-. The infrastructure provider: CAPA to v2.13.0 on EKS, CAPZ to v1.26.1 on Azure VMs, and CAPG to `1.13.1-0.1.0` on GKE.
+. The Cluster API core and its _bootstrap_ and _control-plane_ providers, from v1.10.10 to v1.13.8.
+. The infrastructure provider: CAPA to v2.13.1 on EKS, CAPZ to v1.26.2 on Azure VMs, and CAPG to `1.13.1-0.1.0` on GKE.
 . The storage of the Cluster API objects, which moves to `v1beta2`.
 . _cluster-operator_, to version 0.8.0, the first one that reads and writes those objects in `v1beta2`.
 
@@ -388,7 +389,7 @@ To plan the window, see the xref:operations-manual:upgrade-overview/from-0-9-x-t
 
 * The cluster is EKS, GKE, or Azure VMs. The _script_ rejects any other combination.
 * The cluster is on `cloud-provisioner 0.9.X`, with the Cluster API core on v1.10 or later and _cluster-operator_ on the 0.7 line. If it comes from 0.7.X, run the 0.9.X `upgrade-provisioner.py` first.
-* The registry configured in the cluster (`keos_registry` in the `KeosCluster`) has the target provider images published. Also the _cluster-operator_ 0.8.0 _chart_ and image. The _script_ doesn't check that they exist.
+* With a private registry (`private_registry: true` in the `ClusterConfig` or the `--private` _flag_), the registry configured in the cluster (`keos_registry` in the `KeosCluster`) has the target provider images published. Without a private registry, the Cluster API core, CAPA and CAPZ use the public images of their manifests; on GKE, the CAPG image always comes from the `keos_registry`. The _cluster-operator_ 0.8.0 _chart_ and image must be published in every case; the _chart_, in the Helm repository the cluster already uses (the 0.9.X one), because `upgrade-providers.py` doesn't change it. The _script_ doesn't check that they exist.
 * On EKS, a _kubeconfig_ that gets the _token_ with `exec`. See <<upgrade_providers_kubeconfig_eks, _kubeconfig_ on EKS>>.
 
 The _script_ runs a pre-check and stops, without changing anything, if it finds any of these problems:
@@ -425,11 +426,11 @@ The `gcloud` identity must be able to create, delete, and modify the objects tha
 
 === Execution of the container
 
-Pull the 0.10.X image:
+Pull the 0.10.X image (the latest published patch):
 
 [source,bash]
 ----
-docker pull <registry>/cloud-provisioner-upgrade:0.10.X
+docker pull <registry>/stratio/cloud-provisioner-upgrade:0.10.X
 ----
 
 Start the container:
@@ -443,7 +444,7 @@ docker run \
   -v $PWD/.kube/config:/upgrade/.kube/config \
   -v ~/.aws:/upgrade/.aws \
   -v $PWD/backup:/upgrade/backup \
-  <registry>/cloud-provisioner-upgrade:0.10.X
+  <registry>/stratio/cloud-provisioner-upgrade:0.10.X
 ----
 
 NOTE: This _script_ doesn't need `secrets.yml` or the _vault_ password: it reads the provider credentials from the _secret_ that already exists in the cluster. The `~/.aws` mount is only needed on EKS.
@@ -486,6 +487,10 @@ Before the first step that modifies the cluster, the _script_ asks for confirmat
 | `0.8.0`
 | Target version of _cluster-operator_ (_chart_ and image). It must be a version that works with `v1beta2`.
 
+| `--private`
+| desactivado
+| Toma todos los proveedores del `keos_registry` aunque el `ClusterConfig` no tenga registro privado, como el _flag_ del mismo nombre de `upgrade-provisioner.py`.
+
 | `--backup-dir`
 | `./backup/upgrade-providers`
 | Base directory of the backups. Each run creates a subdirectory in it with its timestamp.
@@ -503,8 +508,8 @@ Before the first step that modifies the cluster, the _script_ asks for confirmat
 | Backup of a previous run that failed halfway. See <<upgrade_providers_recuperacion, recovery from failures>>.
 
 | `--clusterctl`, `--clusterctl-v1beta1`
-| `clusterctl-v1.13.6`, `clusterctl`
-| `clusterctl` v1.13.6 and v1.10.10 binaries. The ones in the image are the right ones; you don't need to change them.
+| `clusterctl-v1.13.8`, `clusterctl`
+| `clusterctl` v1.13.8 and v1.10.10 binaries. The ones in the image are the right ones; you don't need to change them.
 |===
 
 IMPORTANT: The backup contains the provider credentials. The _script_ creates it with `700` permissions, and it's left in `backup/upgrade-providers/<timestamp>/` of the directory from which you launch the container.
@@ -519,14 +524,15 @@ IMPORTANT: The backup contains the provider credentials. The _script_ creates it
 . On EKS and GKE, temporarily creates the `allow-all-egress` `NetworkPolicy` in the kubeadm _namespaces_, if it doesn't exist.
 . If the kubeadm providers are below v1.10, first upgrades them to v1.10.10 with `clusterctl` v1.10.10.
 . On Azure VMs, labels the Azure Service Operator CRDs as part of the infrastructure provider, as CAPZ requires before upgrading.
-. Upgrades the core, kubeadm, and the infrastructure provider with `clusterctl` v1.13.6 and waits for the providers to be ready.
+. Upgrades the core, kubeadm, and the infrastructure provider with `clusterctl` v1.13.8 and waits for the providers to be ready.
 . Restores Capsule, the `NetworkPolicy`, and the provider replicas: 2 for the core and the infrastructure, and kubeadm to 0 on EKS and GKE or as it was on Azure VMs.
 . Waits for the _controllers_ to migrate the storage of the Cluster API CRDs to `v1beta2`. If there's no progress within `--storage-migration-timeout`, it migrates the pending objects itself.
 . Briefly disables the `KeosCluster` _webhooks_, updates the `ClusterConfig` versions, and restores them.
 . Upgrades _cluster-operator_ to the target version, reactivates its `HelmRelease`, and waits for it to be ready.
-. Starts _cluster-autoscaler_ again and checks in its _logs_ that it uses `v1beta2`.
+. Starts _cluster-autoscaler_ with the `clusterapi` provider again, if there is one, and checks in its _logs_ that it uses `v1beta2`.
 . Waits for the `KeosCluster` to be in `ready: true` with the `Provisioned` phase.
 . Checks the result and compares the content of the objects with the initial snapshot.
+. Devuelve a sus réplicas _cluster-autoscaler_ con proveedor `aws`, si estaba en marcha. Lo hace después de la comprobación, para que ningún escalado cambie los nodos mientras se comprueba el resultado.
 
 The _feature gates_ of the _controllers_ are shown before and after, only as a report: the _script_ doesn't modify them.
 
@@ -548,6 +554,7 @@ With `--resume-from`, the _script_:
 * Doesn't require the Cluster API and provider _controllers_ to have ready replicas, because the previous run may have left them halfway.
 * If `clusterctl move` fails in the backup, it only warns: the backup of the previous run is still the reference one.
 * Compares the final content with the snapshot of the previous run (`snapshot-before.json`), that is, with the state before the migration.
+* Devuelve _cluster-autoscaler_ a las réplicas que tenía al empezar la ejecución anterior, aunque esa ejecución lo dejara detenido.
 
 What was already done isn't repeated: if the providers are already on the target version, the _script_ doesn't upgrade them again with `clusterctl` and completes the missing steps.
 
@@ -623,7 +630,7 @@ Main options:
 | Flag | Description | Default value | Mandatory
 
 | `-p`, `--vault-password`
-| Specifies the Vault password needed to decrypt the secrets.
+| Ansible Vault password used to decrypt the secrets.
 |
 | Yes
 
@@ -633,7 +640,7 @@ Main options:
 | No
 
 | `-s`, `--secrets`
-| Specifies the encrypted secrets file.
+| Encrypted secrets file.
 | secrets.yml
 | No
 
@@ -698,7 +705,7 @@ Main options:
 | No
 
 | `--dry-run`
-| Simulates the upgrade without applying real changes.
+| Simulates the upgrade without applying any changes.
 | False
 | No
 |===
@@ -723,7 +730,7 @@ To automate the execution without manual intervention (for example, in a pipelin
 
 As already indicated in <<_migration_to_ecr_pull_through_cache, migration to ECR pull-through cache>>, `upgrade-provisioner.py` does not have a flag equivalent to `--restore` in `ecr_pull_through.py`. Its recovery is automatic and internal: it is activated by the script itself when it detects a failure within what this document calls the "critical section", the stretch of the upgrade in which `cluster-operator` is suspended, `keoscluster-controller-manager` is stopped, and the `KeosCluster` webhooks are disabled. To know whether a specific failure occurred in that stretch, look in the console output for the "[INFO] Suspending cluster-operator helmrelease:" message. If that message already appeared and the failure occurred before you saw "[INFO] Resuming cluster-operator helmrelease: OK", the failure occurred within the critical section.
 
-The automatic recovery restores the _webhooks_ and restarts the controller, but *it doesn't cover every possible failure*. The most common case is described below.
+The automatic recovery restores the _webhooks_ and restarts the controller (on EKS, it also restores Capsule), but *it doesn't cover every possible failure*. The most common case is described below.
 
 ==== Failure of the health check of a chart (`unhealthy pod(s)`)
 
@@ -756,19 +763,20 @@ NOTE: When the `cluster-autoscaler` chart itself is upgraded (step "Chart upgrad
 
 . *Backup*
 ** CAPX components (via `clusterctl move`).
-** Capsule webhook configurations.
+** Capsule webhook configurations and, if it exists, the `CapsuleConfiguration default` object.
 ** Secrets of the CAPX namespaces.
 
 . *Capsule preparation*
 ** Modifies the webhooks to exclude critical namespaces from validation and mutation.
+** Con Capsule 1.0.x, que genera sus _webhooks_ a partir de `CapsuleConfiguration default`, hace esa exclusión en ese objeto. Después espera a que Capsule regenere sus _webhooks_.
 ** Guarantees that tenant isolation does not block the upgrade.
 
 . *Chart upgrade*
 ** Upgrades base charts (cert-manager, flux2, tigera-operator, and so on).
 ** Upgrades the provider-specific charts (aws-load-balancer-controller, Azure CSI controllers).
 ** En EKS con _cluster-autoscaler_, elimina antes la segunda instancia `cluster-autoscaler-aws` que instala la actualización a la 0.9.x, si existe. Después, _cluster-autoscaler_ pasa a usar el proveedor `aws` y queda como única instancia. La mantiene a 0 réplicas hasta el final.
-** En EKS, y en Azure con registro privado, fija en _cluster-autoscaler_ la imagen propia de Stratio `v1.36.1-0.1`, desde `<registro>/stratio/cluster-autoscaler`. En Azure sin registro privado, fija la imagen de _upstream_ `registry.k8s.io/autoscaling/cluster-autoscaler:v1.36.1`.
-** Restores the Capsule webhooks to their original configuration.
+** En EKS y en Azure VMs, fija en _cluster-autoscaler_ la imagen de _upstream_ `v1.37.0`: `registry.k8s.io/autoscaling/cluster-autoscaler` sin registro privado y `<registro>/autoscaling/cluster-autoscaler` con registro privado (`<registro>/k8s/autoscaling/cluster-autoscaler` con ECR _pull-through cache_).
+** On Azure VMs and GKE, restores the Capsule webhooks to their original configuration. On EKS, it does so at the end, in the post-upgrade step.
 
 . *_Cluster-Operator_ preparation*
 ** Suspends the _cluster-operator_ _HelmRelease_.
@@ -801,7 +809,7 @@ This has direct practical implications:
 * The complete process takes longer than on EKS, because it is N sequential upgrades of the _control-plane_ (with its convergence wait and a settling margin between steps), not just one.
 * Throughout the entire bump, the script automatically applies and reverts two temporary changes, without manual intervention:
 ** It extends the Calico `GlobalNetworkPolicy` to allow traffic from the control plane, so connectivity isn't interrupted while _control-plane_ nodes have mixed versions during the transition.
-** It temporarily removes the `nodes.capsule.clastix.io` entry from the `capsule` validation webhook. If left active, it blocks the `kubeadm join` command for the new _control-plane_ replicas.
+** It temporarily removes the `nodes.capsule.clastix.io` entry from the `capsule` validation webhook. If left active, it blocks the `kubeadm join` command for the new _control-plane_ replicas. Si el _cluster_ no tiene esa entrada, no cambia nada.
 +
 If the script is interrupted mid-bump (for example, if the container is stopped), both changes may remain applied. Check `kubectl get globalnetworkpolicy allow-all-traffic-from-control-plane -o yaml` and `kubectl get validatingwebhookconfigurations capsule-validating-webhook-configuration` before relaunching.
 
@@ -816,12 +824,14 @@ If the script is interrupted mid-bump (for example, if the container is stopped)
 ** On EKS, waits for every _nodegroup_ and every node to reach the target _minor_. It gets the _nodegroups_ from the cluster's `AWSManagedMachinePool` objects, so it doesn't need the `eks:ListNodegroups` permission.
 ** On Azure VMs, switches the `cloudControllerManager`/`cloudNodeManager` image to the one for the target _minor_.
 ** Restores the _cluster-autoscaler_ replicas to the count it had before the upgrade.
+** En EKS, espera hasta 30 minutos a que todos los _addons_ de EKS estén `ACTIVE` en su versión y el `AWSManagedControlPlane` esté _ready_. EKS los actualiza después del cambio de `k8s_version`. Mantiene la exclusión de Capsule hasta entonces y después la restaura.
+** Si algún _addon_ no llega a `ACTIVE`, el _script_ restaura Capsule igualmente. Termina con el error `EKS add-ons not ACTIVE or AWSManagedControlPlane not Ready after 30m`, seguido de cada _addon_ pendiente y su incidencia.
 
 [[_bump_de_k8s_version_en_gke]]
 
 === `k8s_version` bump on GKE
 
-As on Azure VMs, on GKE the _script_ doesn't apply a single _patch_ to the final _minor_, but for a different reason: GKE refuses to upgrade the _control-plane_ by more than one _minor_ at a time. That's why the _script_ issues one _patch_ per intermediate _minor_, with the _keoscluster-controller_ _deployment_ active throughout the process. In this version, the target on GKE is 1.36, so there's a single step (`1.35`→`1.36`).
+As on Azure VMs, on GKE the _script_ doesn't apply a single _patch_ to the final _minor_, but for a different reason: GKE refuses to upgrade the _control-plane_ by more than one _minor_ at a time. That's why the _script_ issues one _patch_ per intermediate _minor_, with the _keoscluster-controller_ _deployment_ active throughout the process. In this version, the target on GKE is 1.37, so there are two steps (`1.35`→`1.36`→`1.37`).
 
 In each step, the script:
 
@@ -916,10 +926,10 @@ kubectl get pods -A -o json \
 +
 *Expected versions:*
 +
-** CAPI → `v1.13.6`
-** CAPA → `v2.13.0`
+** CAPI → `v1.13.8`
+** CAPA → `v2.13.1`
 ** CAPG → `1.13.1-0.1.0`
-** CAPZ → `v1.26.1`
+** CAPZ → `v1.26.2`
 
 * Verify chart versions.
 +
@@ -950,4 +960,4 @@ kubectl logs -n capg-system deploy/capg-controller-manager --since=30m | grep -i
 +
 NOTE: In a jump of several `k8s_version` minors, it is expected to see two transient errors in the `capa-controller-manager` logs: `InvalidParameterException: Addon version specified is not supported` when upgrading the EKS addons (e.g., `kube-proxy`) while the real AWS _control-plane_ has not yet reached the necessary intermediate minor, and `connection to the workload cluster is down` during the upgrade window of the control plane itself. Both self-resolve in the following minutes, without intervention, once `AWSManagedControlPlane.status.conditions[EKSAddonsConfigured]` transitions to `True`. Treat them as a real problem only if they persist beyond the upgrade window.
 +
-*Expected output:* `KeosCluster.spec.k8s_version` matches the target version. The _MachinePool_ groups report the same version in `kubeletVersion`. On GKE, `k8s_version` keeps the _patch_ that the _script_ resolved (for example, `v1.36.4`), not `v1.36.0`. On EKS, every worker group is a _MachinePool_ (it's a prerequisite, see <<_general_description_of_the_upgrade_process, general description of the process>>), so every node reports the target version. On Azure VMs, every worker group with a fixed `node_image` is upgraded along with the _control-plane_ (see <<_bump_de_k8s_version_en_azure_vms, `k8s_version` _bump_ on Azure VMs>>).
+*Expected output:* `KeosCluster.spec.k8s_version` matches the target version. The _MachinePool_ groups report the same version in `kubeletVersion`. On GKE, `k8s_version` keeps the _patch_ that the _script_ resolved (for example, `v1.37.1`), not `v1.37.0`. On EKS, every worker group is a _MachinePool_ (it's a prerequisite, see <<_general_description_of_the_upgrade_process, general description of the process>>), so every node reports the target version. On Azure VMs, every worker group with a fixed `node_image` is upgraded along with the _control-plane_ (see <<_bump_de_k8s_version_en_azure_vms, `k8s_version` _bump_ on Azure VMs>>).
