@@ -350,6 +350,8 @@ En este punto, habrá un _cluster_ de Kubernetes con las características indica
 kubectl --kubeconfig .kube/config get nodes
 ----
 
+NOTE: El _kubeconfig_ de _.kube/config_ usa un _token_ temporal y deja de funcionar en menos de una hora. Para seguir accediendo al _cluster_, genera uno nuevo como se indica en xref:operations-manual:operations-manual.adoc#_obtención_del_kubeconfig[Obtención del _kubeconfig_].
+
 A continuación, se procederá a desplegar _Stratio KEOS_ *utilizando _keos-installer_*.
 
 == Azure no gestionado
