@@ -277,7 +277,7 @@ common_charts = {
 
 aws_eks_charts = {
     "aws-load-balancer-controller": {
-        "version": "3.4.0",
+        "version": "3.6.3",
         "namespace": "kube-system",
         "repo": "https://aws.github.io/eks-charts"
     }

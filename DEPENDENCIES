@@ -67,9 +67,9 @@ aws:
       kube-proxy: v1.35.3-eksbuild.18
       vpc-cni: v1.20.1-eksbuild.1
     charts:
-      aws-load-balancer-controller: 3.4.0
+      aws-load-balancer-controller: 3.6.3
     images:
-      aws-load-balancer-controller: v3.4.0
+      aws-load-balancer-controller: v3.6.3
 azure:
   capz:
     images:
