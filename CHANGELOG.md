@@ -26,7 +26,8 @@ All notable changes to this project will be documented in this file.
   had no `stratio/`, a path that does not exist in the registries) and the commands use `0.9.X` with a note to use the
   latest published 0.9 patch.
 * [fix-documentacion] Docs (quick start, GKE): Kubernetes version 1.35 instead of 1.28, and `cidr_blocks` no longer claims that
-  `gcp_public_cidrs_access_enabled` is always "true" (it defaults to "false").
+  `gcp_public_cidrs_access_enabled` is always "true" (it defaults to "false"); with the private endpoint, `cidr_blocks`
+  only accepts private ranges.
 
 ## 0.9.10 (2026-11-27)
 

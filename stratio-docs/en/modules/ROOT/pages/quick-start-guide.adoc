@@ -226,7 +226,7 @@ As for the _control-plane_, in the cluster descriptor you can indicate that it i
 NOTE: If IP ranges are already created, the specified names (services++_++secondary++_++range++_++name and cluster++_++secondary++_++range++_++name) must be used. If they do not exist, CIDR notation (services++_++ipv4++_++cidr++_++block and cluster++_++ipv4++_++cidr++_++block) must be used to create them, but both methods cannot be used simultaneously.
 
 * _master++_++authorized++_++networks++_++config_ (optional/immutable): represents the cluster authorized networks configuration.
-** _cidr++_++blocks_ (optional): list of CIDR blocks that are allowed to access the master.
+** _cidr++_++blocks_ (optional): list of CIDR blocks that are allowed to access the master. Con _enable++_++private++_++endpoint_ en "true" (valor por defecto), _Stratio Cloud Provisioner_ solo admite redes privadas: 10.0.0.0/8, 172.16.0.0/12 y 192.168.0.0/16.
 *** _cidr++_++block_ (mandatory in case _cidr++_++blocks_ is present): IP range in CIDR notation that will be allowed to access the master.
 *** _display++_++name_ (optional): name of the authorized network.
 ** _gcp++_++public++_++cidrs++_++access++_++enabled_ (default: "false", if _enable++_++private++_++endpoint_ is "true"): indicates whether access to Google Compute Engine public IP addresses is allowed.
