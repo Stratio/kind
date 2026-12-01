@@ -40,6 +40,8 @@ All notable changes to this project will be documented in this file.
   private registry, `create_iam`, cluster-autoscaler and `eks_lb_controller`.
 * [fix-documentacion] Docs (quick start, Azure): the create sample output is the step list of a real Azure create with ACR
   as private registry and cluster-autoscaler.
+* [fix-documentacion] Docs (quick start, GKE): the create sample output ends with the "Cleaning up temporary cluster" step,
+  as a real create does.
 
 ## 0.9.10 (2026-11-27)
 
