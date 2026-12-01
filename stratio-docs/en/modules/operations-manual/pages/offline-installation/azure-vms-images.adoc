@@ -48,7 +48,7 @@
 |
 |
 | registry.k8s.io/etcd
-| v3.6.X
+| 3.6.6-0
 
 | *azuredisk-csi-driver*
 | *v1.34.5*

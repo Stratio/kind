@@ -28,7 +28,7 @@ ls ./.kube/config
 ./.kube/config
 ----
 +
-A su vez, podrá utilizarse el alias "kw" desde el contenedor local para interactuar con el _cluster worker_ (en EKS, el _token_ utilizado solo dura 10 minutos):
+A su vez, podrá utilizarse el alias "kw" desde el contenedor local para interactuar con el _cluster worker_ (en EKS, el _token_ utilizado solo dura 15 minutos):
 +
 [source,bash]
 ----

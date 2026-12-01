@@ -92,7 +92,7 @@ Si el usuario de despliegue también prepara el prerrequisito de _external-dns_ 
 +
 Para garantizar la compatibilidad entre el _control-plane_ y los nodos _worker_ en entornos no gestionados de Azure, hay que usar imágenes correctamente configuradas. Se recomienda generarlas con el https://github.com/kubernetes-sigs/image-builder[_Image Builder_ de Kubernetes], una herramienta oficial del proyecto Kubernetes que permite crear imágenes adaptadas a distintos proveedores de _cloud_. Para aprender a construir imágenes personalizadas, consulta la https://image-builder.sigs.k8s.io/[documentación oficial de _Image Builder_].
 
-El sistema operativo recomendado es Ubuntu 22.04, que es el que se configura por defecto en el _controller_ de Azure.
+El sistema operativo recomendado es Ubuntu 22.04.
 
 === Consideraciones para las imágenes
 
@@ -106,7 +106,7 @@ Al crear la imagen para el _cluster_, ten en cuenta los requisitos del sistema o
 
 Para admitir los despliegues de Elasticsearch, el sistema operativo debe tener el parámetro `vm.max_map_count = 262144` configurado en _sysctl_, como indica su https://www.elastic.co/guide/en/elasticsearch/reference/current/vm-max-map-count.html[documentación oficial].
 
-Las imágenes de Amazon Linux 2 *que utiliza EKS* ya incluyen este parámetro y su valor.
+Las imágenes de Bottlerocket *que utiliza EKS* ya incluyen este parámetro con un valor superior (1048576).
 
 [#descriptor_del_cluster]
 

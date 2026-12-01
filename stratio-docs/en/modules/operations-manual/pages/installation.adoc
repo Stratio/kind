@@ -92,7 +92,7 @@ When the deployment user also prepares the _Stratio KEOS_ _external-dns_ prerequ
 +
 To ensure compatibility between the _control-plane_ and the worker nodes in unmanaged Azure environments, use correctly configured images. It is recommended to generate them with the https://github.com/kubernetes-sigs/image-builder[Kubernetes _Image Builder_], an official Kubernetes project tool that allows you to create images adapted to different cloud providers. To learn how to build custom images, see https://image-builder.sigs.k8s.io/[official _Image Builder_ documentation].
 
-The recommended operating system is Ubuntu 22.04, which is the one configured by default in the Azure controller.
+The recommended operating system is Ubuntu 22.04.
 
 === Considerations for the images
 
@@ -106,7 +106,7 @@ When creating the image for the cluster, take into account the operating system 
 
 To support Elasticsearch deployments, the operating system must have the `vm.max_map_count = 262144` parameter configured in sysctl, as indicated in its https://www.elastic.co/guide/en/elasticsearch/reference/current/vm-max-map-count.html[official documentation].
 
-The Amazon Linux 2 images *that EKS uses* already include this parameter and its value.
+The Bottlerocket images *that EKS uses* already include this parameter with a higher value (1048576).
 
 [#descriptor_del_cluster]
 

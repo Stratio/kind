@@ -28,7 +28,7 @@ ls ./.kube/config
 ./.kube/config
 ----
 +
-In turn, the "kw" alias can be used from the local container to interact with the worker cluster (on EKS, the token used only lasts 10 minutes):
+In turn, the "kw" alias can be used from the local container to interact with the worker cluster (on EKS, the token used only lasts 15 minutes):
 +
 [source,bash]
 ----

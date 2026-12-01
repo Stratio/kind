@@ -44,6 +44,10 @@ All notable changes to this project will be documented in this file.
   as a real create does.
 * [fix-documentacion] Docs (offline installation, common images): the Calico images come from `docker.io/calico`, not
   `quay.io/calico`; only `tigera/operator` comes from quay.io.
+* [fix-documentacion] Docs (installation): Ubuntu 22.04 is no longer described as the Azure controller default, and the
+  Elasticsearch note names the Bottlerocket images EKS uses (`vm.max_map_count` 1048576) instead of Amazon Linux 2.
+* [fix-documentacion] Docs (offline installation, Azure VMs): the etcd tag is `3.6.6-0` (it has no `v` prefix).
+* [fix-documentacion] Docs (operations manual): the EKS token used by the `kw` alias lasts 15 minutes, not 10.
 
 ## 0.9.10 (2026-11-27)
 
