@@ -480,14 +480,3 @@ kubectl --kubeconfig .kube/config get nodes
 ----
 
 Next, proceed to deploy _Stratio KEOS_ *using _keos-installer_*.
-
-=== Next steps
-
-At this point, you will have a Kubernetes cluster with the features indicated in the descriptor and you will be able to access the API Server with the _kubeconfig_ generated in the current directory (_.kube/config_):
-
-[source,console]
-----
-kubectl --kubeconfig .kube/config get nodes
-----
-
-Next, proceed to deploy _Stratio KEOS_ *using _keos-installer_*.

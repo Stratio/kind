@@ -28,6 +28,8 @@ All notable changes to this project will be documented in this file.
 * [fix-documentacion] Docs (quick start, GKE): Kubernetes version 1.35 instead of 1.28, and `cidr_blocks` no longer claims that
   `gcp_public_cidrs_access_enabled` is always "true" (it defaults to "false"); with the private endpoint, `cidr_blocks`
   only accepts private ranges.
+* [fix-documentacion] Docs (quick start, Azure): the "Next steps" section appears once; it was repeated at the end of the
+  page.
 
 ## 0.9.10 (2026-11-27)
 
