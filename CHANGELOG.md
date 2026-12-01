@@ -9,6 +9,8 @@ All notable changes to this project will be documented in this file.
   node after the last cluster-autoscaler restart.
 * [fix-documentacion] Docs (installation): the worker nodes section no longer points to custom EKS AMIs; EKS rejects
   worker groups with `node_image` and the image is chosen with `ami_type`.
+* [fix-documentacion] Docs (installation): the GKE descriptor example no longer pins cluster-operator 0.7.6; a note
+  explains that without `cluster_operator_version` the highest chart version in the Helm repository is installed.
 
 ## 0.9.10 (2026-11-27)
 
