@@ -4,6 +4,9 @@ All notable changes to this project will be documented in this file.
 
 ## 0.9.11 (upcoming)
 
+* [PLT-5570] Docs (operations manual, unmanaged Azure): replacing control-plane nodes (self-healing, `size`/`node_image`/disk
+  changes in the `KeosCluster`) now tells how to open the `allow-all-traffic-from-control-plane` GlobalNetworkPolicy before a
+  planned change and how to regenerate it with the current control-plane nodes afterwards.
 * [fix-documentacion] Docs (known issues): the cluster-autoscaler entry no longer limits EKS to clusters upgraded from 0.7.
   It affects the EKS _MachinePool_ groups and the _MachineDeployment_ groups not yet migrated, and the condition is a
   node after the last cluster-autoscaler restart.
