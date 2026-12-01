@@ -38,6 +38,8 @@ All notable changes to this project will be documented in this file.
   showed steps the binary no longer runs and lacked the Helm, Flux and cleanup steps.
 * [fix-documentacion] Docs (quick start, EKS): the create sample output is the step list of a real EKS create with ECR as
   private registry, `create_iam`, cluster-autoscaler and `eks_lb_controller`.
+* [fix-documentacion] Docs (quick start, Azure): the create sample output is the step list of a real Azure create with ACR
+  as private registry and cluster-autoscaler.
 
 ## 0.9.10 (2026-11-27)
 
