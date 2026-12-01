@@ -42,6 +42,8 @@ All notable changes to this project will be documented in this file.
   as private registry and cluster-autoscaler.
 * [fix-documentacion] Docs (quick start, GKE): the create sample output ends with the "Cleaning up temporary cluster" step,
   as a real create does.
+* [fix-documentacion] Docs (offline installation, common images): the Calico images come from `docker.io/calico`, not
+  `quay.io/calico`; only `tigera/operator` comes from quay.io.
 
 ## 0.9.10 (2026-11-27)
 

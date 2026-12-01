@@ -37,57 +37,57 @@ Asociadas a los _charts_ que instala _Stratio Cloud Provisioner_ para todos los 
 
 |
 |
-| quay.io/calico/kube-controllers
+| docker.io/calico/kube-controllers
 | v3.31.7
 
 |
 |
-| quay.io/calico/typha
+| docker.io/calico/typha
 | v3.31.7
 
 |
 |
-| quay.io/calico/node
+| docker.io/calico/node
 | v3.31.7
 
 |
 |
-| quay.io/calico/csi
+| docker.io/calico/csi
 | v3.31.7
 
 |
 |
-| quay.io/calico/node-driver-registrar
+| docker.io/calico/node-driver-registrar
 | v3.31.7
 
 |
 |
-| quay.io/calico/ctl
+| docker.io/calico/ctl
 | v3.31.7
 
 |
 |
-| quay.io/calico/cni
+| docker.io/calico/cni
 | v3.31.7
 
 |
 |
-| quay.io/calico/pod2daemon-flexvol
+| docker.io/calico/pod2daemon-flexvol
 | v3.31.7
 
 |
 |
-| quay.io/calico/whisker
+| docker.io/calico/whisker
 | v3.31.7
 
 |
 |
-| quay.io/calico/whisker-backend
+| docker.io/calico/whisker-backend
 | v3.31.7
 
 |
 |
-| quay.io/calico/goldmane
+| docker.io/calico/goldmane
 | v3.31.7
 
 |
