@@ -7,6 +7,8 @@ All notable changes to this project will be documented in this file.
 * [fix-documentacion] Docs (known issues): the cluster-autoscaler entry no longer limits EKS to clusters upgraded from 0.7.
   It affects the EKS _MachinePool_ groups and the _MachineDeployment_ groups not yet migrated, and the condition is a
   node after the last cluster-autoscaler restart.
+* [fix-documentacion] Docs (installation): the worker nodes section no longer points to custom EKS AMIs; EKS rejects
+  worker groups with `node_image` and the image is chosen with `ami_type`.
 
 ## 0.9.10 (2026-11-27)
 

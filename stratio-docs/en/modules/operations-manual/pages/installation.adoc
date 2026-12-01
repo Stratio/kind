@@ -677,8 +677,6 @@ cluster_security:
 
 This section indicates the worker node groups and their characteristics.
 
-The images used must be supported by EKS. See https://docs.aws.amazon.com/eks/latest/userguide/eks-optimized-ami.html[creating custom AMIs for EKS].
-
 [cols="1,4,2,1", options="header"]
 |===
 ^|Name ^|Description ^|Example ^|Optional
