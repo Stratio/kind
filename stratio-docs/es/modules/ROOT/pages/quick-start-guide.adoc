@@ -76,7 +76,7 @@ $ tar xvzf cloud-provisioner-*tar.gz
 $ sudo ./bin/cloud-provisioner create cluster --name <cluster_id> --descriptor cluster.yaml
 Vault Password:
 Creating temporary cluster "example-eks" ...
- ✓ Ensuring node image (cloud-provisioner:0.9.9) 🖼
+ ✓ Ensuring node image (cloud-provisioner:0.9.10) 🖼
  ✓ Preparing nodes 📦
  ✓ Writing configuration 📜
  ✓ Starting control-plane 🕹️
@@ -314,7 +314,7 @@ $ tar xvzf cloud-provisioner-*tar.gz
 $ sudo ./bin/cloud-provisioner create cluster --name <cluster_id> --descriptor cluster.yaml
 Vault Password:
 Creating temporary cluster "example-gke" ...
- ✓ Ensuring node image (cloud-provisioner:0.9.9) 🖼
+ ✓ Ensuring node image (cloud-provisioner:0.9.10) 🖼
  ✓ Preparing nodes 📦
  ✓ Writing configuration 📜
  ✓ Starting control-plane 🕹️
@@ -450,7 +450,7 @@ $ tar xvzf cloud-provisioner-*tar.gz
 $ sudo ./bin/cloud-provisioner create cluster --name <cluster_id> --descriptor cluster.yaml
 Vault Password:
 Creating temporary cluster "example-azure" ...
- ✓ Ensuring node image (cloud-provisioner:0.9.9) 🖼
+ ✓ Ensuring node image (cloud-provisioner:0.9.10) 🖼
  ✓ Preparing nodes 📦
  ✓ Writing configuration 📜
  ✓ Starting control-plane 🕹️

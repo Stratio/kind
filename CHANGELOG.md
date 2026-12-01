@@ -50,6 +50,8 @@ All notable changes to this project will be documented in this file.
 * [fix-documentacion] Docs (operations manual): the EKS token used by the `kw` alias lasts 15 minutes, not 10.
 * [fix-documentacion] Docs (API reference, en): the `eks_lb_controller` row renders its name in bold and its default in
   italics, as the other rows.
+* [fix-documentacion] Docs (quick start, installation): the create sample outputs show the `cloud-provisioner:0.9.10`
+  image.
 
 ## 0.9.10 (2026-11-27)
 
