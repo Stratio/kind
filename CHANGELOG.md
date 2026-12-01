@@ -21,6 +21,7 @@ All notable changes to this project will be documented in this file.
   without nodes and does not recover.
 * [fix-documentacion] Docs (operations manual, GKE): declaring a label GKE already set on the node pool does not recreate
   its nodes; only a new label does.
+* [fix-documentacion] Docs (release notes): entry for 0.9.10.
 
 ## 0.9.10 (2026-11-27)
 
