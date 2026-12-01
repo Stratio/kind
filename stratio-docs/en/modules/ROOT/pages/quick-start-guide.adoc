@@ -149,7 +149,6 @@ TIP: It is recommended to create a bastion to proceed with the installation.
 ==== Bastion requirements
 
 - Have Docker installed (version 27.0.3 or higher).
-- Have a local image: _cloud-provisioner:0.9.9_.
 
 ==== _Workload Identity_ requirements
 
@@ -305,10 +304,10 @@ Once the `.tgz` file of the _cloud-provisioner_ is downloaded, proceed to unzip 
 [source,console]
 ----
 $ tar xvzf cloud-provisioner-*tar.gz
-$ sudo ./bin/cloud-provisioner create cluster --name <cluster_id> --use-local-stratio-image --descriptor cluster.yaml
+$ sudo ./bin/cloud-provisioner create cluster --name <cluster_id> --descriptor cluster.yaml
 Vault Password:
 Creating temporary cluster "example-gke" ...
- ✓ Using local Stratio image (cloud-provisioner:0.9.9) 🖼
+ ✓ Ensuring node image (cloud-provisioner:0.9.9) 🖼
  ✓ Preparing nodes 📦
  ✓ Writing configuration 📜
  ✓ Starting control-plane 🕹️
