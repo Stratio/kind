@@ -16,6 +16,9 @@ All notable changes to this project will be documented in this file.
 * [PLT-5014] Upgrade docs review for 0.9.x → 0.10.x: durations stated as minimums from test environments (including the 1.37 jumps), `upgrade-providers.py` also moves cluster-operator, the pre-check also rejects cordoned nodes, EKS minor stepping attributed to CAPA, the Azure node images marked as Platform test images (final ones from PIT) and the node-image Kubernetes and etcd versions set to 1.37, the GKE channel check uses `get-server-config` with `jq`, the Stratio cluster-autoscaler image added to the registry checklist, and wording fixes in the route page and upgrade steps
 * [PLT-4931] Upgrade docs: document `upgrade-providers.py` (prerequisites, container, flags, dry-run, steps, `--resume-from`, verification, EKS and GKE kubeconfig) and add the 0.9.x → 0.10.x route to the upgrade planning index with its fact sheet
 * [PLT-4931] Offline installation docs: Cluster API v1.13.8, CAPA v2.13.1, CAPZ v1.26.2 (ASO v2.18.0), CAPG `1.13.1-0.1.0` and cluster-operator 0.8.0
+* [PLT-5570] Docs (operations manual, unmanaged Azure): replacing control-plane nodes (self-healing, `size`/`node_image`/disk
+  changes in the `KeosCluster`) now tells how to open the `allow-all-traffic-from-control-plane` GlobalNetworkPolicy before a
+  planned change and how to regenerate it with the current control-plane nodes afterwards.
 
 ## 0.10.0 (2026-11-27)
 
