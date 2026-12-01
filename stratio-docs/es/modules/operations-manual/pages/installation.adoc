@@ -575,7 +575,7 @@ Como prerrequisito para la instalación, hay que indicar el repositorio de Helm 
 
 | _type_
 | Tipo de repositorio.
-| `generic` o `ecr`
+| `ecr`, `acr`, `gar` o `generic`
 | Sí. Por defecto, `generic`.
 |===
 

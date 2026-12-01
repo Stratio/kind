@@ -575,7 +575,7 @@ As a prerequisite for the installation, the Helm repository from which the _clus
 
 | _type_
 | Type of repository.
-| `generic` or `ecr`
+| `ecr`, `acr`, `gar` or `generic`
 | Yes. By default, `generic`.
 |===
 

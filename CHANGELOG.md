@@ -14,6 +14,13 @@ All notable changes to this project will be documented in this file.
   worker groups with `node_image` and the image is chosen with `ami_type`.
 * [fix-documentacion] Docs (installation): the GKE descriptor example no longer pins cluster-operator 0.7.6; a note
   explains that without `cluster_operator_version` the highest chart version in the Helm repository is installed.
+* [fix-documentacion] Docs (installation): the Helm repository `type` row lists every accepted value (`ecr`, `acr`, `gar`,
+  `generic`).
+* [fix-documentacion] Docs (operations manual): new warning in vertical scaling. On EKS (MachinePool groups) and GKE, some
+  changes replace the group and leave it without nodes for minutes; on EKS, with a single worker group, the cluster is left
+  without nodes and does not recover.
+* [fix-documentacion] Docs (operations manual, GKE): declaring a label GKE already set on the node pool does not recreate
+  its nodes; only a new label does.
 
 ## 0.9.10 (2026-11-27)
 
