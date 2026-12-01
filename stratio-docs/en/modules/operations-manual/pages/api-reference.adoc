@@ -47,9 +47,9 @@ This resource defines the desired state of the _ClusterConfig_ resource.
 | -
 | -
 
-| * `eks_lb_controller`* _boolean_
+| *`eks_lb_controller`* _boolean_
 | Enables the installation of the `aws-load-balancer-controller` operator.
-| false
+| _false_
 | -
 
 | *`private_helm_repo`* _boolean_

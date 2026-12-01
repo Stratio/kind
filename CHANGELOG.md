@@ -48,6 +48,8 @@ All notable changes to this project will be documented in this file.
   Elasticsearch note names the Bottlerocket images EKS uses (`vm.max_map_count` 1048576) instead of Amazon Linux 2.
 * [fix-documentacion] Docs (offline installation, Azure VMs): the etcd tag is `3.6.6-0` (it has no `v` prefix).
 * [fix-documentacion] Docs (operations manual): the EKS token used by the `kw` alias lasts 15 minutes, not 10.
+* [fix-documentacion] Docs (API reference, en): the `eks_lb_controller` row renders its name in bold and its default in
+  italics, as the other rows.
 
 ## 0.9.10 (2026-11-27)
 
