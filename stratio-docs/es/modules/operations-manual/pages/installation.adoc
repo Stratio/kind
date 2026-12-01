@@ -1197,31 +1197,35 @@ Creating temporary cluster "stratio-pre" ...
  ✓ Preparing nodes 📦
  ✓ Writing configuration 📜
  ✓ Starting control-plane 🕹️
- ✓ Installing CNI 🔌
  ✓ Installing StorageClass 💾
+ ✓ Pulling initial Helm Charts 🧭
+ ✓ Installing Private CNI 🎖️
+ ✓ Deleting local storage plugin 🎖️
  ✓ Installing CAPx 🎖️
  ✓ Generating secrets file 📝🗝️
  ✓ Installing keos cluster operator 💻
  ✓ Creating the workload cluster 💥
  ✓ Saving the workload cluster kubeconfig 📝
- ✓ Installing Calico in workload cluster 🔌
- ✓ Installing CSI in workload cluster 💾
- ✓ Creating Kubernetes RBAC for internal loadbalancing 🔐
  ✓ Preparing nodes in workload cluster 📦
- ✓ Installing StorageClass in workload cluster 💾
- ✓ Enabling workload clusters self-healing 🏥
+ ✓ Enabling CoreDNS as DNS server 📡
  ✓ Installing CAPx in workload cluster 🎖️
+ ✓ Configuring Flux in workload cluster 🧭
+ ✓ Reconciling the existing Helm charts in workload cluster 🧲
+ ✓ Enabling workload cluster's self-healing 🏥
  ✓ Configuring Network Policy Engine in workload cluster 🚧
- ✓ Installing cluster-autoscaler in workload cluster 🗚
+ ✓ Installing StorageClass in workload cluster 💾
  ✓ Installing keos cluster operator in workload cluster 💻
+ ✓ Creating Kubernetes RBAC for internal loadbalancing 🔐
  ✓ Creating cloud-provisioner Objects backup 🗄️
  ✓ Moving the management role 🗝️
  ✓ Executing post-install steps 🎖️
  ✓ Generating the KEOS descriptor 📝
+ ✓ Rotating and generating override_vars structure ⚒️
+ ✓ Cleaning up temporary cluster 🧹
 
 The cluster has been installed successfully. Please refer to the documents below on how to proceed:
-1. Post-installation _Stratio Cloud Provisioner_ documentation.
-2. _Stratio KEOS_ documentation.
+1. Post-installation Stratio cloud-provisioner documentation
+2. Stratio KEOS documentation
 -----
 
 Cuando termina el proceso, tienes los ficheros necesarios para instalar _Stratio KEOS_ (`keos.yaml` y `secrets.yml`).

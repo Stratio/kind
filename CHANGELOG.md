@@ -34,6 +34,8 @@ All notable changes to this project will be documented in this file.
   command no longer uses `--use-local-stratio-image`; the image is pulled from the registry, as on EKS and Azure.
 * [fix-documentacion] Docs (quick start, GKE): new note in "Next steps": the `.kube/config` kubeconfig stops working in less
   than an hour; it points to the operations manual to get a new one.
+* [fix-documentacion] Docs (installation): the "Cluster creation" sample output is the step list of a real GKE create; it
+  showed steps the binary no longer runs and lacked the Helm, Flux and cleanup steps.
 
 ## 0.9.10 (2026-11-27)
 
