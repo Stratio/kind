@@ -52,11 +52,6 @@ Associated with the charts that _Stratio Cloud Provisioner_ installs in all clus
 
 |
 |
-| docker.io/calico/whisker
-| v3.33.1
-
-|
-|
 | quay.io/tigera/operator
 | v1.44.1
 

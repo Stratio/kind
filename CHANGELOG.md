@@ -5,6 +5,8 @@ All notable changes to this project will be documented in this file.
 ## 0.10.1 (upcoming)
 
 * [PLT-5145] Docs 0.10 reviewed against live 0.10.0 runs: known issues page, upgrade, installation, quick start, operations manual, offline images, API reference and release notes.
+* [PLT-5014] Docs 0.10 offline images: the Calico `whisker` image and the azuredisk-csi-driver `snapshot-controller` image are no longer listed,
+  since neither is deployed with the values `create cluster` sets.
 * [PLT-5180] Docs for the EKS cluster-autoscaler with provider `aws` on 0.10:
   installation (`create_iam` required with the autoscaler, `mp_role_name` only `eks-nodegroup`, MachinePools only on EKS, cluster-autoscaler image per Kubernetes minor, its IAM policy on `eks-nodegroup` outside the IAM stack);
   upgrade page (EKS MachineDeployments must be migrated on 0.9.x first, IAM step and permissions, one cluster-autoscaler with provider `aws`, `keos.yaml` mount for `ecr_pull_through.py`, orphan control-plane Node/etcd member cleanup on Azure);
