@@ -17,7 +17,7 @@ To guarantee a reproducible execution environment, the `cloud-provisioner-upgrad
 === What is upgraded
 
 * *Common components* for all platforms:
-** _cluster-operator_: `0.8.0`
+** _cluster-operator_: `0.8.1`
 ** _cert-manager_: `v1.21.3`
 ** _flux2_: `2.18.4`
 ** _tigera-operator_: `v3.33.1`
@@ -381,7 +381,7 @@ It upgrades, in this order:
 . The Cluster API core and its _bootstrap_ and _control-plane_ providers, from v1.10.10 to v1.13.8.
 . The infrastructure provider: CAPA to v2.13.1 on EKS, CAPZ to v1.26.2 on Azure VMs, and CAPG to `1.13.1-0.1.0` on GKE.
 . The storage of the Cluster API objects, which moves to `v1beta2`.
-. _cluster-operator_, to version 0.8.0, the first one that reads and writes those objects in `v1beta2`.
+. _cluster-operator_, to version 0.8.1. 0.8.x is the first line that reads and writes those objects in `v1beta2`.
 
 To plan the window, see the xref:operations-manual:upgrade-overview/from-0-9-x-to-0-10-x.adoc[sheet of the upgrade from 0.9.x to 0.10.x].
 
@@ -484,7 +484,7 @@ Before the first step that modifies the cluster, the _script_ asks for confirmat
 | _Kubeconfig_ of the cluster.
 
 | `--cluster-operator`
-| `0.8.0`
+| `0.8.1`
 | Target version of _cluster-operator_ (_chart_ and image). It must be a version that works with `v1beta2`.
 
 | `--private`

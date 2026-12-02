@@ -101,8 +101,8 @@ Target versions of the first step:
 |
 
 | _cluster-operator_
-| 0.8.0
-| First version that works with the Cluster API objects in `v1beta2`.
+| 0.8.1
+| 0.8.x is the first line that works with the Cluster API objects in `v1beta2`.
 |===
 
 [#phases]
@@ -133,7 +133,7 @@ The detailed steps are in the xref:operations-manual:upgrade.adoc#upgrade_provid
 . Validation of the plan with `clusterctl upgrade plan`.
 . Stop of _cluster-autoscaler_ and _cluster-operator_.
 . Upgrade of the providers with `clusterctl` and migration of the storage to `v1beta2`.
-. Upgrade of _cluster-operator_ to 0.8.0 and restart of _cluster-autoscaler_.
+. Upgrade of _cluster-operator_ to 0.8.1 and restart of _cluster-autoscaler_.
 . Verification of the result.
 
 [#providers]

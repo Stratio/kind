@@ -101,14 +101,14 @@ Associated with the charts that _Stratio Cloud Provisioner_ installs in all clus
 | v1.37.0
 
 | *cluster-operator*
-| *0.8.0*
+| *0.8.1*
 |
 |
 
 |
 |
 | stratio-releases.repo.stratio.com/stratio/cluster-operator
-| 0.8.0
+| 0.8.1
 
 | *Installed by Cluster API - CAPI Component*
 | *v1.13.8*
@@ -137,7 +137,7 @@ Associated with the charts that _Stratio Cloud Provisioner_ installs in all clus
 | Image | Version
 
 | stratio-releases.repo.stratio.com/stratio/cloud-provisioner
-| 0.10.0
+| 0.10.1
 
 | docker.io/kindest/kindnetd
 | v20260820-69b56db7

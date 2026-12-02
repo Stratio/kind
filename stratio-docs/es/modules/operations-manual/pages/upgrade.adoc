@@ -17,7 +17,7 @@ Para garantizar un entorno de ejecución reproducible, se ha creado la imagen Do
 === Qué se actualiza
 
 * *Componentes comunes* a todas las plataformas:
-** _cluster-operator_: `0.8.0`
+** _cluster-operator_: `0.8.1`
 ** _cert-manager_: `v1.21.3`
 ** _flux2_: `2.18.4`
 ** _tigera-operator_: `v3.33.1`
@@ -381,7 +381,7 @@ Actualiza, en este orden:
 . El núcleo de Cluster API y sus proveedores de _bootstrap_ y de _control-plane_, de v1.10.10 a v1.13.8.
 . El proveedor de infraestructura: CAPA a v2.13.1 en EKS, CAPZ a v1.26.2 en Azure VMs y CAPG a `1.13.1-0.1.0` en GKE.
 . El almacenamiento de los objetos de Cluster API, que pasa a `v1beta2`.
-. _cluster-operator_, a la versión 0.8.0, la primera que lee y escribe esos objetos en `v1beta2`.
+. _cluster-operator_, a la versión 0.8.1. La 0.8.x es la primera que lee y escribe esos objetos en `v1beta2`.
 
 Para planificar la ventana, consulta la xref:operations-manual:upgrade-overview/from-0-9-x-to-0-10-x.adoc[ficha de la actualización de 0.9.x a 0.10.x].
 
@@ -484,7 +484,7 @@ Antes del primer paso que modifica el _cluster_, el _script_ pide confirmación 
 | _Kubeconfig_ del _cluster_.
 
 | `--cluster-operator`
-| `0.8.0`
+| `0.8.1`
 | Versión de destino de _cluster-operator_ (_chart_ e imagen). Tiene que ser una versión que trabaje con `v1beta2`.
 
 | `--private`

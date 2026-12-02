@@ -1185,7 +1185,7 @@ To create a cluster, a single command is enough (see the particularities of each
 sudo ./cloud-provisioner create cluster --name stratio-pre --descriptor cluster-gcp.yaml
 Vault Password:
 Creating temporary cluster "stratio-pre" ...
- ✓ Ensuring node image (cloud-provisioner:0.10.0) 🖼
+ ✓ Ensuring node image (cloud-provisioner:0.10.1) 🖼
  ✓ Preparing nodes 📦
  ✓ Writing configuration 📜
  ✓ Starting control-plane 🕹️
