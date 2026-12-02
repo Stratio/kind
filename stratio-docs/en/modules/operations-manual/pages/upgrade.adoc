@@ -2,7 +2,7 @@
 
 == Description
 
-The `upgrade-provisioner.py` script upgrades a cluster created with _Stratio Cloud Provisioner_ 0.7.x and Kubernetes 1.32 to version 0.9.10, with Kubernetes 1.35. Each environment has its own step-by-step procedure:
+The `upgrade-provisioner.py` script upgrades a cluster created with _Stratio Cloud Provisioner_ 0.7.x and Kubernetes 1.32 to version 0.9.11, with Kubernetes 1.35. Each environment has its own step-by-step procedure:
 
 * xref:operations-manual:upgrade/aws-eks.adoc[EKS] in AWS (managed).
 * xref:operations-manual:upgrade/azure-vms.adoc[Azure VMs] (unmanaged).

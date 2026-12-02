@@ -8,7 +8,7 @@ All notable changes to this project will be documented in this file.
   changes in the `KeosCluster`) now tells how to open the `allow-all-traffic-from-control-plane` GlobalNetworkPolicy before a
   planned change and how to regenerate it with the current control-plane nodes afterwards.
 * [fix-documentacion] Docs (versions): the upgrade pages, the 0.7.x → 0.9.x route sheet and the offline image lists carry the
-  0.9.10 release (cloud-provisioner 0.9.10, cluster-operator 0.7.7, CAPG 1.6.1-0.4.4) and aws-load-balancer-controller 3.6.3;
+  0.9.11 release (cloud-provisioner 0.9.11, cluster-operator 0.7.8, CAPG 1.6.1-0.4.4) and aws-load-balancer-controller 3.6.3;
   the API reference links the Kubernetes 1.35 API; en/ fixes the pod CIDR ranges in the architecture page and names
   Ubuntu 22.04 in the unmanaged Azure quick start.
 * [fix-documentacion] Docs (known issues): the cluster-autoscaler entry no longer limits EKS to clusters upgraded from 0.7.

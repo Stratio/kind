@@ -1,6 +1,6 @@
 = Actualización de 0.7.x a 0.9.x
 
-Esta ficha resume el impacto de actualizar _Stratio Cloud Provisioner_ de 0.7.x a 0.9.10, la actualización que acompaña al paso al Universo 15.1 desde 14.8.x, 14.9.x o 14.10.x en los entornos desplegados en _cloud_. Incluye el salto de Kubernetes de la versión 1.32 a la 1.35, que en estos entornos es responsabilidad de _Stratio Cloud Provisioner_ y no de _Stratio KEOS_. Utilízala para planificar la ventana de mantenimiento, saber qué preparar antes y qué comprobar después.
+Esta ficha resume el impacto de actualizar _Stratio Cloud Provisioner_ de 0.7.x a 0.9.11, la actualización que acompaña al paso al Universo 15.1 desde 14.8.x, 14.9.x o 14.10.x en los entornos desplegados en _cloud_. Incluye el salto de Kubernetes de la versión 1.32 a la 1.35, que en estos entornos es responsabilidad de _Stratio Cloud Provisioner_ y no de _Stratio KEOS_. Utilízala para planificar la ventana de mantenimiento, saber qué preparar antes y qué comprobar después.
 
 Cada sección responde a una pregunta y enlaza con la página que detalla el procedimiento. Cuando llegues a la ventana de intervención, sigue el xref:operations-manual:upgrade.adoc[procedimiento de actualización] paso a paso.
 
@@ -107,7 +107,7 @@ La actualización consiste en una única ejecución de `upgrade-provisioner.py`,
 | Va al final porque lo ejecutan los componentes de los dos bloques anteriores: `cluster-operator` traduce el cambio de `k8s_version` y Cluster API reemplaza las máquinas.
 |===
 
-Versiones de destino de la 0.9.10:
+Versiones de destino de la 0.9.11:
 
 [cols="2,1,3", options="header"]
 |===
@@ -122,7 +122,7 @@ Versiones de destino de la 0.9.10:
 | Solo se actualiza el proveedor del _cluster_.
 
 | `cluster-operator`
-| 0.7.7
+| 0.7.8
 | Se admite desde la 0.5.x. Es quien reconcilia el `KeosCluster` y propaga el cambio de versión.
 
 | cert-manager
@@ -151,7 +151,7 @@ Versiones de destino de la 0.9.10:
 
 | Kubernetes
 | 1.35
-| `cluster-operator` 0.7.7 admite las versiones 1.32, 1.33, 1.34 y 1.35. En Azure VMs y en GKE, la actualización pasa por las versiones 1.33 y 1.34 antes de llegar a la 1.35.
+| `cluster-operator` 0.7.8 admite las versiones 1.32, 1.33, 1.34 y 1.35. En Azure VMs y en GKE, la actualización pasa por las versiones 1.33 y 1.34 antes de llegar a la 1.35.
 |===
 
 NOTE: El _script_ lee las versiones instaladas y muestra el cambio previsto de cada componente antes de aplicar nada, así que no hay que hacer la comparación con lo que hay en el _cluster_ a mano.
@@ -202,7 +202,7 @@ _Stratio Cloud Provisioner_ está por debajo de todo lo demás: es quien crea el
 
 | `cluster-operator`
 | No es un módulo aparte: es el _controller_ que _Stratio Cloud Provisioner_ despliega en el _cluster_ para reconciliar el objeto `KeosCluster`.
-| Se actualiza como parte de esta intervención, de la 0.5.x a la 0.7.7, y durante la sección crítica queda detenido y con sus _webhooks_ desactivados.
+| Se actualiza como parte de esta intervención, de la 0.5.x a la 0.7.8, y durante la sección crítica queda detenido y con sus _webhooks_ desactivados.
 | No se actualiza por separado.
 
 | _Stratio Command Center_ y los módulos de datos
@@ -462,7 +462,7 @@ IMPORTANT: En Azure VMs, el etcd del _control-plane_ lo gestiona kubeadm y su ve
 
 === Datos y consistencia
 
-* *Qué cambia en el modelo de datos.* Nada en los datos de las aplicaciones. Lo que cambia es la infraestructura: los nodos se reemplazan y, en Azure VMs, con ellos los miembros del etcd del _control-plane_, que además *sube de la serie v3.5 a la v3.6*, un cambio de formato de almacenamiento irreversible. Consulta <<no-return, Punto de no retorno>>. Los CRD de Cluster API pasan a las versiones de la 0.9.10, lo que implica la conversión de los objetos existentes.
+* *Qué cambia en el modelo de datos.* Nada en los datos de las aplicaciones. Lo que cambia es la infraestructura: los nodos se reemplazan y, en Azure VMs, con ellos los miembros del etcd del _control-plane_, que además *sube de la serie v3.5 a la v3.6*, un cambio de formato de almacenamiento irreversible. Consulta <<no-return, Punto de no retorno>>. Los CRD de Cluster API pasan a las versiones de la 0.9.11, lo que implica la conversión de los objetos existentes.
 * *¿Hace falta una copia de seguridad obligatoria antes?* La hace el propio _script_ al empezar, y no hay que pedirla: exporta a disco los objetos de Cluster API, los _webhooks_ de Capsule y los secretos de los _namespaces_ de Cluster API y del proveedor. Conviene no desactivarla y conservar ese directorio hasta cerrar la ventana.
 * *Qué cubre y qué no cubre esa copia.* Sirve para reconstruir los objetos de infraestructura si se corrompen o se eliminan. *No sirve para volver a la versión anterior*: los objetos que contiene describen el _cluster_ tal como estaba, pero restaurarlos no degrada ni a Kubernetes ni a los proveedores.
 * *Qué le ocurre a los volúmenes.* Los discos del proveedor sobreviven al reemplazo de los nodos: se desenganchan del nodo retirado y se enganchan al nuevo. Lo que viva en el disco local de un nodo, en cambio, se pierde con él.
