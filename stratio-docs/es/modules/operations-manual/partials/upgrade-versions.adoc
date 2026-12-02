@@ -35,7 +35,7 @@ Un guión indica que el componente no se utiliza en ese entorno. Si un _chart_ d
 | -
 
 | _aws-load-balancer-controller_
-| `3.4.0`
+| `3.6.3`
 | -
 | -
 

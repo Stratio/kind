@@ -16,12 +16,12 @@
 | v2.9.3
 
 | *aws-load-balancer-controller*
-| *3.4.0*
+| *3.6.3*
 |
 |
 
 |
 |
 | public.ecr.aws/eks/aws-load-balancer-controller
-| v3.4.0
+| v3.6.3
 |===
