@@ -3,7 +3,7 @@
 :sectnums:
 :sectnumlevels: 1
 
-Este procedimiento actualiza un _cluster_ de Azure VMs creado con _Stratio Cloud Provisioner_ 0.7.x, con Kubernetes 1.32, a la versión 0.9.9, con Kubernetes 1.35. Lee el procedimiento completo antes de aplicarlo y, después, sigue los apartados en orden.
+Este procedimiento actualiza un _cluster_ de Azure VMs creado con _Stratio Cloud Provisioner_ 0.7.x, con Kubernetes 1.32, a la versión 0.9.10, con Kubernetes 1.35. Lee el procedimiento completo antes de aplicarlo y, después, sigue los apartados en orden.
 
 == Antes de empezar
 
