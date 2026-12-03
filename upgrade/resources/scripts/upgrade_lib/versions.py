@@ -14,10 +14,10 @@
 #   - GKE                                                    #
 ##############################################################
 
-__version__ = "0.10.0"
+__version__ = "0.10.1"
 
 # NOTE: plain semver since 0.9.0, no legacy "0.17.0-0.X" prefix.
-CLOUD_PROVISIONER = "0.10.0"
+CLOUD_PROVISIONER = "0.10.1"
 
 # Must match a minor in keoscluster_webhook.go:61 k8sVersionSupported (bare "major.minor", no "v").
 # EKS is patched to ".0" (ignored by EKS), GKE resolves a real patch, Azure uses AZURE_K8S_VERSION_BY_MINOR.
@@ -29,7 +29,7 @@ K8S_VERSION_BY_PROVIDER = {"aws": "1.37", "azure": "1.37", "gcp": "1.37"}
 AZURE_K8S_VERSION_BY_MINOR = {"1.36": "v1.36.5", "1.37": "v1.37.1"}
 
 # First cluster-operator release with the v1beta2 core objects (PLT-4852) and k8s 1.36 (PLT-4916).
-CLUSTER_OPERATOR = "0.8.0"
+CLUSTER_OPERATOR = "0.8.1"
 
 # Flux's own default (5m) is too short for a DaemonSet rollout (maxUnavailable=1) — a
 # fixed value doesn't scale with node count either (verified live 2026-08-25), so
@@ -209,7 +209,7 @@ common_charts = {
         "repo": "https://kubernetes.github.io/autoscaler"
     },
     "cluster-operator": {
-        "version": "0.8.0",
+        "version": "0.8.1",
         "namespace": "kube-system",
         "repo": ""
     },
