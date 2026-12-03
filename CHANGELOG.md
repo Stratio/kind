@@ -2,7 +2,7 @@
 
 All notable changes to this project will be documented in this file.
 
-## 0.9.11 (upcoming)
+## 0.9.11 (2026-12-03)
 
 * [PLT-5600] EKS (Kubernetes 1.35): create and upgrade install the aws-load-balancer-controller chart 3.6.3, whose default
   image is v3.6.3 (closes CVE-2026-39821 and the `golang.org/x/net`, `golang.org/x/text` and ca-certificates findings).
