@@ -761,7 +761,7 @@ a|
 [source,yaml]
 ----
 root_volume:
-  size: 50
+  size: 100
   type: gp3
   encrypted: true
 ----
@@ -884,7 +884,7 @@ spec:
       labels:
         disktype: standard
       root_volume:
-        size: 50
+        size: 100
         type: gp3
         encrypted: true
       ssh_key: stg-key
@@ -1065,7 +1065,7 @@ spec:
       additional_labels:
         goog-gke-node-pool-provisioning-model: on-demand
       root_volume:
-        size: 50
+        size: 100
         type: pd-standard
         encrypted: true
         encryption_key: projects/gcp-prod/locations/europe-west4/keyRings/keos-keyring/cryptoKeys/keos-key
