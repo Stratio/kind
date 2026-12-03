@@ -27,7 +27,7 @@ Las dos instancias de _cluster-autoscaler_ no se coordinan entre sí: un _cluste
 
 Después de cambiar las etiquetas o los _taints_ de un grupo de _workers_ en el `KeosCluster`, los _pods_ que necesitan los nuevos valores quedan en el estado `Pending`. El grupo no escala: el _pod_ muestra el evento `NotTriggerScaleUp`, y el `KeosCluster` no muestra ningún error.
 
-El problema surge cuando el grupo no tiene ningún nodo disponible (es decir, listo y planificable). En la práctica, es un grupo con `min_size: 0` que tiene cero nodos. Además, ese grupo ya tuvo al menos un nodo desde el último arranque de _cluster-autoscaler_. Un grupo que no ha tenido nodos desde ese arranque no está afectado.
+El problema surge cuando el grupo no tiene ningún nodo disponible (es decir, listo y planificable). En la práctica, es un grupo con `min_size: 0` que tiene cero nodos. Además, ese grupo tuvo al menos un nodo después del último reinicio de _cluster-autoscaler_. Un grupo que no ha tenido nodos después de ese reinicio no está afectado.
 
 También puede ocurrir de forma transitoria en un grupo con nodos, si ninguno está disponible; por ejemplo, cuando todos están acordonados durante una sustitución de nodos.
 
@@ -35,7 +35,7 @@ Para decidir si escala un grupo sin nodos, _cluster-autoscaler_ usa una plantill
 
 El problema afecta a estos grupos de nodos:
 
-* EKS: los grupos _MachinePool_ y _MachineDeployment_ de los _clusters_ actualizados desde la versión 0.7.
+* EKS: los grupos _MachinePool_ y los grupos _MachineDeployment_ que aún no se han migrado a _MachinePool_.
 * Azure no gestionado: los grupos _MachineDeployment_.
 * GKE: no se aplica, porque _Stratio Cloud Provisioner_ no instala _cluster-autoscaler_ en GKE.
 
@@ -51,10 +51,10 @@ kubectl -n kube-system rollout restart deployment <nombre-del-deployment>
 |===
 | Tipo de _cluster_ y grupo | _Deployment_ que lo gestiona
 
-| EKS, grupos _MachinePool_ (creado con la 0.9 o actualizado desde la 0.7)
+| EKS, grupos _MachinePool_
 | `cluster-autoscaler-aws-cluster-autoscaler`
 
-| EKS actualizado desde la 0.7 (grupos _MachineDeployment_)
+| EKS, grupos _MachineDeployment_
 | `cluster-autoscaler-clusterapi-cluster-autoscaler`
 
 | Azure no gestionado

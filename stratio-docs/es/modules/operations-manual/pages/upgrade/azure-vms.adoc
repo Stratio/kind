@@ -3,7 +3,7 @@
 :sectnums:
 :sectnumlevels: 1
 
-Este procedimiento actualiza un _cluster_ de Azure VMs creado con _Stratio Cloud Provisioner_ 0.7.x, con Kubernetes 1.32, a la versión 0.9.9, con Kubernetes 1.35. Lee el procedimiento completo antes de aplicarlo y, después, sigue los apartados en orden.
+Este procedimiento actualiza un _cluster_ de Azure VMs creado con _Stratio Cloud Provisioner_ 0.7.x, con Kubernetes 1.32, a la versión 0.9.11, con Kubernetes 1.35. Lee el procedimiento completo antes de aplicarlo y, después, sigue los apartados en orden.
 
 == Antes de empezar
 
@@ -83,11 +83,11 @@ Asegúrate de que el directorio de trabajo incluye los siguientes elementos. Sol
 
 === Ejecución del contenedor
 
-Descarga la imagen:
+Descarga la imagen. Sustituye `0.9.X` por el último parche publicado de la 0.9 (por ejemplo, `0.9.10`) en este comando y en los siguientes:
 
 [source,bash]
 ----
-docker pull <registry>/cloud-provisioner-upgrade:0.9.9
+docker pull <registry>/stratio/cloud-provisioner-upgrade:0.9.X
 ----
 
 Arranca el contenedor:
@@ -95,13 +95,13 @@ Arranca el contenedor:
 [source,bash]
 ----
 docker run \
-  --name cloud-provisioner-upgrade-0.9.9 \
+  --name cloud-provisioner-upgrade-0.9.X \
   --net host \
   -it \
   -v $PWD/secrets.yml:/upgrade/secrets.yml \
   -v $PWD/.kube/config:/upgrade/.kube/config \
   -v $PWD/backup:/upgrade/backup \
-  <registry>/cloud-provisioner-upgrade:0.9.9
+  <registry>/stratio/cloud-provisioner-upgrade:0.9.X
 ----
 
 NOTE: El _script_ no genera un fichero de registro propio con marca de tiempo: toda su salida se envía a la consola del contenedor. Para conservar un registro completo de la ejecución, redirige la salida a un fichero en el volumen montado; por ejemplo, añade `2>&1 | tee /upgrade/backup/upgrade-$(date +%Y%m%d-%H%M%S).log` al comando del _script_.
@@ -317,11 +317,11 @@ include::partial$upgrade-recovery.adoc[]
 
 Si el proceso del _script_ termina de forma forzada durante el cambio de versión de Kubernetes (por ejemplo, si se detiene el contenedor), los cambios temporales en la política de red y en el _webhook_ de Capsule pueden quedar aplicados si esos objetos existen en el _cluster_. Si el _script_ falla con un error, los deshace él mismo.
 
-Si el contenedor se detuvo, vuelve a entrar en él. No lances otro `docker run` con el mismo nombre, porque falla con el error "Conflict. The container name "/cloud-provisioner-upgrade-0.9.9" is already in use":
+Si el contenedor se detuvo, vuelve a entrar en él. No lances otro `docker run` con el mismo nombre, porque falla con el error "Conflict. The container name "/cloud-provisioner-upgrade-0.9.X" is already in use":
 
 [source,bash]
 ----
-docker start -ai cloud-provisioner-upgrade-0.9.9
+docker start -ai cloud-provisioner-upgrade-0.9.X
 ----
 
 Antes de relanzarlo, espera a que el `KeosCluster` termine de aplicar la versión que dejó el proceso interrumpido. _cluster-operator_ sigue aplicándola por su cuenta y, mientras tanto, el _script_ se detiene en sus comprobaciones iniciales con el error "KeosCluster.status.ready = False (expected true)":

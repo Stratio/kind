@@ -28,7 +28,7 @@ ls ./.kube/config
 ./.kube/config
 ----
 +
-In turn, the "kw" alias can be used from the local container to interact with the worker cluster (on EKS, the token used only lasts 10 minutes):
+In turn, the "kw" alias can be used from the local container to interact with the worker cluster (on EKS, the token used only lasts 15 minutes):
 +
 [source,bash]
 ----
@@ -498,7 +498,7 @@ spec:
       labels:
         disktype: standard
       root_volume:
-        size: 50
+        size: 100
         type: gp3
         encrypted: true
       ssh_key: stg-key
@@ -524,6 +524,18 @@ spec:
       size: m6i.2xlarge
       ...
 ----
+
+[CAUTION]
+====
+En EKS y en GKE, algunos cambios sustituyen el grupo: _cluster-operator_ borra el _node pool_ y después crea uno nuevo. Mientras tanto, el grupo se queda sin nodos durante varios minutos y sus _pods_ tienen que caber en otros grupos.
+
+* En EKS, en los grupos _MachinePool_, ocurre al cambiar `size`, `root_volume.size`, `ami_type` o `spot`.
+* En GKE ocurre al cambiar `size`, `root_volume.size` o `root_volume.type`. Si el _cluster_ solo tiene un grupo de _workers_, el _cluster_ rechaza estos cambios.
+
+En EKS, no hagas estos cambios si el _cluster_ solo tiene un grupo _MachinePool_ de _workers_: el _cluster_ se queda sin nodos y sin los controladores que crean el grupo nuevo, y no se recupera solo.
+
+Para evitar la parada, crea antes un grupo con la nueva configuración y elimina después el antiguo. Si no es posible, haz el cambio en una ventana de mantenimiento.
+====
 
 === Autoscaling
 
@@ -827,7 +839,7 @@ spec:
         "goog-gke-node-pool-provisioning-model": "on-demand"
 ----
 
-CAUTION: Modifying the _additional++_++labels_ field in the `worker_nodes` of a `KeosCluster` managed by CAPG will cause the recreation of the nodes associated with the node pool. This means the current nodes will be deleted and replaced with new ones with the updated configuration. Plan this operation to avoid interruptions or impacts to the service.
+CAUTION: Declaring a label that GKE has already set on the node pool, such as `goog-gke-node-pool-provisioning-model`, changes neither the node pool nor its nodes. Adding or changing in _additional++_++labels_ a label the node pool does not have, on the other hand, recreates its nodes: GKE creates nodes with the new configuration and removes the current ones. Plan that operation to avoid interruptions to the service.
 
 ==== Clusters created with _Stratio Cloud Provisioner_ 0.7.x
 

@@ -92,7 +92,7 @@ When the deployment user also prepares the _Stratio KEOS_ _external-dns_ prerequ
 +
 To ensure compatibility between the _control-plane_ and the worker nodes in unmanaged Azure environments, use correctly configured images. It is recommended to generate them with the https://github.com/kubernetes-sigs/image-builder[Kubernetes _Image Builder_], an official Kubernetes project tool that allows you to create images adapted to different cloud providers. To learn how to build custom images, see https://image-builder.sigs.k8s.io/[official _Image Builder_ documentation].
 
-The recommended operating system is Ubuntu 22.04, which is the one configured by default in the Azure controller.
+The recommended operating system is Ubuntu 22.04.
 
 === Considerations for the images
 
@@ -106,7 +106,7 @@ When creating the image for the cluster, take into account the operating system 
 
 To support Elasticsearch deployments, the operating system must have the `vm.max_map_count = 262144` parameter configured in sysctl, as indicated in its https://www.elastic.co/guide/en/elasticsearch/reference/current/vm-max-map-count.html[official documentation].
 
-The Amazon Linux 2 images *that EKS uses* already include this parameter and its value.
+The Bottlerocket images *that EKS uses* already include this parameter with a higher value (1048576).
 
 [#descriptor_del_cluster]
 
@@ -575,7 +575,7 @@ As a prerequisite for the installation, the Helm repository from which the _clus
 
 | _type_
 | Type of repository.
-| `generic` or `ecr`
+| `ecr`, `acr`, `gar` or `generic`
 | Yes. By default, `generic`.
 |===
 
@@ -677,8 +677,6 @@ cluster_security:
 
 This section indicates the worker node groups and their characteristics.
 
-The images used must be supported by EKS. See https://docs.aws.amazon.com/eks/latest/userguide/eks-optimized-ami.html[creating custom AMIs for EKS].
-
 [cols="1,4,2,1", options="header"]
 |===
 ^|Name ^|Description ^|Example ^|Optional
@@ -763,7 +761,7 @@ a|
 [source,yaml]
 ----
 root_volume:
-  size: 50
+  size: 100
   type: gp3
   encrypted: true
 ----
@@ -886,7 +884,7 @@ spec:
       labels:
         disktype: standard
       root_volume:
-        size: 50
+        size: 100
         type: gp3
         encrypted: true
       ssh_key: stg-key
@@ -1067,7 +1065,7 @@ spec:
       additional_labels:
         goog-gke-node-pool-provisioning-model: on-demand
       root_volume:
-        size: 50
+        size: 100
         type: pd-standard
         encrypted: true
         encryption_key: projects/gcp-prod/locations/europe-west4/keyRings/keos-keyring/cryptoKeys/keos-key
@@ -1085,9 +1083,9 @@ metadata:
 spec:
     private_registry: true
     private_helm_repo: true
-    cluster_operator_version: 0.7.6
-    cluster_operator_image_version: 0.7.6
 ----
+
+NOTE: Si el `ClusterConfig` no indica `cluster_operator_version`, _Stratio Cloud Provisioner_ instala la versión más alta del _chart_ de _cluster-operator_ publicada en el repositorio de Helm del _cluster_, con la imagen que indica ese _chart_. Para fijar una versión, indícala en `cluster_operator_version` y en `cluster_operator_image_version` (por ejemplo, `0.7.7`).
 
 ==== Unmanaged Azure
 
@@ -1195,35 +1193,39 @@ To create a cluster, a single command is enough (see the particularities of each
 sudo ./cloud-provisioner create cluster --name stratio-pre --descriptor cluster-gcp.yaml
 Vault Password:
 Creating temporary cluster "stratio-pre" ...
- ✓ Ensuring node image (cloud-provisioner:0.9.9) 🖼
+ ✓ Ensuring node image (cloud-provisioner:0.9.11) 🖼
  ✓ Preparing nodes 📦
  ✓ Writing configuration 📜
  ✓ Starting control-plane 🕹️
- ✓ Installing CNI 🔌
  ✓ Installing StorageClass 💾
+ ✓ Pulling initial Helm Charts 🧭
+ ✓ Installing Private CNI 🎖️
+ ✓ Deleting local storage plugin 🎖️
  ✓ Installing CAPx 🎖️
  ✓ Generating secrets file 📝🗝️
  ✓ Installing keos cluster operator 💻
  ✓ Creating the workload cluster 💥
  ✓ Saving the workload cluster kubeconfig 📝
- ✓ Installing Calico in workload cluster 🔌
- ✓ Installing CSI in workload cluster 💾
- ✓ Creating Kubernetes RBAC for internal loadbalancing 🔐
  ✓ Preparing nodes in workload cluster 📦
- ✓ Installing StorageClass in workload cluster 💾
- ✓ Enabling workload clusters self-healing 🏥
+ ✓ Enabling CoreDNS as DNS server 📡
  ✓ Installing CAPx in workload cluster 🎖️
+ ✓ Configuring Flux in workload cluster 🧭
+ ✓ Reconciling the existing Helm charts in workload cluster 🧲
+ ✓ Enabling workload cluster's self-healing 🏥
  ✓ Configuring Network Policy Engine in workload cluster 🚧
- ✓ Installing cluster-autoscaler in workload cluster 🗚
+ ✓ Installing StorageClass in workload cluster 💾
  ✓ Installing keos cluster operator in workload cluster 💻
+ ✓ Creating Kubernetes RBAC for internal loadbalancing 🔐
  ✓ Creating cloud-provisioner Objects backup 🗄️
  ✓ Moving the management role 🗝️
  ✓ Executing post-install steps 🎖️
  ✓ Generating the KEOS descriptor 📝
+ ✓ Rotating and generating override_vars structure ⚒️
+ ✓ Cleaning up temporary cluster 🧹
 
 The cluster has been installed successfully. Please refer to the documents below on how to proceed:
-1. Post-installation _Stratio Cloud Provisioner_ documentation.
-2. _Stratio KEOS_ documentation.
+1. Post-installation Stratio cloud-provisioner documentation
+2. Stratio KEOS documentation
 -----
 
 When the process ends, the necessary files to install _Stratio KEOS_ are available (`keos.yaml` and `secrets.yml`).

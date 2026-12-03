@@ -28,7 +28,7 @@ ls ./.kube/config
 ./.kube/config
 ----
 +
-A su vez, podrá utilizarse el alias "kw" desde el contenedor local para interactuar con el _cluster worker_ (en EKS, el _token_ utilizado solo dura 10 minutos):
+A su vez, podrá utilizarse el alias "kw" desde el contenedor local para interactuar con el _cluster worker_ (en EKS, el _token_ utilizado solo dura 15 minutos):
 +
 [source,bash]
 ----
@@ -498,7 +498,7 @@ spec:
       labels:
         disktype: standard
       root_volume:
-        size: 50
+        size: 100
         type: gp3
         encrypted: true
       ssh_key: stg-key
@@ -524,6 +524,18 @@ spec:
       size: m6i.2xlarge
       ...
 ----
+
+[CAUTION]
+====
+En EKS y en GKE, algunos cambios sustituyen el grupo: _cluster-operator_ borra el _node pool_ y después crea uno nuevo. Mientras tanto, el grupo se queda sin nodos durante varios minutos y sus _pods_ tienen que caber en otros grupos.
+
+* En EKS, en los grupos _MachinePool_, ocurre al cambiar `size`, `root_volume.size`, `ami_type` o `spot`.
+* En GKE ocurre al cambiar `size`, `root_volume.size` o `root_volume.type`. Si el _cluster_ solo tiene un grupo de _workers_, el _cluster_ rechaza estos cambios.
+
+En EKS, no hagas estos cambios si el _cluster_ solo tiene un grupo _MachinePool_ de _workers_: el _cluster_ se queda sin nodos y sin los controladores que crean el grupo nuevo, y no se recupera solo.
+
+Para evitar la parada, crea antes un grupo con la nueva configuración y elimina después el antiguo. Si no es posible, haz el cambio en una ventana de mantenimiento.
+====
 
 === Autoescalado
 
@@ -827,7 +839,7 @@ spec:
         "goog-gke-node-pool-provisioning-model": "on-demand"
 ----
 
-CAUTION: Modificar el campo _additional++_++labels_ en los `worker_nodes` de un `KeosCluster` gestionado por CAPG provocará la recreación de los nodos asociados al _node pool_. Esto implica que los nodos actuales se eliminarán y serán reemplazados por nuevos con la configuración actualizada. Se recomienda planificar esta operación para evitar interrupciones o afectaciones al servicio.
+CAUTION: Declarar una etiqueta que GKE ya ha puesto en el _node pool_, como `goog-gke-node-pool-provisioning-model`, no cambia el _node pool_ ni sus nodos. En cambio, añadir o cambiar en _additional++_++labels_ una etiqueta que el _node pool_ no tiene recrea sus nodos: GKE crea nodos con la nueva configuración y elimina los actuales. Planifica esa operación para evitar interrupciones del servicio.
 
 ==== _Clusters_ creados con _Stratio Cloud Provisioner_ 0.7.x
 

@@ -2,7 +2,7 @@
 
 == Description
 
-The `upgrade-provisioner.py` script upgrades a cluster created with _Stratio Cloud Provisioner_ 0.7.x and Kubernetes 1.32 to version 0.9.9, with Kubernetes 1.35. Each environment has its own step-by-step procedure:
+The `upgrade-provisioner.py` script upgrades a cluster created with _Stratio Cloud Provisioner_ 0.7.x and Kubernetes 1.32 to version 0.9.11, with Kubernetes 1.35. Each environment has its own step-by-step procedure:
 
 * xref:operations-manual:upgrade/aws-eks.adoc[EKS] in AWS (managed).
 * xref:operations-manual:upgrade/azure-vms.adoc[Azure VMs] (unmanaged).
@@ -23,7 +23,7 @@ IMPORTANT: Before starting, read this page and the procedure for your environmen
 
 IMPORTANT: Only clusters with Kubernetes version 1.32 are supported. If the cluster is on an earlier version, follow the corresponding upgrade procedure first until you reach the supported version.
 
-The script and all its dependencies are in the `cloud-provisioner-upgrade:0.9.9` Docker image, so there is no need to install them on your machine:
+The script and all its dependencies are in the `cloud-provisioner-upgrade:0.9.X` Docker image, so there is no need to install them on your machine:
 
 [%header,cols="2,4,1"]
 |===
@@ -382,7 +382,7 @@ clusterctl upgrade apply \
   --wait-providers
 ----
 +
-`<provider>:<version>` is `aws:v2.9.3` in EKS, `azure:v1.21.3` in Azure VMs, and `gcp:1.6.1-0.4.3` in GKE.
+`<provider>:<version>` is `aws:v2.9.3` in EKS, `azure:v1.21.3` in Azure VMs, and `gcp:1.6.1-0.4.4` in GKE.
 +
 It is skipped when all the providers are already on their target version and, in private mode (see the <<_use_of_the_private_option, use of the `--private` option>>), their images come from the private registry. Beforehand, when cert-manager is managed with Helm, the script removes the `clusterctl` label from it, so that `clusterctl` does not replace it. Afterward, it returns the CAPI and provider controllers to 2 replicas, with `priorityClassName: system-node-critical`.
 +

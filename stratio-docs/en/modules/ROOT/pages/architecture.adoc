@@ -302,9 +302,9 @@ NOTE: The CIDR for pods must not overlap with the nodes' network or any other ta
 
 ==== EKS
 
-In this case, and since the AWS VPC CNI is used as IPAM, only one of the two ranges supported by EKS will be allowed: 100.64.0.0.0/16 or 198.19.0.0.0/16 (always taking into account the restrictions of the https://docs.aws.amazon.com/vpc/latest/userguide/vpc-cidr-blocks.html#add-cidr-block-restrictions[official documentation]), which will be added to the VPC as secondary CIDR.
+In this case, and since the AWS VPC CNI is used as IPAM, only one of the two ranges supported by EKS will be allowed: 100.64.0.0/16 or 198.19.0.0/16 (always taking into account the restrictions of the https://docs.aws.amazon.com/vpc/latest/userguide/vpc-cidr-blocks.html#add-cidr-block-restrictions[official documentation]), which will be added to the VPC as secondary CIDR.
 
-NOTE: If no custom infrastructure is indicated, the CIDR 100.64.0.0.0/16 should be used.
+NOTE: If no custom infrastructure is indicated, the CIDR 100.64.0.0/16 should be used.
 
 [source,bash]
 ----

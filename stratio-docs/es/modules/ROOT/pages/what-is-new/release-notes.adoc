@@ -2,6 +2,12 @@
 
 Estos son los aspectos más destacados de las versiones de _Stratio Cloud Provisioner_ para los últimos lanzamientos:
 
+== 0.9.10
+
+* En GKE, los _node pools_ con autoescalado conservan el tamaño que fija el autoescalado. _Cluster-operator_ pasa a la versión 0.7.7 y CAPG, a la 1.6.1-0.4.4.
+* En Azure no gestionado, el controlador de _azurefile-csi-driver_ ya no se ejecuta en los nodos del _control-plane_, donde el aprovisionamiento de volúmenes fallaba con `Identity not found`. `upgrade-provisioner.py` aplica el mismo cambio a los _clusters_ existentes.
+* En EKS, los prerrequisitos de `ecr_pull_through_cache_enabled` incluyen la política de IAM que necesitan los nodos _MachinePool_ y el parámetro `nodegroup_extra_policy_arn`.
+
 == 0.9.9
 
 * Compatibilidad con Kubernetes 1.35.
