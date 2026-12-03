@@ -2,7 +2,7 @@
 
 All notable changes to this project will be documented in this file.
 
-## 0.10.1 (upcoming)
+## 0.10.1 (2026-12-03)
 
 * [PLT-5399] Bump cluster-operator 0.8.0 → 0.8.1 (`golang.org/x/net` v0.62.0: CVE-2026-78663, CVE-2026-78661, CVE-2026-97045).
 
