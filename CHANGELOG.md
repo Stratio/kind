@@ -6,6 +6,23 @@ All notable changes to this project will be documented in this file.
 
 * [PLT-5399] Bump cluster-operator 0.8.0 → 0.8.1 (`golang.org/x/net` v0.62.0: CVE-2026-78663, CVE-2026-78661, CVE-2026-97045).
 
+* [PLT-5145] Docs 0.10 reviewed against live 0.10.0 runs: known issues page, upgrade, installation, quick start, operations manual, offline images, API reference and release notes.
+* [PLT-5014] Docs 0.10 offline images: the Calico `whisker` image and the azuredisk-csi-driver `snapshot-controller` image are no longer listed,
+  since neither is deployed with the values `create cluster` sets.
+* [PLT-5014] Docs 0.10 carry the 0.10.1 release: cluster-operator 0.8.1 as the target of both upgrade steps and the
+  `--cluster-operator` default of `upgrade-providers.py`, the cloud-provisioner 0.10.1 image in the offline list and the
+  sample create outputs.
+* [PLT-5180] Docs for the EKS cluster-autoscaler with provider `aws` on 0.10:
+  installation (`create_iam` required with the autoscaler, `mp_role_name` only `eks-nodegroup`, MachinePools only on EKS, cluster-autoscaler image per Kubernetes minor, its IAM policy on `eks-nodegroup` outside the IAM stack);
+  upgrade page (EKS MachineDeployments must be migrated on 0.9.x first, IAM step and permissions, one cluster-autoscaler with provider `aws`, `keos.yaml` mount for `ecr_pull_through.py`, orphan control-plane Node/etcd member cleanup on Azure);
+  operations manual (MachinePool annotation, min/max edit rejections, cluster-autoscaler logs per provider);
+  `iam:UpdateAssumeRolePolicy` in the temporary AWS policy, `Microsoft.Compute/disks/delete` in the Azure workers role, offline cluster-autoscaler and azurefile-csi-driver 1.35.11 images
+* [PLT-4916] Upgrade docs: document the second step of the 0.9.x → 0.10.x route, `upgrade-provisioner.py` to Kubernetes 1.37 (summary, prerequisites incl. no `MachineDeployment` groups on EKS, per-provider differences, point of no return, Azure `--node-image-map` with the 1.36.5 and 1.37.1 images), and update the offline image lists (Calico v3.33.0 with its CRD chart, cert-manager v1.21.2, cluster-autoscaler v1.36.1-0.1, Azure CSI drivers and CCM v1.37.0, GKE CoreDNS v1.14.6)
+* [PLT-5014] Upgrade docs for 0.9.x → 0.10.x: drop what no longer applies to the 0.10 `upgrade-provisioner.py`, which no longer upgrades the providers with `clusterctl` (dry-run tip, `--k8s-version`, `kubectl get providers` monitoring); the MachineDeployment to MachinePool migration no longer uses `activate-capa-machinepool-features.py`, since any 0.9.x cluster already has the cluster-operator and CAPA versions and feature gates, and MachinePools are available since 0.9.x; the EKS final check expects every worker group to be a MachinePool; the container section names the scripts that use it; recovery links the right `--restore` note; GKE `capg` log check; cluster-autoscaler goes back to its previous replica count at the end of the run
+* [PLT-5014] cluster-autoscaler docs: `upgrade-provisioner.py` leaves the Stratio `v1.36.1-0.1` image on EKS, and on Azure VMs with a private registry (it must be in `<registry>/stratio/cluster-autoscaler` beforehand), and the offline image list points to `stratio-releases.repo.stratio.com`
+* [PLT-5014] Upgrade docs review for 0.9.x → 0.10.x: durations stated as minimums from test environments (including the 1.37 jumps), `upgrade-providers.py` also moves cluster-operator, the pre-check also rejects cordoned nodes, EKS minor stepping attributed to CAPA, the Azure node images marked as Platform test images (final ones from PIT) and the node-image Kubernetes and etcd versions set to 1.37, the GKE channel check uses `get-server-config` with `jq`, the Stratio cluster-autoscaler image added to the registry checklist, and wording fixes in the route page and upgrade steps
+* [PLT-4931] Upgrade docs: document `upgrade-providers.py` (prerequisites, container, flags, dry-run, steps, `--resume-from`, verification, EKS and GKE kubeconfig) and add the 0.9.x → 0.10.x route to the upgrade planning index with its fact sheet
+* [PLT-4931] Offline installation docs: Cluster API v1.13.8, CAPA v2.13.1, CAPZ v1.26.2 (ASO v2.18.0), CAPG `1.13.1-0.1.0` and cluster-operator 0.8.0
 * [PLT-5570] Docs (operations manual, unmanaged Azure): replacing control-plane nodes (self-healing, `size`/`node_image`/disk
   changes in the `KeosCluster`) now tells how to open the `allow-all-traffic-from-control-plane` GlobalNetworkPolicy before a
   planned change and how to regenerate it with the current control-plane nodes afterwards.

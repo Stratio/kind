@@ -28,14 +28,14 @@ ls ./.kube/config
 ./.kube/config
 ----
 +
-In turn, the "kw" alias can be used from the local container to interact with the worker cluster (on EKS, the token used only lasts 10 minutes):
+In turn, the "kw" alias can be used from the local container to interact with the worker cluster (on EKS, the token used only lasts 15 minutes):
 +
 [source,bash]
 ----
 root@example-azure-control-plane:/# kw get nodes
 NAME                                STATUS   ROLES           AGE   VERSION
-example-azure-control-plane-6kp94   Ready    control-plane   60m   v1.26.8
-example-azure-control-plane-fgkcc   Ready    control-plane   63m   v1.26.8
+example-azure-control-plane-6kp94   Ready    control-plane   60m   v1.37.1
+example-azure-control-plane-fgkcc   Ready    control-plane   63m   v1.37.1
 ...
 ----
 
@@ -303,19 +303,22 @@ The self-healing capability of the cluster is managed by the _MachineHealthCheck
 $ kubectl -n cluster-example get mhc -o yaml
 ...
   spec:
+    checks:
+      nodeStartupTimeoutSeconds: 300
+      unhealthyNodeConditions:
+      - status: Unknown
+        timeoutSeconds: 180
+        type: Ready
+      - status: "False"
+        timeoutSeconds: 180
+        type: Ready
     clusterName: example
-    maxUnhealthy: 100%
-    nodeStartupTimeout: 5m0s
+    remediation:
+      triggerIf:
+        unhealthyLessThanOrEqualTo: 100%
     selector:
       matchLabels:
         keos.stratio.com/machine-role: example-worker-node
-    unhealthyConditions:
-    - status: Unknown
-      timeout: 1m0s
-      type: Ready
-    - status: "False"
-      timeout: 1m0s
-      type: Ready
 ...
 ----
 
@@ -478,6 +481,8 @@ Verify the change by consulting the state of the _KeosCluster_ resource:
 kubectl -n cluster-<cluster_name> get keoscluster <cluster_name> --subresource=status
 ----
 
+NOTE: While the `KeosCluster` is not ready (`ready: false`), the cluster rejects any specification changes with the message "the keoscluster resource cannot be updated until it is ready". This happens while a previous change is being applied and also while cluster-autoscaler adds or removes nodes from a group. Wait for the `KeosCluster` to be `ready: true`, then repeat the change.
+
 ==== Create a new worker group
 
 To create a new node group, simply add a new element to the _worker++_++nodes_ array of the _KeosCluster_ resource:
@@ -496,7 +501,7 @@ spec:
       labels:
         disktype: standard
       root_volume:
-        size: 50
+        size: 100
         type: gp3
         encrypted: true
       ssh_key: stg-key
@@ -523,15 +528,27 @@ spec:
       ...
 ----
 
+[CAUTION]
+====
+En EKS y en GKE, algunos cambios sustituyen el grupo: _cluster-operator_ borra el _node pool_ y después crea uno nuevo. Mientras tanto, el grupo se queda sin nodos durante varios minutos y sus _pods_ tienen que caber en otros grupos.
+
+* En EKS ocurre al cambiar `size`, `root_volume.size`, `ami_type` o `spot`.
+* En GKE ocurre al cambiar `size`, `root_volume.size` o `root_volume.type`. Si el _cluster_ solo tiene un grupo de _workers_, el _cluster_ rechaza estos cambios.
+
+En EKS, no hagas estos cambios si el _cluster_ solo tiene un grupo de _workers_: el _cluster_ se queda sin nodos y sin los controladores que crean el grupo nuevo, y no se recupera solo.
+
+Para evitar la parada, crea antes un grupo con la nueva configuración y elimina después el antiguo. Si no es posible, haz el cambio en una ventana de mantenimiento.
+====
+
 === Autoscaling
 
 image::autoescalado.png[]
 
-For node autoscaling, _cluster-autoscaler_ detects pods pending due to a lack of resources and scales the node group it deems necessary based on deployment filters.
+For autoscaling nodes, the cluster-autoscaler is used; it detects pods that cannot run due to a lack of resources and scales the node group it deems necessary, according to the deployments' filters.
 
-This operation runs on the _API Server_, where the controllers create virtual machines on the cloud provider and add them to the cluster as Kubernetes worker nodes.
+This operation is performed on the _API Server_, where the controllers create virtual machines on the cloud provider and add them to the cluster as Kubernetes worker nodes.
 
-Since autoscaling is based on _cluster-autoscaler_, the minimum and maximum in the node group will be added in the _KeosCluster_ resource:
+Since autoscaling is based on cluster-autoscaler, indicate the minimum and the maximum of each node group in the _KeosCluster_ resource:
 
 [source,yaml]
 ----
@@ -544,29 +561,58 @@ spec:
       ...
 ----
 
+NOTE: In EKS, the _MachinePool_ objects with `min_size` and `max_size` carry the `cluster.x-k8s.io/replicas-managed-by` annotation, which leaves the number of replicas to the cluster-autoscaler. Do not remove it: without it, CAPA may send EKS an outdated replica count.
+
+[NOTE]
+====
+On GKE, the _MachinePools_ of groups with `min_size` and `max_size` created with _Stratio Cloud Provisioner_ 0.9.9 or earlier do not include this annotation. Its absence does not affect the autoscaling. _cluster-operator_ adds it when `quantity`, `min_size`, or `max_size` of the group is changed in the _KeosCluster_. It can also be added with this command:
+
+[source,bash]
+----
+kubectl -n cluster-<cluster-name> annotate machinepool <machinepool> cluster.x-k8s.io/replicas-managed-by=external-autoscaler
+----
+
+====
+
+NOTE: In EKS, the cluster rejects a change of `min_size`, `max_size`, or `quantity` in a _MachinePool_ group in these cases:
+
+* The EKS nodegroup is not in `ACTIVE` state (for example, because it has an in-progress change made from the console or from the AWS CLI).
+* The desired size of the nodegroup does not yet match that of its Auto Scaling group. This happens for a few minutes after each cluster-autoscaler change.
+* Any nodegroup is left with a minimum above its number of nodes or with a maximum below it. That number of nodes is the one the new `quantity` sets if you change it; otherwise, it is the current one.
+* The cluster cannot query AWS with its credentials.
+
+In the first two cases, repeat the change after a few minutes.
+
 ==== Test
 
-To test the autoscaling, a _Deployment_ can be created with enough replicas so that they cannot be scheduled on the current nodes:
+To test the autoscaling, create a _Deployment_ with more replicas than can be run on the current nodes:
 
 [source,bash]
 ----
 kubectl create deploy test --replicas 1500 --image nginx:alpine
 ----
 
-Upon finishing the test, the _Deployment_ is deleted:
+On finishing the test, delete the _Deployment_:
 
 [source,bash]
 ----
-kubectl --kubeconfig demo-eks.kubeconfig delete deploy test
+kubectl delete deploy test
 ----
 
 ==== Logs
 
-The _cluster-autoscaler_ logs can be viewed from its _Deployment_:
+You can view the cluster-autoscaler logs from its _Deployment_. In unmanaged Azure:
 
 [source,bash]
 ----
 kubectl -n kube-system logs -f -l app.kubernetes.io/name=clusterapi-cluster-autoscaler
+----
+
+In EKS, cluster-autoscaler uses the `aws` provider:
+
+[source,bash]
+----
+kubectl -n kube-system logs -f -l app.kubernetes.io/name=aws-cluster-autoscaler
 ----
 
 === Kubernetes upgrade
@@ -642,7 +688,7 @@ To start the upgrade, once the prerequisites are satisfied, a patch of _spec.k8s
 
 [source,bash]
 ----
-kubectl -n cluster-<cluster_name> patch KeosCluster <cluster_name> --type merge -p '{"spec": {"k8s_version": "v1.32.x"}}'
+kubectl -n cluster-<cluster_name> patch KeosCluster <cluster_name> --type merge -p '{"spec": {"k8s_version": "v1.37.x"}}'
 ----
 
 NOTE: The controller provisions a new node of the worker group with the updated version and, once it is _Ready_ in Kubernetes, deletes a node with the previous version. This way, the configured number of nodes is guaranteed.
@@ -752,21 +798,4 @@ spec:
         "goog-gke-node-pool-provisioning-model": "on-demand"
 ----
 
-CAUTION: Modifying the _additional++_++labels_ field in the `worker_nodes` of a `KeosCluster` managed by CAPG will cause the recreation of the nodes associated with the node pool. This means the current nodes will be deleted and replaced with new ones with the updated configuration. Plan this operation to avoid interruptions or impacts to the service.
-
-==== Clusters created with _Stratio Cloud Provisioner_ 0.7.x
-
-On clusters created with _Stratio Cloud Provisioner_ 0.7.x, the `KeosCluster` object does not support the _additional++_++labels_ field, which was added in version 0.8.0; while the cluster is not _ready_, you also cannot modify its specification. In that case, add the label directly on the `GCPManagedMachinePool` objects of the cluster, with the same value that GKE shows for the node pool:
-
-[source,bash]
-----
-gcloud container node-pools describe <node_pool_name> --cluster <cluster_name> --region <region> \
-  --format='value(config.resourceLabels)'
-
-for mp in $(kubectl -n cluster-<cluster_name> get gcpmanagedmachinepool -o name); do
-  kubectl -n cluster-<cluster_name> patch $mp --type=merge \
-    -p '{"spec":{"additionalLabels":{"goog-gke-node-pool-provisioning-model":"on-demand"}}}'
-done
-----
-
-When the `KeosCluster` returns to `READY = true` and the cluster is on a version that supports the field, also declare the label in the _additional++_++labels_ of each group of the `KeosCluster`, as indicated above, so that it is maintained if _cluster-operator_ regenerates the `GCPManagedMachinePool`.
+CAUTION: Declaring a label that GKE has already set on the node pool, such as `goog-gke-node-pool-provisioning-model`, changes neither the node pool nor its nodes. Adding or changing in _additional++_++labels_ a label the node pool does not have, on the other hand, recreates its nodes: GKE creates nodes with the new configuration and removes the current ones. Plan that operation to avoid interruptions to the service.
