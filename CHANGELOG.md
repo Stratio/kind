@@ -4,6 +4,8 @@ All notable changes to this project will be documented in this file.
 
 ## 0.10.1 (upcoming)
 
+* [PLT-5399] Bump cluster-operator 0.8.0 → 0.8.1 (`golang.org/x/net` v0.62.0: CVE-2026-78663, CVE-2026-78661, CVE-2026-97045).
+
 * [PLT-5570] Docs (operations manual, unmanaged Azure): replacing control-plane nodes (self-healing, `size`/`node_image`/disk
   changes in the `KeosCluster`) now tells how to open the `allow-all-traffic-from-control-plane` GlobalNetworkPolicy before a
   planned change and how to regenerate it with the current control-plane nodes afterwards.
