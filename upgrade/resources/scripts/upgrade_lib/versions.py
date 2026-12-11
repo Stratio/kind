@@ -125,6 +125,15 @@ AZUREFILE_CSI_DRIVER_IMAGES = {
     ("snapshot", "image", "csiSnapshotController"): ("/oss/v2/kubernetes-csi/snapshot-controller", "v8.7.0"),
 }
 
+# Azure only: azuredisk-csi-driver 1.36.3 sidecars, as create cluster pins them (templates/azure/<minor>/azuredisk-csi-driver-helm-values.tmpl);
+# the other images stay on the chart defaults.
+AZUREDISK_CSI_DRIVER_IMAGES = {
+    ("image", "csiProvisioner"): ("/oss/v2/kubernetes-csi/csi-provisioner", "v6.4.1"),
+    ("image", "csiAttacher"): ("/oss/v2/kubernetes-csi/csi-attacher", "v4.13.1"),
+    ("image", "csiResizer"): ("/oss/v2/kubernetes-csi/csi-resizer", "v2.3.1"),
+    ("snapshot", "image", "csiSnapshotter"): ("/oss/v2/kubernetes-csi/csi-snapshotter", "v8.7.1"),
+}
+
 # Image hosts create cluster replaces with the keos registry in private mode (templates/*/<minor>/*-helm-values.tmpl).
 PUBLIC_IMAGE_REGISTRIES = {"quay.io", "docker.io", "registry.k8s.io", "ghcr.io", "public.ecr.aws", "mcr.microsoft.com"}
 # A previous keos registry in another account/region/project (ECR, ACR, GAR, GCR).
