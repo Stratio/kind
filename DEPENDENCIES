@@ -103,6 +103,7 @@ azure:
         csi-resizer: v2.3.0
         csi-snapshotter: v8.7.0
         livenessprobe: v2.20.0
+        snapshot-controller: v8.7.0
 gcp:
   capg:
     images:
