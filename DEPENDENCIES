@@ -89,11 +89,11 @@ azure:
         azure-cloud-node-manager: v1.35.9
       azuredisk-csi-driver:
         azuredisk-csi: v1.36.3
-        csi-attacher: v4.13.0
+        csi-attacher: v4.13.1
         csi-node-driver-registrar: v2.18.0
-        csi-provisioner: v6.4.0
-        csi-resizer: v2.3.0
-        csi-snapshotter: v8.7.0
+        csi-provisioner: v6.4.1
+        csi-resizer: v2.3.1
+        csi-snapshotter: v8.7.1
         livenessprobe: v2.20.0
         snapshot-controller: v8.7.0
       azurefile-csi-driver:
