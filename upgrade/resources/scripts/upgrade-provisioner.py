@@ -239,6 +239,15 @@ AZUREFILE_CSI_DRIVER_IMAGES = {
     ("snapshot", "image", "csiSnapshotController"): ("/oss/v2/kubernetes-csi/snapshot-controller", "v8.7.0"),
 }
 
+# Azure only: azuredisk-csi-driver 1.36.3 sidecars, as create cluster pins them (templates/azure/35/azuredisk-csi-driver-helm-values.tmpl);
+# the other images stay on the chart defaults.
+AZUREDISK_CSI_DRIVER_IMAGES = {
+    ("image", "csiProvisioner"): ("/oss/v2/kubernetes-csi/csi-provisioner", "v6.4.1"),
+    ("image", "csiAttacher"): ("/oss/v2/kubernetes-csi/csi-attacher", "v4.13.1"),
+    ("image", "csiResizer"): ("/oss/v2/kubernetes-csi/csi-resizer", "v2.3.1"),
+    ("snapshot", "image", "csiSnapshotter"): ("/oss/v2/kubernetes-csi/csi-snapshotter", "v8.7.1"),
+}
+
 FLUX_IMAGE_TAGS = {
     "cli": "v2.7.5",
     "helmController": "v1.4.5",
@@ -285,9 +294,9 @@ aws_eks_charts = {
 
 azure_vm_charts = {
     "azuredisk-csi-driver": {
-        "version": "1.34.5",
+        "version": "1.36.3",
         "namespace": "kube-system",
-        "repo": "https://raw.githubusercontent.com/kubernetes-sigs/azuredisk-csi-driver/master/charts"
+        "repo": "https://raw.githubusercontent.com/kubernetes-sigs/azuredisk-csi-driver/release-1.36/charts"
     },
     "azurefile-csi-driver": {
         "version": "1.35.11",
@@ -1555,6 +1564,33 @@ def pin_cloud_provider_azure_ccm_to_current_minor(cluster_name, dry_run):
     run_command(f"{kubectl} -n {namespace} rollout status ds cloud-node-manager --timeout 10m")
     print(f"OK ({current} -> {ccm_tag})")
 
+def set_chart_image_pins(values, pins):
+    '''Set the repository and tag of every image in pins (path of keys in the chart values -> (repository, tag)), keeping the rest of the values, baseRepo included'''
+
+    for path, (repository, tag) in pins.items():
+        section = values
+        for key in path:
+            if not isinstance(section.get(key), dict):
+                section[key] = {}
+            section = section[key]
+        section["repository"] = repository
+        section["tag"] = tag
+
+def update_azuredisk_csi_driver_image_tag_value(values_file):
+    '''Set the azuredisk-csi-driver sidecar repositories and tags as create cluster does, keeping baseRepo'''
+
+    try:
+        with open(values_file, 'r') as file:
+            values = yaml.safe_load(file) or {}
+
+        set_chart_image_pins(values, AZUREDISK_CSI_DRIVER_IMAGES)
+
+        with open(values_file, 'w') as file:
+            yaml.safe_dump(values, file, default_flow_style=False)
+
+    except Exception as e:
+        print(f"An error occurred: {e}")
+
 def update_azurefile_csi_driver_image_tag_value(values_file):
     '''Set the azurefile-csi-driver image repositories and tags and the controller tolerations as create cluster does, keeping baseRepo'''
 
@@ -1562,14 +1598,7 @@ def update_azurefile_csi_driver_image_tag_value(values_file):
         with open(values_file, 'r') as file:
             values = yaml.safe_load(file) or {}
 
-        for path, (repository, tag) in AZUREFILE_CSI_DRIVER_IMAGES.items():
-            section = values
-            for key in path:
-                if not isinstance(section.get(key), dict):
-                    section[key] = {}
-                section = section[key]
-            section["repository"] = repository
-            section["tag"] = tag
+        set_chart_image_pins(values, AZUREFILE_CSI_DRIVER_IMAGES)
 
         # Keeps the controller off the control plane: its cloud config carries the nodes identity, which control-plane VMs lack
         if not isinstance(values.get("controller"), dict):
@@ -1949,6 +1978,8 @@ def upgrade_chart(chart_name, chart_data):
             update_cluster_autoscaler_image_tag_value(default_values_file)
         elif release_name == "cloud-provider-azure" and provider == "azure":
             update_cloud_provider_azure_image_tag_value(default_values_file)
+        elif release_name == "azuredisk-csi-driver" and provider == "azure":
+            update_azuredisk_csi_driver_image_tag_value(default_values_file)
         elif release_name == "azurefile-csi-driver" and provider == "azure":
             update_azurefile_csi_driver_image_tag_value(default_values_file)
 
@@ -2098,9 +2129,10 @@ def upgrade_charts(charts, chart_current_versions=None):
     reconciliation is idempotent — verified live, re-running an unchanged chart creates no new revision).'''
 
     chart_current_versions = chart_current_versions or {}
-    # cluster-autoscaler/tigera-operator/flux2 carry a values-level image tag override, and azurefile-csi-driver its image tags and
-    # controller tolerations, independent of the chart version — skipping them would also skip re-applying that override. Never skip these.
-    never_skip = {"cluster-autoscaler", "tigera-operator", "flux2", "azurefile-csi-driver"}
+    # cluster-autoscaler/tigera-operator/flux2 carry a values-level image tag override, azuredisk-csi-driver its sidecar tags, and
+    # azurefile-csi-driver its image tags and controller tolerations, independent of the chart version — skipping them would also
+    # skip re-applying that override. Never skip these.
+    never_skip = {"cluster-autoscaler", "tigera-operator", "flux2", "azuredisk-csi-driver", "azurefile-csi-driver"}
     if is_ecr_pull_through_enabled(keos_cluster) or is_private_registry_enabled(cluster_config):
         # create_default_values() rewrites image paths for pull-through and moves them to the keos
         # registry — an already-matching chart would otherwise SKIP and keep its old paths forever.
