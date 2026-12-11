@@ -6,10 +6,9 @@ All notable changes to this project will be documented in this file.
 
 * [PLT-4867] Azure: `create cluster` (Kubernetes 1.35) and `upgrade-provisioner.py` install the azuredisk-csi-driver chart
   1.36.3, from the `release-1.36` chart repository (PLT-5825, PLT-5826, PLT-5827, PLT-5828):
-  * driver v1.36.3, snapshot-controller v8.7.0, livenessprobe v2.20.0 and csi-node-driver-registrar v2.18.0.
+  * driver v1.36.3, livenessprobe v2.20.0 and csi-node-driver-registrar v2.18.0.
   * csi-attacher v4.13.1, csi-provisioner v6.4.1, csi-resizer v2.3.1 and csi-snapshotter v8.7.1, set in the chart values by
     both flows; they fix GHSA-xh24-9qpg-8w28 (`github.com/go-openapi/swag/jsonutils`).
-  * `DEPENDENCIES` and `docs/images` list the azurefile-csi-driver snapshot-controller (v8.7.0).
 
 ## 0.9.11 (2026-12-03)
 
