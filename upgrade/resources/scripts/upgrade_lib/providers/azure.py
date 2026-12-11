@@ -8,7 +8,7 @@ import yaml
 import time
 from urllib.parse import urlparse
 from upgrade_lib.commons.shell import run_command
-from upgrade_lib.versions import AZUREDISK_CSI_DRIVER_IMAGES, AZUREFILE_CSI_DRIVER_IMAGES,CLOUD_PROVIDER_AZURE_CCM_VERSION_BY_MINOR, CP_ORPHAN_CHECK_GRACE_SECONDS, CP_ORPHAN_CHECK_INTERVAL_SECONDS, CP_ORPHAN_CONFIRM_SECONDS
+from upgrade_lib.versions import AZUREDISK_CSI_DRIVER_IMAGES, AZUREFILE_CSI_DRIVER_IMAGES, CLOUD_PROVIDER_AZURE_CCM_VERSION_BY_MINOR, CP_ORPHAN_CHECK_GRACE_SECONDS, CP_ORPHAN_CHECK_INTERVAL_SECONDS, CP_ORPHAN_CONFIRM_SECONDS
 from upgrade_lib import state as S
 
 def update_cloud_provider_azure_image_tag_value(values_file):
