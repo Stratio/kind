@@ -4,12 +4,12 @@ All notable changes to this project will be documented in this file.
 
 ## 0.9.12 (upcoming)
 
-* [PLT-4867] Azure: the azuredisk-csi-driver sidecars are pinned to csi-attacher v4.13.0, csi-provisioner v6.4.0, csi-resizer
-  v2.3.0 and csi-snapshotter v8.7.0. The chart 1.34.5 defaults (v4.12.0, v6.3.0, v2.2.0 and v8.6.0) embed
-  `github.com/go-openapi/swag/jsonutils` with GHSA-xh24-9qpg-8w28. `create cluster` (Kubernetes 1.35) sets the tags in the chart
-  values; `upgrade-provisioner.py` sets the same tags on the release's current values and never skips the azuredisk-csi-driver
-  chart, which stays at the same version (PLT-5825, PLT-5826, PLT-5827, PLT-5828). `DEPENDENCIES` and `docs/images` list the
-  azurefile-csi-driver snapshot-controller (v8.7.0).
+* [PLT-4867] Azure: `create cluster` (Kubernetes 1.35) and `upgrade-provisioner.py` install the azuredisk-csi-driver chart
+  1.36.3, from the `release-1.36` chart repository (PLT-5825, PLT-5826, PLT-5827, PLT-5828):
+  * driver v1.36.3, csi-attacher v4.13.0, csi-provisioner v6.4.0, csi-resizer v2.3.0, csi-snapshotter v8.7.0,
+    snapshot-controller v8.7.0, livenessprobe v2.20.0 and csi-node-driver-registrar v2.18.0.
+  * The sidecars carry no `github.com/go-openapi/swag/jsonutils` version affected by GHSA-xh24-9qpg-8w28.
+  * `DEPENDENCIES` and `docs/images` list the azurefile-csi-driver snapshot-controller (v8.7.0).
 
 ## 0.9.11 (2026-12-03)
 
