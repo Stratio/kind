@@ -232,7 +232,7 @@ En cuanto al _control-plane_, en el descriptor del _cluster_ se puede indicar qu
 NOTE: Si los rangos de IP ya están creados, se deben usar los nombres especificados (_services++_++secondary++_++range++_++name_ y _cluster++_++secondary++_++range++_++name_). Si no existen, se debe usar la notación CIDR (_services++_++ipv4++_++cidr++_++block_ y _cluster++_++ipv4++_++cidr++_++block_) para crearlos, pero no se pueden usar ambos métodos simultáneamente.
 
 * _master++_++authorized++_++networks++_++config_ (opcional/immutable): representa la configuración de redes autorizadas del _cluster_.
-** _cidr++_++blocks_ (opcional): lista de bloques CIDR que se permiten acceder al _master_. Con _enable++_++private++_++endpoint_ en "true" (valor por defecto), _Stratio Cloud Provisioner_ solo admite redes privadas: 10.0.0.0/8, 172.16.0.0/12 y 192.168.0.0/16.
+** _cidr++_++blocks_ (opcional): lista de bloques CIDR desde los que se permite el acceso al _master_. Con _enable++_++private++_++endpoint_ en "true" (el valor por defecto), _Stratio Cloud Provisioner_ solo admite rangos privados: 10.0.0.0/8, 172.16.0.0/12 y 192.168.0.0/16.
 *** _cidr++_++block_: rango de IP en notación CIDR que se permitirá acceder al _master_.
 *** _display++_++name_: nombre de la red autorizada.
 ** _gcp++_++public++_++cidrs++_++access++_++enabled_ (por defecto: "false"), si _enable++_++private++_++endpoint_ es "true"): indica si se permite el acceso a las direcciones IP públicas de Google Compute Engine.
@@ -359,7 +359,7 @@ En este punto, habrá un _cluster_ de Kubernetes con las características indica
 kubectl --kubeconfig .kube/config get nodes
 ----
 
-NOTE: El _kubeconfig_ de _.kube/config_ usa un _token_ temporal y deja de funcionar en menos de una hora. Para seguir accediendo al _cluster_, genera uno nuevo como se indica en xref:operations-manual:operations-manual.adoc#_obtención_del_kubeconfig[Obtención del _kubeconfig_].
+NOTE: El _kubeconfig_ en `.kube/config` usa un _token_ temporal que caduca en menos de una hora. Para seguir accediendo al _cluster_, genera un _kubeconfig_ nuevo como se explica en la xref:operations-manual:operations-manual.adoc#_obtención_del_kubeconfig[obtención del _kubeconfig_].
 
 A continuación, se procederá a desplegar _Stratio KEOS_ *utilizando _keos-installer_*.
 

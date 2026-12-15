@@ -106,7 +106,7 @@ When creating the image for the cluster, take into account the operating system 
 
 To support Elasticsearch deployments, the operating system must have the `vm.max_map_count = 262144` parameter configured in sysctl, as indicated in its https://www.elastic.co/guide/en/elasticsearch/reference/current/vm-max-map-count.html[official documentation].
 
-The Bottlerocket images *that EKS uses* already include this parameter with a higher value (1048576).
+The Bottlerocket images *that EKS uses* already include this parameter at a higher value (1048576).
 
 [#descriptor_del_cluster]
 
@@ -1078,7 +1078,7 @@ spec:
     private_helm_repo: true
 ----
 
-NOTE: Si el `ClusterConfig` no indica `cluster_operator_version`, _Stratio Cloud Provisioner_ instala la versión más alta del _chart_ de _cluster-operator_ publicada en el repositorio de Helm del _cluster_, con la imagen que indica ese _chart_. Para fijar una versión, indícala en `cluster_operator_version` y en `cluster_operator_image_version` (por ejemplo, `0.8.0`).
+NOTE: If the `ClusterConfig` does not include `cluster_operator_version`, _Stratio Cloud Provisioner_ installs the highest version of the _cluster-operator_ chart available in the Helm repository of the cluster, with the image that that chart specifies. To set a version, indicate it in `cluster_operator_version` and in `cluster_operator_image_version` (for example, `0.8.0` in both fields).
 
 ==== Unmanaged Azure
 

@@ -530,14 +530,14 @@ spec:
 
 [CAUTION]
 ====
-En EKS y en GKE, algunos cambios sustituyen el grupo: _cluster-operator_ borra el _node pool_ y después crea uno nuevo. Mientras tanto, el grupo se queda sin nodos durante varios minutos y sus _pods_ tienen que caber en otros grupos.
+In EKS and GKE, some changes replace the group: _cluster-operator_ deletes the node pool, then creates a new one. Meanwhile, the group is left without nodes for several minutes, and its pods must fit into other groups.
 
-* En EKS ocurre al cambiar `size`, `root_volume.size`, `ami_type` o `spot`.
-* En GKE ocurre al cambiar `size`, `root_volume.size` o `root_volume.type`. Si el _cluster_ solo tiene un grupo de _workers_, el _cluster_ rechaza estos cambios.
+* In EKS, it occurs when `size`, `root_volume.size`, `ami_type`, or `spot` is changed.
+* In GKE, it occurs when `size`, `root_volume.size`, or `root_volume.type` is changed. If the cluster only has one worker group, the cluster rejects these changes.
 
-En EKS, no hagas estos cambios si el _cluster_ solo tiene un grupo de _workers_: el _cluster_ se queda sin nodos y sin los controladores que crean el grupo nuevo, y no se recupera solo.
+In EKS, do not make these changes if the cluster has only one worker group: the cluster is left without nodes and without the controllers that create the new group, and it does not recover on its own.
 
-Para evitar la parada, crea antes un grupo con la nueva configuración y elimina después el antiguo. Si no es posible, haz el cambio en una ventana de mantenimiento.
+To avoid the stoppage, first create a group with the new configuration and then delete the old one. If you cannot, make the change during a maintenance window.
 ====
 
 === Autoscaling
@@ -798,4 +798,4 @@ spec:
         "goog-gke-node-pool-provisioning-model": "on-demand"
 ----
 
-CAUTION: Declaring a label that GKE has already set on the node pool, such as `goog-gke-node-pool-provisioning-model`, changes neither the node pool nor its nodes. Adding or changing in _additional++_++labels_ a label the node pool does not have, on the other hand, recreates its nodes: GKE creates nodes with the new configuration and removes the current ones. Plan that operation to avoid interruptions to the service.
+CAUTION: If you declare in `additional_labels` a label that GKE has already applied to the node pool (such as `goog-gke-node-pool-provisioning-model`), the node pool and its nodes are not modified. However, if you add or change a label in `additional_labels` that the node pool does not have, GKE recreates its nodes: it creates nodes with the new configuration and deletes the current ones. Plan this change to avoid service interruptions.

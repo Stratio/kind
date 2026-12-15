@@ -11,9 +11,9 @@ These are the highlights of the _Stratio Cloud Provisioner_ versions for the lat
 
 == 0.9.10
 
-* En GKE, los _node pools_ con autoescalado conservan el tamaño que fija el autoescalado. _Cluster-operator_ pasa a la versión 0.7.7 y CAPG, a la 1.6.1-0.4.4.
-* En Azure no gestionado, el controlador de _azurefile-csi-driver_ ya no se ejecuta en los nodos del _control-plane_, donde el aprovisionamiento de volúmenes fallaba con `Identity not found`. `upgrade-provisioner.py` aplica el mismo cambio a los _clusters_ existentes.
-* En EKS, los prerrequisitos de `ecr_pull_through_cache_enabled` incluyen la política de IAM que necesitan los nodos _MachinePool_ y el parámetro `nodegroup_extra_policy_arn`.
+* In GKE, the node pools with autoscaling keep the size that autoscaling sets. The _cluster-operator_ version is upgraded to 0.7.7 and the CAPG version to 1.6.1-0.4.4.
+* In unmanaged Azure, the _azurefile-csi-driver_ controller no longer runs on the nodes of the control-plane, where before the provisioning of volumes was failing with the `Identity not found` error. `upgrade-provisioner.py` applies the same change to the existing clusters.
+* In EKS, the prerequisites of `ecr_pull_through_cache_enabled` now include the IAM policy that the _MachinePool_ nodes and the `nodegroup_extra_policy_arn` parameter need.
 
 == 0.9.9
 
