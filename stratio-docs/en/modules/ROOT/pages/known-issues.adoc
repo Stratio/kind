@@ -35,7 +35,7 @@ To decide whether to scale a group without nodes, cluster-autoscaler uses a node
 
 The problem affects these node groups:
 
-* EKS: the _MachinePool_ groups and the _MachineDeployment_ groups not yet migrated to _MachinePool_.
+* EKS: the _MachinePool_ groups and the _MachineDeployment_ groups that have not yet been migrated to _MachinePool_.
 * Unmanaged Azure: the _MachineDeployment_ groups.
 * GKE: does not apply, because _Stratio Cloud Provisioner_ does not install cluster-autoscaler in GKE.
 
