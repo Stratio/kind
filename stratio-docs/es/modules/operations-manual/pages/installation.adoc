@@ -1085,7 +1085,7 @@ spec:
     private_helm_repo: true
 ----
 
-NOTE: Si el `ClusterConfig` no indica `cluster_operator_version`, _Stratio Cloud Provisioner_ instala la versión más alta del _chart_ de _cluster-operator_ publicada en el repositorio de Helm del _cluster_, con la imagen que indica ese _chart_. Para fijar una versión, indícala en `cluster_operator_version` y en `cluster_operator_image_version` (por ejemplo, `0.7.7`).
+NOTE: Si el `ClusterConfig` no incluye `cluster_operator_version`, _Stratio Cloud Provisioner_ instala la versión más alta del _chart_ de _cluster-operator_ disponible en el repositorio de Helm del _cluster_, con la imagen que especifica ese _chart_. Para fijar una versión, indícala en `cluster_operator_version` y en `cluster_operator_image_version` (por ejemplo, `0.7.8` en ambos campos).
 
 ==== Azure no gestionado
 
