@@ -839,7 +839,7 @@ spec:
         "goog-gke-node-pool-provisioning-model": "on-demand"
 ----
 
-CAUTION: If you declare in `additional_labels` a label that GKE has already applied to the node pool, the node pool and its nodes are not modified. However, if you add or change a label in `additional_labels` that the node pool does not have, GKE recreates its nodes: it creates nodes with the new configuration and deletes the current ones. Plan this change to avoid service interruptions.
+CAUTION: If you declare in `additional_labels` a label that GKE has already applied to the node pool (such as `goog-gke-node-pool-provisioning-model`), the node pool and its nodes are not modified. However, if you add or change a label in `additional_labels` that the node pool does not have, GKE recreates its nodes: it creates nodes with the new configuration and deletes the current ones. Plan this change to avoid service interruptions.
 
 ==== Clusters created with _Stratio Cloud Provisioner_ 0.7.x
 
