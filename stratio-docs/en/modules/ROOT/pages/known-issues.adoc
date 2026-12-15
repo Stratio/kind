@@ -2,23 +2,23 @@
 
 [#cluster-autoscaler-grupo-sin-nodos-etiquetas-taints]
 
-== Cluster-autoscaler does not scale a group from zero after changing its labels or its taints
+== A group does not scale from zero after changing its labels or its taints
 
-After changing the labels or taints of a worker group in the `KeosCluster`, the pods that need the new values remain in `Pending` state. The group does not scale: the pod shows the `NotTriggerScaleUp` event, and the `KeosCluster` shows no error.
+After changing the labels or taints of a worker group in the `KeosCluster`, pods that need the new values remain in the `Pending` state. The group does not scale: the pod shows the `NotTriggerScaleUp` event and the `KeosCluster` does not show any errors.
 
-The problem arises when the group has no available nodes (i.e., ready and schedulable). In practice, it is a group with `min_size: 0` that has zero nodes. That group has also had at least one node after the last restart of cluster-autoscaler. A group that has not had nodes after that restart is not affected.
+The problem arises when the group has no available nodes (i.e., ready and schedulable). In practice, this occurs in a group with `min_size: 0` that has no nodes but has had at least one node since the last restart of _cluster-autoscaler_. The groups that have not had nodes since that restart are not affected.
 
-It can also happen transiently in a group with nodes, when none are available; for example, when they are all cordoned during a node replacement.
+It can also occur transiently in a group with nodes if none are available, for example, when all are cordoned during a node replacement.
 
-To decide whether to scale a group without nodes, cluster-autoscaler uses a node template that it keeps in memory from the last actual node in the group. With the default configuration, the template does not expire, and it is not updated when the group's labels or taints change.
+To decide whether to scale a group without nodes, _cluster-autoscaler_ uses a node template it keeps in memory from the group's last real node. With the default configuration, the template does not expire, and it is not updated when the group's labels or taints change.
 
 The problem affects these node groups:
 
 * EKS: the _MachinePool_ groups.
 * Unmanaged Azure: the _MachineDeployment_ groups.
-* GKE: does not apply, because _Stratio Cloud Provisioner_ does not install cluster-autoscaler in GKE.
+* GKE: does not apply, because _Stratio Cloud Provisioner_ does not install _cluster-autoscaler_ in GKE.
 
-To solve it, after applying the change, restart the cluster-autoscaler deployment. On startup, cluster-autoscaler rebuilds the template with the group's current configuration:
+To resolve this, restart the _cluster-autoscaler_ deployment after applying the change. When it starts, _cluster-autoscaler_ recreates the template with the current configuration of the group:
 
 [source,bash]
 ----
@@ -27,7 +27,7 @@ kubectl -n kube-system rollout restart deployment <deployment-name>
 
 [cols="1,1", options="header"]
 |===
-| Cluster type | Cluster-autoscaler deployment
+| Type of cluster | Deployment of _cluster-autoscaler_
 
 | EKS
 | `cluster-autoscaler-aws-cluster-autoscaler`
@@ -36,6 +36,6 @@ kubectl -n kube-system rollout restart deployment <deployment-name>
 | `cluster-autoscaler-clusterapi-cluster-autoscaler`
 |===
 
-If you change the labels or taints of several groups, make all the changes and restart cluster-autoscaler only once, at the end: a restart empties the template of all groups. In EKS, if you restart before AWS finishes applying the changes to the nodegroups, cluster-autoscaler may take up to 6 minutes to detect the new values. Afterward, it corrects itself.
+If you change the labels or taints of several groups, make all changes and restart _cluster-autoscaler_ only once at the end: one restart empties the template for all groups. In EKS, if you restart before AWS finishes applying the changes in the nodegroups, _cluster-autoscaler_ can take up to 6 minutes to detect the new values. Afterward, it corrects itself.
 
-While it starts up, cluster-autoscaler does not scale. Nodes that were already pending removal restart their wait: with the default configuration, they are removed up to 10 minutes later.
+While it is starting, _cluster-autoscaler_ does not scale. Nodes already pending removal wait again; with the default configuration, they are removed up to 10 minutes later.

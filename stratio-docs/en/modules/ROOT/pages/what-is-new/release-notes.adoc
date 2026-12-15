@@ -4,28 +4,28 @@ These are the highlights of the _Stratio Cloud Provisioner_ versions for the lat
 
 == 0.10.0
 
-* Compatibilidad con Kubernetes 1.37.
-* Actualización de Cluster API (v1.13.8), con sus objetos en `v1beta2`, y de sus proveedores: CAPA v2.13.1, CAPZ v1.26.2 y CAPG 1.13.1-0.1.0.
-* Actualización de Calico y de Tigera Operator (v3.33.1), de cert-manager (v1.21.3) y de Flux (2.18.4).
-* Actualización desde la 0.9.x en dos pasos, con `upgrade-providers.py` y `upgrade-provisioner.py` de la imagen `cloud-provisioner-upgrade:0.10.x`, que dejan el _cluster_ con Kubernetes 1.37 y _cluster-operator_ 0.8.x.
+* Compatibility with Kubernetes 1.37.
+* Update of Cluster API (v1.13.8), with its objects in `v1beta2`, and of its providers: CAPA v2.13.1, CAPZ v1.26.2, and CAPG 1.13.1-0.1.0.
+* Update of Calico and of Tigera Operator (v3.33.1), of _cert-manager_ (v1.21.3), and of Flux (2.18.4).
+* Update from 0.9.x in two steps, with `upgrade-providers.py` and the `upgrade-provisioner.py` of the `cloud-provisioner-upgrade:0.10.x` image, which leave the cluster on Kubernetes 1.37 and _cluster-operator_ on 0.8.x.
 
 == 0.9.10
 
-* En GKE, los _node pools_ con autoescalado conservan el tamaño que fija el autoescalado. _Cluster-operator_ pasa a la versión 0.7.7 y CAPG, a la 1.6.1-0.4.4.
-* En Azure no gestionado, el controlador de _azurefile-csi-driver_ ya no se ejecuta en los nodos del _control-plane_, donde el aprovisionamiento de volúmenes fallaba con `Identity not found`. `upgrade-provisioner.py` aplica el mismo cambio a los _clusters_ existentes.
-* En EKS, los prerrequisitos de `ecr_pull_through_cache_enabled` incluyen la política de IAM que necesitan los nodos _MachinePool_ y el parámetro `nodegroup_extra_policy_arn`.
+* In GKE, the node pools with autoscaling keep the size that the autoscaling sets. The _cluster-operator_ version is upgraded to 0.7.7 and the CAPG version to 1.6.1-0.4.4.
+* In unmanaged Azure, the _azurefile-csi-driver_ controller no longer runs on the nodes of the control plane, where before the provisioning of volumes was failing with the "Identity not found" error. `upgrade-provisioner.py` applies the same change to the existing clusters.
+* In EKS, the prerequisites of `ecr_pull_through_cache_enabled` now include the IAM policy that the _MachinePool_ nodes and the `nodegroup_extra_policy_arn` parameter need.
 
 == 0.9.9
 
 * Compatibility with Kubernetes 1.35.
-* Upgrade from 0.7.x with the `upgrade-provisioner.py` script of the `cloud-provisioner-upgrade:0.9.9` image, which leaves the cluster on Kubernetes 1.35 and _cluster-operator_ 0.7.6.
-* Upgrade of Cluster API (v1.10.10) and its providers: CAPA v2.9.3, CAPZ v1.21.3, and CAPG 1.6.1-0.4.3.
-* Upgrade of Calico and Tigera Operator (v3.31.7), cert-manager (v1.21.2), and Flux (2.17.2).
-* In EKS, all node groups are created as _MachinePool_ (groups managed by EKS), and groups with _node++_++image_ are rejected. cluster-autoscaler uses the `aws` provider.
-* In EKS, `deploy_autoscaler: true` is supported with `security.aws.create_iam: false` when the `eks-nodegroup.cluster-api-provider-aws.sigs.k8s.io` role already has the necessary policies associated with it.
-* cluster-autoscaler uses the upstream image corresponding to the Kubernetes version of the cluster.
-* New fields: `calico.observability_enabled`, which enables Calico's Whisker and Goldmane (disabled by default), and `security.aws.nodegroup_extra_policy_arn`.
-* New `BOTTLEROCKET_x86_64_NVIDIA` value in the _ami++_++type_ field.
+* Update from 0.7.x with the `upgrade-provisioner.py` script of the `cloud-provisioner-upgrade:0.9.9` image, which leaves the cluster on Kubernetes 1.35 and _cluster-operator_ 0.7.6.
+* Update of Cluster API (v1.10.10) and of its providers: CAPA v2.9.3, CAPZ v1.21.3, and CAPG 1.6.1-0.4.3.
+* Update of Calico and of Tigera Operator (v3.31.7), of _cert-manager_ (v1.21.2), and of Flux (2.17.2).
+* In EKS, all the node groups are created as _MachinePool_ (groups managed by EKS) and the groups with `node_image` are rejected. _cluster-autoscaler_ uses the `aws` provider.
+* In EKS, `deploy_autoscaler: true` is supported with `security.aws.create_iam: false` if the `eks-nodegroup.cluster-api-provider-aws.sigs.k8s.io` role already has the necessary policies associated.
+* _cluster-autoscaler_ uses the upstream image corresponding to the Kubernetes version of the cluster.
+* New fields: `calico.observability_enabled`, which activates Whisker and Goldmane of Calico (deactivated by default), and `security.aws.nodegroup_extra_policy_arn`.
+* New value `BOTTLEROCKET_x86_64_NVIDIA` in the `ami_type` field.
 
 == 0.17.0-0.8.X
 

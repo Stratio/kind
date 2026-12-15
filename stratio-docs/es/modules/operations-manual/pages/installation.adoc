@@ -6,33 +6,33 @@
 
 * Roles y políticas
 +
-Para el aprovisionamiento automatizado en EKS, hay que ejecutar acciones en varios servicios, como EC2, ECR, EKS y Elastic Load Balancing (ELB), entre otros. Aunque el uso de estas acciones puede variar según el tipo de instalación, el proveedor comprueba que el usuario indicado dispone de los permisos necesarios para garantizar su correcto funcionamiento. Mantén los permisos de ambos ficheros de forma permanente.
+Para el aprovisionamiento automatizado en EKS, hay que ejecutar acciones en varios servicios, como EC2, ECR, EKS y Elastic Load Balancing (ELB), entre otros. Aunque las acciones utilizadas pueden variar según el tipo de instalación, el proveedor comprueba que el usuario indicado tenga los permisos necesarios para que todo funcione correctamente. Mantén los permisos de ambos ficheros de forma permanente.
 +
 ** xref:attachment$stratio-eks-policy.json[Descargar permisos para EKS]
 ** xref:attachment$stratio-aws-temp-policy.json[Descargar permisos de IAM y CloudFormation para EKS]
 +
 Para el despliegue de EKS, crea manualmente el rol `AWSServiceRoleForAmazonEKS` y asígnale la política `AmazonEKSServiceRolePolicy` (que AWS crea por defecto).
 +
-[[eks_nodegroup_permissions]]
+[#eks_nodegroup_permissions]
 +
 NOTE: Si el _cluster_ incluye grupos de tipo _MachinePool_ (_nodegroups_ gestionados por EKS), el usuario de despliegue necesita permisos adicionales: `eks:CreateNodegroup`, `eks:DescribeNodegroup`, `eks:DeleteNodegroup`, `autoscaling:DescribeAutoScalingGroups` e `iam:CreateServiceLinkedRole`. Estos permisos ya están incluidos en el fichero `stratio-eks-policy.json`.
 
 * Sistemas operativos certificados
 +
-En EKS, los nodos _worker_ usan las AMI que gestiona EKS para el tipo indicado en _ami++_++type_: `BOTTLEROCKET_x86_64` (por defecto) o `BOTTLEROCKET_x86_64_NVIDIA`. No necesitas construir imágenes propias.
+En EKS, los nodos _worker_ usan las AMI que gestiona EKS para el tipo indicado en _ami++_++type_: `BOTTLEROCKET_x86_64` (por defecto) o `BOTTLEROCKET_x86_64_NVIDIA`. No necesitas crear imágenes propias.
 
 * AWS CloudFormation
 +
-WARNING: Si no has creado el _stack_ de AWS CloudFormation o no has creado previamente los requisitos de IAM en la cuenta, establece el parámetro `spec.security.aws.create_iam` en `true` (por defecto, es `false`).
+WARNING: Si no has creado previamente el _stack_ de AWS CloudFormation ni los requisitos de IAM en la cuenta, establece el parámetro `spec.security.aws.create_iam` en `true` (por defecto, es `false`).
 
 === GKE
 
 * Permisos
 +
-En GKE, la cuenta de servicio con la que se aprovisionan los _clusters_ tiene que tener los siguientes conjuntos de permisos:
+En GKE, la cuenta de servicio con la que se aprovisionan los _clusters_ necesita estos conjuntos de permisos:
 +
-** xref:attachment$stratio-gcp-permissions.list[Descargar permisos para GCP].
-** xref:attachment$stratio-gke-permissions.list[Descargar permisos para GKE].
+** xref:attachment$stratio-gcp-permissions.list[Descargar permisos para GCP]
+** xref:attachment$stratio-gke-permissions.list[Descargar permisos para GKE]
 
 * Sistemas operativos certificados
 +
@@ -44,7 +44,7 @@ En GKE, el sistema operativo predeterminado es Container-Optimized OS (COS) y no
 +
 Para desplegar _Stratio KEOS_ en GKE, necesitas un _bastion_ que facilite la comunicación con el _cluster_. Créalo en la misma red que el _cluster_.
 +
-Desde Kubernetes 1.35, la VM del _bastion_ debe tener habilitado cgroup v2. Si el _preflight check_ del kubelet (`system-validators v1.12.1`) detecta cgroup v1 en el _host_, devuelve un error, no un aviso. Esto ocurre al ejecutar el kubelet en la versión 1.35 o posterior. Para habilitar cgroup v2 en el _bastion_, ejecuta:
+Desde Kubernetes 1.35, la VM del _bastion_ debe tener habilitado cgroup v2. Si la comprobación previa (_preflight check_) del kubelet (`system-validators v1.12.1`) detecta cgroup v1 en el _host_, devuelve un error, no un aviso. Esto ocurre al ejecutar el kubelet en la versión 1.35 o posterior. Para habilitar cgroup v2 en el _bastion_, ejecuta:
 +
 [source,bash]
 ----
@@ -53,7 +53,7 @@ sudo update-grub
 sudo reboot
 ----
 +
-Tras el reinicio, comprueba el cambio con `stat -fc %T /sys/fs/cgroup/`, que debe devolver `cgroup2fs`.
+Después del reinicio, comprueba el cambio con `stat -fc %T /sys/fs/cgroup/`, que debe devolver `cgroup2fs`.
 +
 Referencia: https://github.com/kubernetes/kubernetes/blob/master/CHANGELOG/CHANGELOG-1.35.md[Kubernetes v1.35 CHANGELOG].
 
@@ -61,26 +61,26 @@ Referencia: https://github.com/kubernetes/kubernetes/blob/master/CHANGELOG/CHANG
 
 * Permisos
 +
-Para aprovisionar en Azure no gestionado, necesitas una cuenta con todos los permisos necesarios, al igual que en los demás proveedores admitidos. Además, tienes que definir:
+Para aprovisionar en Azure no gestionado, necesitas una cuenta con todos los permisos necesarios, igual que en los demás proveedores admitidos. Además, tienes que definir:
 +
 ** Un rol para los _workers_ del _cluster_ en `spec.security.nodes_identity`.
-** Un rol para el _control-plane_ en `spec.security.control_plane_identity`.
+** Un rol para el _control plane_ en `spec.security.control_plane_identity`.
 +
-Si los permisos se asignan a nivel de suscripción, se recomiendan estos ficheros:
+Si asignas los permisos en el ámbito de la suscripción, te recomendamos estos ficheros:
 +
-** xref:attachment$stratio-azure-role.json[Descargar permisos para el usuario de despliegue de Azure].
-** xref:attachment$stratio-azure-nodes-role.json[Descargar permisos para _workers_ de Azure].
-** xref:attachment$stratio-azure-cp-role.json[Descargar permisos para el _control-plane_ de Azure].
+** xref:attachment$stratio-azure-role.json[Descargar permisos para el usuario de despliegue de Azure]
+** xref:attachment$stratio-azure-nodes-role.json[Descargar permisos para los _workers_ de Azure]
+** xref:attachment$stratio-azure-cp-role.json[Descargar permisos para el _control plane_ de Azure]
 +
-Si los permisos se asignan a nivel de grupo de recursos, se recomiendan estos ficheros:
+Si asignas los permisos en el ámbito del grupo de recursos, te recomendamos estos ficheros:
 +
-** xref:attachment$stratio-azure-role-rg.json[Descargar permisos para el usuario de despliegue de Azure].
-** xref:attachment$stratio-azure-nodes-role-rg.json[Descargar permisos para _workers_ de Azure].
-** xref:attachment$stratio-azure-cp-role-rg.json[Descargar permisos para el _control-plane_ de Azure].
-** xref:attachment$stratio-azure-acr.json[Descargar permisos para el usuario de despliegue, los _workers_ y el _control-plane_ de Azure].
-** Además, asigna estos permisos a nivel de grupo de recursos:
+** xref:attachment$stratio-azure-role-rg.json[Descargar permisos para el usuario de despliegue de Azure]
+** xref:attachment$stratio-azure-nodes-role-rg.json[Descargar permisos para los _workers_ de Azure]
+** xref:attachment$stratio-azure-cp-role-rg.json[Descargar permisos para el _control plane_ de Azure]
+** xref:attachment$stratio-azure-acr.json[Descargar permisos para el usuario de despliegue, los _workers_ y el _control plane_ de Azure]
+** Además, asigna estos permisos en el ámbito del registro de contenedores:
 *** Usuario de despliegue: `AcrPull` en `/subscriptions/<subscription_id>/resourceGroups/<resource_group>/providers/Microsoft.ContainerRegistry/registries/<acr_name>`
-*** _Control-plane_: `AcrPull` en `/subscriptions/<subscription_id>/resourceGroups/<resource_group>/providers/Microsoft.ContainerRegistry/registries/<acr_name>`
+*** _Control plane_: `AcrPull` en `/subscriptions/<subscription_id>/resourceGroups/<resource_group>/providers/Microsoft.ContainerRegistry/registries/<acr_name>`
 *** _Workers_: `AcrPull` en `/subscriptions/<subscription_id>/resourceGroups/<resource_group>/providers/Microsoft.ContainerRegistry/registries/<acr_name>`
 +
 Si el usuario de despliegue también prepara el prerrequisito de _external-dns_ de _Stratio KEOS_ (las zonas DNS, su _Service Principal_ y sus asignaciones de rol), además necesita:
@@ -90,29 +90,29 @@ Si el usuario de despliegue también prepara el prerrequisito de _external-dns_ 
 
 * Sistemas operativos certificados
 +
-Para garantizar la compatibilidad entre el _control-plane_ y los nodos _worker_ en entornos no gestionados de Azure, hay que usar imágenes correctamente configuradas. Se recomienda generarlas con el https://github.com/kubernetes-sigs/image-builder[_Image Builder_ de Kubernetes], una herramienta oficial del proyecto Kubernetes que permite crear imágenes adaptadas a distintos proveedores de _cloud_. Para aprender a construir imágenes personalizadas, consulta la https://image-builder.sigs.k8s.io/[documentación oficial de _Image Builder_].
+Para garantizar la compatibilidad entre el _control plane_ y los nodos _worker_ en Azure no gestionado, hay que usar imágenes bien configuradas. Te recomendamos generarlas con el https://github.com/kubernetes-sigs/image-builder[_Image Builder_ de Kubernetes], una herramienta oficial del proyecto Kubernetes que permite crear imágenes adaptadas a distintos proveedores de _cloud_. Para aprender a crear imágenes personalizadas, consulta la https://image-builder.sigs.k8s.io/[documentación oficial de _Image Builder_].
 
 El sistema operativo recomendado es Ubuntu 22.04.
 
 === Consideraciones para las imágenes
 
-En EKS y GKE no se puede especificar una imagen para el _control-plane_, pero en Azure no gestionado sí se puede.
+En EKS y en GKE no se puede especificar una imagen para el _control plane_, pero en Azure no gestionado sí se puede.
 
-Para los nodos _worker_, en Azure no gestionado, indicar la imagen es opcional (si no se indica, el _controller_ asigna una imagen disponible del proveedor de _cloud_).
+Para los nodos _worker_ en Azure no gestionado, la imagen es opcional: si no se indica, el controlador asigna una imagen disponible del proveedor de _cloud_.
 
-Al crear la imagen para el _cluster_, ten en cuenta los requisitos del sistema operativo de las aplicaciones que los requieran (_systemd units_, _DaemonSets_, etc.) y la versión de Kubernetes que se va a utilizar.
+Al crear la imagen para el _cluster_, ten en cuenta los requisitos de sistema operativo de las aplicaciones que los tengan (_systemd units_, _DaemonSets_, etc.) y la versión de Kubernetes que vas a usar.
 
 ==== Elasticsearch
 
-Para admitir los despliegues de Elasticsearch, el sistema operativo debe tener el parámetro `vm.max_map_count = 262144` configurado en _sysctl_, como indica su https://www.elastic.co/guide/en/elasticsearch/reference/current/vm-max-map-count.html[documentación oficial].
+Para admitir los despliegues de Elasticsearch, el sistema operativo debe tener configurado en _sysctl_ el parámetro `vm.max_map_count` con el valor `262144`, como indica su https://www.elastic.co/guide/en/elasticsearch/reference/current/vm-max-map-count.html[documentación oficial].
 
-Las imágenes de Bottlerocket *que utiliza EKS* ya incluyen este parámetro con un valor superior (1048576).
+Las imágenes de Bottlerocket *que usa EKS* ya incluyen este parámetro con un valor mayor (`1048576`).
 
 [#descriptor_del_cluster]
 
 == Descriptor del _cluster_
 
-Para indicar las particularidades del _cluster_, se utiliza el recurso _KeosCluster_ en un fichero de manifiesto. La cabecera de este descriptor es la misma que la de cualquier recurso de Kubernetes:
+Para indicar las particularidades del _cluster_, se utiliza el recurso `KeosCluster` en un fichero de manifiesto. La cabecera de este descriptor es la misma que la de cualquier recurso de Kubernetes:
 
 [source,yaml]
 ----
@@ -124,7 +124,7 @@ spec:
 
 === _metadata_
 
-Los _metadata_ del recurso _KeosCluster_ están compuestos por los siguientes campos:
+El campo _metadata_ del recurso `KeosCluster` tiene estos campos:
 
 [cols="1,4,2,1", options="header"]
 |===
@@ -138,7 +138,7 @@ Los _metadata_ del recurso _KeosCluster_ están compuestos por los siguientes ca
 
 === _spec_
 
-El campo _spec_ del recurso _KeosCluster_ incluye los siguientes parámetros:
+El campo _spec_ del recurso `KeosCluster` incluye estos parámetros:
 
 [cols="1,1,4,2,1,1", options="header"]
 |===
@@ -146,7 +146,7 @@ El campo _spec_ del recurso _KeosCluster_ incluye los siguientes parámetros:
 
 |_control++_++plane_
 |Objeto
-|Configuración del _control-plane_ de Kubernetes.
+|Configuración del _control plane_ de Kubernetes.
 |Consulta el <<ejemplo_de_descriptor, ejemplo de descriptor>>
 |No
 |-
@@ -195,7 +195,7 @@ El campo _spec_ del recurso _KeosCluster_ incluye los siguientes parámetros:
 
 |_infra++_++provider_
 |Cadena
-|Nombre del proveedor de _cloud_ (AWS, GCP o Azure).
+|Nombre del proveedor de _cloud_ (`aws`, `gcp` o `azure`).
 |aws
 |No
 |-
@@ -254,7 +254,7 @@ El campo _spec_ del recurso _KeosCluster_ incluye los siguientes parámetros:
 
 En la primera ejecución, las credenciales para el aprovisionamiento en el proveedor de _cloud_ se indican en este apartado.
 
-Durante el aprovisionamiento, estos secretos se cifran en el fichero `secrets.yml` con una _passphrase_ que se solicita en ese momento, y del descriptor se elimina todo el apartado de credenciales. En las ejecuciones posteriores, solo se solicita la _passphrase_ para descifrar el fichero de secretos, del cual se leen las credenciales.
+Durante el aprovisionamiento, estos secretos se cifran en el fichero `secrets.yml` con una _passphrase_ que se solicita en ese momento, y se elimina todo el apartado de credenciales del descriptor. En las ejecuciones posteriores, solo se solicita la _passphrase_ para descifrar el fichero de secretos, del cual se leen las credenciales.
 
 Estos campos se consideran secretos del aprovisionamiento:
 
@@ -278,12 +278,12 @@ Estos campos se consideran secretos del aprovisionamiento:
 |No
 
 |_github++_++token_
-|_Token_ de GitHub. Puede ser un _fine-grained token_ o un _token_ de tipo _classic_, y no requiere ningún permiso. Para generarlo, ve a 'Settings' → 'Developer settings' → 'Personal access tokens'.
-|_github++_++pat++_++11APW_
+|_Token_ de GitHub. Puede ser un _fine-grained token_ o un _token_ de tipo _classic_, y no requiere ningún permiso. Para generarlo, en GitHub, ve a 'Settings' → 'Developer settings' → 'Personal access tokens'.
+|`github_pat_11APW..`
 |Sí
 
 |_docker++_++registries_
-|Registros de Docker accesibles desde los nodos. En EKS, no hace falta autenticarse, porque la autenticación se hace automáticamente con las credenciales del usuario.
+|Registros de Docker accesibles desde los nodos. En EKS no es necesario proporcionar credenciales: la autenticación se realiza automáticamente con las credenciales del usuario.
 |Consulta el <<ejemplo_de_descriptor, ejemplo de descriptor>>
 |Sí, para los registros sin autenticación
 
@@ -295,7 +295,7 @@ Estos campos se consideran secretos del aprovisionamiento:
 
 === Credenciales para registros y repositorios
 
-Hay que proporcionar credenciales para acceder a los registros de Docker y a los repositorios de Helm cuando se requiera autenticación.
+Hay que proporcionar credenciales para acceder a los registros de Docker y a los repositorios de Helm que requieren autenticación.
 
 ==== Credenciales para registros de Docker
 
@@ -341,24 +341,24 @@ Hay que proporcionar credenciales para acceder a los registros de Docker y a los
 |No
 |===
 
-NOTE: Cualquier cambio en `spec.credentials` debe incluir todas las credenciales necesarias en el descriptor del _cluster_, y antes de ello hay que eliminar el fichero `secrets.yml`.
+NOTE: Para cambiar `spec.credentials`, elimina primero el fichero `secrets.yml` e incluye en el descriptor del _cluster_ todas las credenciales necesarias, no solo las que cambian.
 
 === Seguridad
 
-El bloque `security` centraliza la configuración de las identidades y los controles de acceso de los recursos del _cluster_, y se adapta a los distintos proveedores de _cloud_. Permite definir identidades tanto para el _control-plane_ como para los nodos, e incluye opciones específicas para AWS y GCP.
+El bloque `security` centraliza la configuración de las identidades y los controles de acceso de los recursos del _cluster_, y se adapta a los distintos proveedores de _cloud_. Permite definir identidades para el _control plane_ y los nodos, e incluye opciones específicas para AWS y GCP.
 
 [cols="1,4,2,1,1", options="header"]
 |===
 ^|Nombre ^|Descripción ^|Ejemplo ^|Opcional ^|Proveedor
 
 |_control++_++plane++_++identity_
-|Identidad (rol, cuenta de servicio, etc.) que utiliza el _control-plane_ del _cluster_.
+|Identidad (rol, cuenta de servicio, etc.) que utiliza el _control plane_ del _cluster_.
 |/subscriptions/6e2a38cd-../stratio-control-plane
 |No
 |Azure
 
 |_nodes++_++identity_
-|Identidad (rol, cuenta de servicio, etc.) que utilizan los nodos _worker_. +
+|Identidad (rol, cuenta de servicio, etc.) que usan los nodos _worker_. +
 En GKE, es la cuenta de servicio predeterminada de los nodos.
 |Azure: /subscriptions/6e2a38cd-../stratio-nodes +
 GCP: gke-node-sa@my-project-id.iam.gserviceaccount.com
@@ -401,7 +401,7 @@ Hay que indicar los repositorios de Docker que se utilizan durante la instalaci�
 
 | _type_
 | Tipo de repositorio de Docker.
-| acr, ecr, gar, gcr, generic
+| `acr`, `ecr`, `gar`, `gcr` o `generic`
 | No
 
 | _url_
@@ -410,16 +410,16 @@ Hay que indicar los repositorios de Docker que se utilizan durante la instalaci�
 | No
 
 | _keos++_++registry_
-| Indica si este repositorio se utiliza para las imágenes de _Stratio KEOS_.
+| Indica si este repositorio se usa para las imágenes de _Stratio KEOS_.
 | `true`
 | No. Al menos un repositorio debe estar marcado como _keos++_++registry_.
 |===
 
-NOTE: El parámetro `ecr_pull_through_cache_enabled` es una configuración _day-0_: debes configurarlo al crear el _cluster_. Activarlo en un _cluster_ existente no afecta a las cargas de trabajo ya desplegadas.
+NOTE: El parámetro `ecr_pull_through_cache_enabled` es una configuración _day-0_: debes configurarlo al crear el _cluster_. Si lo activas en un _cluster_ existente, no afecta a las cargas de trabajo ya desplegadas.
 
 ==== Imagen de _cluster-autoscaler_
 
-Con `deploy_autoscaler: true`, _Stratio Cloud Provisioner_ instala _cluster-autoscaler_ en EKS y en Azure no gestionado. En EKS, _cluster-autoscaler_ usa el proveedor `aws`. Con `spec.security.aws.create_iam: true`, _Stratio Cloud Provisioner_ asocia la política IAM de _cluster-autoscaler_ al _role_ `eks-nodegroup` de los nodos. Con `create_iam: false`, el _role_ `eks-nodegroup.cluster-api-provider-aws.sigs.k8s.io` ya debe tener asociadas las políticas `cluster-autoscaler.cluster-api-provider-aws.sigs.k8s.io` y `AmazonEBSCSIDriverPolicy`. Si falta alguna, la validación del descriptor falla e indica cuáles.
+Con `deploy_autoscaler: true`, _Stratio Cloud Provisioner_ instala _cluster-autoscaler_ en EKS y en Azure no gestionado. En EKS, _cluster-autoscaler_ utiliza el proveedor `aws`. Con `spec.security.aws.create_iam: true`, _Stratio Cloud Provisioner_ asocia la política de IAM de _cluster-autoscaler_ al rol `eks-nodegroup` de los nodos. Con `create_iam: false`, el rol `eks-nodegroup.cluster-api-provider-aws.sigs.k8s.io` ya debe tener asociadas las políticas `cluster-autoscaler.cluster-api-provider-aws.sigs.k8s.io` y `AmazonEBSCSIDriverPolicy`. Si falta alguna, la validación del descriptor falla e indica cuáles faltan.
 
 La imagen depende de la versión de Kubernetes del _cluster_ y del registro:
 
@@ -440,15 +440,15 @@ La imagen depende de la versión de Kubernetes del _cluster_ y del registro:
 | `<registro>/autoscaling/cluster-autoscaler:v1.37.0`
 |===
 
-`<registro>` es el repositorio marcado con _keos++_++registry_. Con registro privado, la imagen tiene que estar en él antes de crear el _cluster_. Con ECR _pull-through cache_, la ruta es `<registro>/k8s/autoscaling/cluster-autoscaler` y la imagen la descarga la caché desde `registry.k8s.io`.
+`<registro>` es el repositorio marcado con _keos++_++registry_. Con registro privado, la imagen debe estar en él antes de crear el _cluster_. Con ECR _pull-through cache_, la ruta es `<registro>/k8s/autoscaling/cluster-autoscaler` y la caché descarga la imagen desde `registry.k8s.io`.
 
 ==== Prerrequisitos para `ecr_pull_through_cache_enabled`
 
-Antes de crear un _cluster_ con `ecr_pull_through_cache_enabled: true`, comprueba que la cuenta de AWS cumple los siguientes requisitos:
+Antes de crear un _cluster_ con `ecr_pull_through_cache_enabled: true`, comprueba que la cuenta de AWS cumple estos requisitos:
 
-* Reglas de _pull-through cache_ configuradas en Amazon ECR para los cinco _upstreams_ que utiliza _Stratio KEOS_: `registry.k8s.io`, `docker.io`, `ghcr.io`, `quay.io` y `public.ecr.aws`.
+* Reglas de _pull-through cache_ configuradas en Amazon ECR para los cinco _upstreams_ que usa _Stratio KEOS_: `registry.k8s.io`, `docker.io`, `ghcr.io`, `quay.io` y `public.ecr.aws`.
 * Permisos de IAM `ecr:BatchImportUpstreamImage` y `ecr:CreateRepository` para el rol `nodes`. Con `create_iam: true`, los añade _Stratio Cloud Provisioner_.
-* Los mismos permisos para el rol `eks-nodegroup`, que usan los nodos _MachinePool_. En el _stack_ de `clusterawsadm`, este rol solo admite políticas gestionadas, así que tienes que crear una política de IAM propia con esos permisos.
+* Los mismos permisos que el rol `eks-nodegroup`, que usan los nodos _MachinePool_. En el _stack_ de `clusterawsadm`, este rol solo admite políticas gestionadas, así que tienes que crear una política de IAM propia con esos permisos.
 
 _Stratio Cloud Provisioner_ no crea esta política. Antes de la instalación, créala con un usuario que tenga el permiso `iam:CreatePolicy`, incluido en la política xref:attachment$stratio-aws-temp-policy.json[`stratio-aws-temp-policy.json`]:
 
@@ -474,7 +474,7 @@ aws iam create-policy --policy-name ecr-pull-through-cache-machinepool \
 
 Guarda el ARN que devuelve el comando. Si la política ya existe (error `EntityAlreadyExists`), su ARN es `arn:aws:iam::<id-de-cuenta>:policy/ecr-pull-through-cache-machinepool`.
 
-Si usas `spec.security.aws.create_iam: true`, indica ese ARN en el parámetro `nodegroup_extra_policy_arn` del descriptor. Al crear el _cluster_, _Stratio Cloud Provisioner_ añade los permisos al rol `nodes` y asocia la política al rol `eks-nodegroup`:
+Si usas `spec.security.aws.create_iam: true`, indica ese ARN en el parámetro `spec.security.aws.nodegroup_extra_policy_arn` del descriptor. Al crear el _cluster_, _Stratio Cloud Provisioner_ añade los permisos al rol `nodes` y asocia la política al rol `eks-nodegroup`:
 
 [source,yaml]
 ----
@@ -487,7 +487,7 @@ spec:
 
 NOTE: El _stack_ de IAM es común a todos los _clusters_ de la cuenta y se actualiza cada vez que se crea un _cluster_ con `create_iam: true`. Indica `nodegroup_extra_policy_arn` en todos ellos: si un _cluster_ se crea sin este parámetro, la política deja de estar asociada al rol `eks-nodegroup`.
 
-Si gestionas los recursos de IAM manualmente (`create_iam: false`) o necesitas habilitar estos permisos en una cuenta existente, actualiza el _stack_ de AWS CloudFormation con `clusterawsadm`. Indica el ARN de la política en `managedMachinePool.extraPolicyAttachments`, como en el ejemplo. No indiques `nodegroup_extra_policy_arn` en el descriptor: con `create_iam: false`, la validación del descriptor lo rechaza.
+Si gestionas los recursos de IAM manualmente (`create_iam: false`) o necesitas habilitar estos permisos en una cuenta existente, actualiza el _stack_ de AWS CloudFormation con `clusterawsadm`. Indica el ARN de la política en `managedMachinePool.extraPolicyAttachments`, como en el siguiente ejemplo. No indiques `nodegroup_extra_policy_arn` en el descriptor: con `create_iam: false`, la validación del descriptor lo rechaza.
 
 NOTE: El usuario de AWS con el que ejecutas `clusterawsadm` debe tener los permisos definidos en el fichero xref:attachment$stratio-aws-temp-policy.json[`stratio-aws-temp-policy.json`].
 
@@ -528,7 +528,7 @@ clusterawsadm bootstrap iam create-cloudformation-stack \
   --region <region>
 ----
 
-NOTE: La política de _cluster-autoscaler_ (`cluster-autoscaler.cluster-api-provider-aws.sigs.k8s.io`) no forma parte del _stack_. La asocian al _role_ `eks-nodegroup` _Stratio Cloud Provisioner_, al crear el _cluster_, y `upgrade-provisioner.py`, al actualizarlo. Las actualizaciones del _stack_ no la quitan. No la añadas a esta configuración: si el _stack_ la incluye, la siguiente actualización sin ella la quita de los _roles_.
+NOTE: La política de _cluster-autoscaler_ (`cluster-autoscaler.cluster-api-provider-aws.sigs.k8s.io`) no forma parte del _stack_. La asocian al rol `eks-nodegroup` de _Stratio Cloud Provisioner_ (al crear el _cluster_) y al script `upgrade-provisioner.py` (al actualizarlo). Las actualizaciones del _stack_ no la eliminan. No la añadas a esta configuración: si el _stack_ la incluye, la siguiente actualización sin ella la quita de los roles.
 
 === Uso de `role_arn` en el descriptor de credenciales
 
@@ -541,9 +541,9 @@ credentials:
         role_arn: arn:aws:iam::<accountID>:role/my-aws-role
 ----
 
-NOTE: Este parámetro es opcional. Solo se utiliza _assume role_ si `role_arn` está definido en el descriptor.
+NOTE: Este parámetro es opcional. Solo se usa _assume role_ si `role_arn` está definido en el descriptor.
 
-NOTE: Los prerrequisitos son los mismos que los de la sección xref:operations-manual:operations-manual.adoc#_prerrequisitos[Activar la autorización mediante _assume role_ en AWS para un _cluster_ EKS] del manual de operaciones.
+NOTE: Los prerrequisitos son los mismos que los de la xref:operations-manual:operations-manual.adoc#_prerrequisitos[activación de la autorización con _assume role_ en AWS para un _cluster_ EKS] del manual de operaciones.
 
 === Repositorio de Helm
 
@@ -570,13 +570,13 @@ Como prerrequisito para la instalación, hay que indicar el repositorio de Helm 
 | Sí. Por defecto, `generic`.
 |===
 
-NOTE: Los repositorios OCI (de proveedores de _cloud_ como ECR, GAR o ACR) nunca se autentican con credenciales propias del repositorio (no admiten `auth_required: true`). La autenticación se realiza con las mismas credenciales utilizadas durante el aprovisionamiento. Comprueba en la documentación de _Stratio KEOS_ qué repositorios se admiten en la versión que vas a utilizar.
+NOTE: Los repositorios OCI de los proveedores de _cloud_ (como ECR, GAR o ACR) nunca se autentican con credenciales propias del repositorio (no admiten `auth_required: true`). La autenticación se realiza con las mismas credenciales utilizadas durante el aprovisionamiento. Consulta en la documentación de _Stratio KEOS_ qué repositorios se admiten en la versión que vas a usar.
 
 === Redes
 
-Como se mencionó anteriormente, el instalador permite utilizar elementos de red del proveedor de _cloud_ creados previamente (por ejemplo, por un equipo de seguridad de redes), lo que permite implementar las arquitecturas que mejor se adapten a cada necesidad.
+El instalador permite utilizar elementos de red del proveedor de _cloud_ creados previamente (por ejemplo, por un equipo de seguridad de redes), de modo que puedes implementar la arquitectura que mejor se adapte a cada necesidad.
 
-Tanto la VPC como las _subnets_ deben estar creadas en el proveedor de _cloud_. Las _subnets_ pueden ser privadas o públicas, pero, en este último caso, tienen que tener un _NAT gateway_ y un _Internet Gateway_ en la misma VPC. Si indicas _subnets_ de ambos tipos, los nodos _worker_ se despliegan en las _subnets_ privadas.
+Si los usas, la VPC y las _subnets_ deben estar creadas en el proveedor de _cloud_. Las _subnets_ pueden ser privadas o públicas, pero, en este último caso, tienen que tener un _NAT gateway_ y un _Internet Gateway_ en la misma VPC. Si indicas _subnets_ de los dos tipos, los nodos _worker_ se despliegan en las privadas.
 
 _Stratio KEOS_ no gestiona el ciclo de vida de los objetos creados previamente.
 
@@ -602,16 +602,16 @@ a|
 |Sí
 |===
 
-=== _Control-plane_
+=== _Control plane_
 
-En este apartado se detallan las particularidades del _control-plane_ de Kubernetes.
+En este apartado se detallan las particularidades del _control plane_ de Kubernetes.
 
 [cols="^1,4,3,^1", options="header"]
 |===
 ^|Nombre ^|Descripción ^|Ejemplo ^|Opcional
 
 |_aws_
-|Valores específicos de EKS. Incluye la configuración del _logging_ del _control-plane_ (`api`, `audit`, `authenticator`, `controllerManager` o `scheduler`) y el rol de IAM de los grupos de nodos gestionados (_MachinePool_) (_mp++_++role++_++name_). El campo es opcional y solo admite `eks-nodegroup.cluster-api-provider-aws.sigs.k8s.io`, el valor que fija _Stratio Cloud Provisioner_ si lo dejas vacío.
+|Valores específicos de EKS. Incluye la configuración del _logging_ del _control plane_ (`api`, `audit`, `authenticator`, `controllerManager` o `scheduler`) y, en _mp++_++role++_++name_, el rol de IAM de los grupos de nodos gestionados por EKS (_MachinePool_). Este campo es opcional y solo admite `eks-nodegroup.cluster-api-provider-aws.sigs.k8s.io`, el valor que _Stratio Cloud Provisioner_ fija si lo dejas vacío.
 a|
 
 [source,yaml]
@@ -620,23 +620,23 @@ logging:
   api_server: true
 ----
 
-[[mp_role_name_ownership]]
+[#mp_role_name_ownership]
 
-IMPORTANT: `mp_role_name` solo admite `eks-nodegroup.cluster-api-provider-aws.sigs.k8s.io`. Si lo dejas vacío, _Stratio Cloud Provisioner_ fija ese valor; con cualquier otro valor, la validación del descriptor falla. Este rol lo crea el comando `clusterawsadm bootstrap iam create-cloudformation-stack`, que se ejecuta sobre la cuenta de AWS de una de estas dos formas:
+IMPORTANT: `mp_role_name` solo admite `eks-nodegroup.cluster-api-provider-aws.sigs.k8s.io`. Si lo dejas vacío, _Stratio Cloud Provisioner_ fija ese valor; con cualquier otro valor, la validación del descriptor falla. Este rol lo crea el comando `clusterawsadm bootstrap iam create-cloudformation-stack`, que se ejecuta en la cuenta de AWS de una de estas dos formas:
 
-* *Automáticamente*: con `security.aws.create_iam: true`, _Stratio Cloud Provisioner_ invoca ese mismo comando como parte de la instalación.
-* *Manualmente*: con `security.aws.create_iam: false`, lo ejecutas tú como preparación previa de la cuenta de AWS para EKS y CAPA (un prerrequisito habitual en las cuentas que ya se han usado con versiones anteriores).
+* *Automáticamente*: con `security.aws.create_iam: true`, _Stratio Cloud Provisioner_ ejecuta ese mismo comando durante la instalación.
+* *Manualmente*: con `security.aws.create_iam: false`, lo ejecutas tú para preparar la cuenta de AWS para EKS y CAPA (un prerrequisito habitual en las cuentas que ya se han usado con versiones anteriores).
 
 En los dos casos, el resultado es el mismo _stack_ de CloudFormation, con el mismo nombre de rol, así que no hace falta volver a ejecutarlo si la cuenta ya ha pasado alguna vez por ese _bootstrap_.
 
-[[nodegroup_extra_policy_arn]]
+[#nodegroup_extra_policy_arn]
 
 IMPORTANT: Si vas a activar `docker_registries[].ecr_pull_through_cache_enabled: true` en el _cluster_, los nodos _MachinePool_ también necesitan los permisos `ecr:BatchImportUpstreamImage` y `ecr:CreateRepository`. A diferencia del rol `nodes`, el rol `eks-nodegroup` *no admite políticas _inline_*: solo admite políticas gestionadas, que se especifican mediante su ARN. Con `security.aws.create_iam: true`, crea primero una política de IAM independiente con esos permisos (consulta los <<_prerrequisitos_para_ecr_pull_through_cache_enabled, prerrequisitos para `ecr_pull_through_cache_enabled`>>) e indica su ARN en `security.aws.nodegroup_extra_policy_arn`. Durante la instalación, _Stratio Cloud Provisioner_ la asocia automáticamente al rol `eks-nodegroup`, junto con `AmazonEBSCSIDriverPolicy`. Este campo *solo se aplica a las instalaciones nuevas*: en un _cluster_ existente cuyo _stack_ de IAM se creó antes de esta funcionalidad, hay que asociar la política manualmente (consulta los <<_prerrequisitos_para_ecr_pull_through_cache_enabled, prerrequisitos para `ecr_pull_through_cache_enabled`>>). Con `create_iam: false`, la validación del descriptor rechaza este campo.
 
 |Sí
 
 |_gcp_
-|Valores específicos del _control-plane_ de GKE (_private++_++cluster_, _master++_++authorized++_++networks++_++config_, _ip++_++allocation++_++policy_, _monitoring++_++config_ y _logging++_++config_).
+|Valores específicos del _control plane_ de GKE (_private++_++cluster_, _master++_++authorized++_++networks++_++config_, _ip++_++allocation++_++policy_, _monitoring++_++config_, _logging++_++config_ y _cluster++_++security_).
 a|
 
 [source,yaml]
@@ -659,7 +659,7 @@ cluster_security:
 |No. Para más información, consulta la guía de inicio rápido.
 
 |_managed_
-|Indica si el _control-plane_ lo gestiona el proveedor de _cloud_.
+|Indica si el proveedor de _cloud_ gestiona el _control plane_.
 |true
 |No
 |===
@@ -673,12 +673,12 @@ En este apartado se indican los grupos de nodos _worker_ y sus características.
 ^|Nombre ^|Descripción ^|Ejemplo ^|Opcional
 
 |_name_
-|Nombre del grupo. Se utiliza como prefijo de las instancias.
+|Nombre del grupo. Se usa como prefijo de las instancias.
 |eks-prod-gpu
 |No
 
 |_quantity_
-|Número de nodos del grupo. Se recomienda que sea un múltiplo de 3, para no tener zonas desequilibradas.
+|Número de nodos del grupo. Te recomendamos que sea un múltiplo de 3 para evitar desequilibrios.
 |15
 |No
 
@@ -688,12 +688,12 @@ En este apartado se indican los grupos de nodos _worker_ y sus características.
 |No
 
 |_max++_++size_/_min++_++size_
-|Número máximo y mínimo de instancias para el autoescalado.
+|Número mínimo y máximo de instancias para el autoescalado.
 |18/6
 |Sí
 
 |_az_
-|Zona para todo el grupo (anula el parámetro _zone++_++distribution_).
+|Zona para todo el grupo (tiene prioridad sobre _zone++_++distribution_).
 |eu-west-1a
 |Sí
 
@@ -708,12 +708,12 @@ En este apartado se indican los grupos de nodos _worker_ y sus características.
 |Sí
 
 |_ami++_++type_
-|Tipo de AMI para el grupo de nodos gestionado por EKS (_MachinePool_). Solo es válido con un _control-plane_ gestionado. Si no se especifica, se usa `BOTTLEROCKET_x86_64` por defecto. Es incompatible con _node++_++image_.
-|BOTTLEROCKET++_++x86++_++64
+|Tipo de AMI para el grupo de nodos gestionado por EKS (_MachinePool_). Solo es válido con _control plane_ gestionado. Si no se indica, se usa `BOTTLEROCKET_x86_64`. Es incompatible con _node++_++image_.
+|`BOTTLEROCKET_x86_64`
 |Sí
 
 |_spot_
-|Activa el uso de instancias _spot_ en el grupo de nodos. Permite reducir costes, a cambio de un mayor riesgo de interrupciones.
+|Activa las instancias _spot_ en el grupo de nodos. Reduce costes, a cambio de un mayor riesgo de interrupciones.
 |true
 |Sí
 
@@ -731,7 +731,7 @@ labels:
 |Sí
 
 |_additional++_++labels_
-|Conjunto opcional de etiquetas adicionales que se aplican a los grupos de nodos (_node pools_), además de las etiquetas configuradas por defecto. +
+|Conjunto opcional de etiquetas adicionales que se aplican a los grupos de nodos (_node pools_), además de las etiquetas por defecto. +
 Este campo solo está disponible en los despliegues de GKE.
 a|
 
@@ -760,12 +760,12 @@ root_volume:
 |Sí
 
 |_ssh++_++key_
-|Clave SSH pública para acceder a los nodos _worker_. Debe estar creada previamente en AWS. Se recomienda no añadir ninguna clave SSH a los nodos.
+|Clave SSH pública para acceder a los nodos _worker_. Debe estar creada previamente en AWS. Te recomendamos no añadir ninguna clave SSH a los nodos.
 |prod-key
 |Sí
 |===
 
-NOTE: Puedes establecer _min++_++size_ en 0, de modo que el autoescalado aumente o reduzca el número de nodos hasta llegar a cero, según sea necesario. Así, puedes definir un grupo de _workers_ sin instanciar recursos innecesarios en el proveedor de _cloud_, con el consiguiente ahorro de costes.
+NOTE: Puedes establecer _min++_++size_ en 0 para que el autoescalado aumente o reduzca el número de nodos, hasta llegar a cero, según haga falta. Así, puedes definir un grupo de _workers_ sin crear recursos innecesarios en el proveedor de _cloud_ y ahorrar costes.
 
 NOTE: En EKS, _Stratio Cloud Provisioner_ crea todos los grupos de nodos como _MachinePool_ (grupos gestionados por EKS) y rechaza los grupos con _node++_++image_. Para escalar un _MachinePool_ a cero réplicas, _max++_++size_ debe ser mayor o igual que el número de zonas de disponibilidad del _cluster_.
 
@@ -787,22 +787,22 @@ En este apartado se indican los parámetros de la fase de _keos-installer_.
 
 === Ejemplo de descriptor
 
-Estos son tres casos de uso del descriptor, que muestran la capacidad de _Stratio Cloud Provisioner_ en los tres proveedores de _cloud_ admitidos.
+Estos son tres casos de uso del descriptor, que muestran las capacidades de _Stratio Cloud Provisioner_ en los tres proveedores de _cloud_ admitidos.
 
 ==== EKS
 
 En este ejemplo, se pueden ver estas particularidades:
 
-* _Cluster_ en AWS con _control-plane_ gestionado (EKS).
-* Kubernetes versión 1.37.x (EKS no considera la versión _patch_).
-* Uso de ECR como _Docker registry_ (no requiere credenciales).
+* _Cluster_ en AWS con _control plane_ gestionado (EKS).
+* Kubernetes 1.37.x (EKS no considera la versión _patch_).
+* Uso de ECR como registro de Docker (no requiere credenciales).
 * Uso de VPC y _subnets_ personalizadas (creadas previamente). Este apartado es opcional.
 * Definición de una _StorageClass_ por defecto. Este apartado es opcional.
 * _Logs_ del _API Server_ habilitados en EKS.
 * Uso de grupos de nodos gestionados por EKS (_MachinePool_) con una AMI gestionada por EKS.
 * Rol de IAM de los grupos de nodos gestionados (_mp++_++role++_++name_): el único valor admitido es `eks-nodegroup.cluster-api-provider-aws.sigs.k8s.io`. Si lo omites, _Stratio Cloud Provisioner_ fija este mismo valor.
 * Grupos de nodos _worker_ con varios casos:
-** Diferentes tipos de instancia.
+** Distintos tipos de instancia.
 ** Con _ami++_++type_ explícito (`BOTTLEROCKET_x86_64`) y con la AMI por defecto.
 ** Con clave SSH.
 ** Con etiquetas de Kubernetes.
@@ -810,7 +810,7 @@ En este ejemplo, se pueden ver estas particularidades:
 ** En una zona fija.
 ** Con personalizaciones del disco (consulta la nota que sigue al ejemplo).
 ** Con instancias de tipo _spot_.
-** Con distribución entre zonas de disponibilidad equilibrada y desequilibrada.
+** Con distribución equilibrada y desequilibrada entre las zonas de disponibilidad.
 
 [source,yaml]
 ----
@@ -900,7 +900,7 @@ NOTE: En _MachinePool_, `root_volume.type` y `root_volume.encrypted` no tienen e
 
 ==== Limitaciones conocidas de _MachinePool_ (EKS)
 
-[%header,cols="2,3"]
+[cols="2,3", options="header"]
 |===
 | Limitación
 | Nota
@@ -917,30 +917,30 @@ NOTE: En _MachinePool_, `root_volume.type` y `root_volume.encrypted` no tienen e
 | `ami_type` en _MachinePool_ solo admite `BOTTLEROCKET_x86_64` y `BOTTLEROCKET_x86_64_NVIDIA`
 |
 
-| Un solo tipo de instancia por _MachinePool_ (sin pasar a otro tipo de instancia del mismo grupo si el primero no está disponible)
+| Un solo tipo de instancia por _MachinePool_ (si el primero no está disponible, no se pasa a otro tipo de instancia del mismo grupo)
 |
 
-| `quantity: 0` requiere `max_size >= 1`; en modo equilibrado (con varias zonas de disponibilidad), `max_size` tiene que ser mayor o igual que el número de zonas
+| `quantity: 0` necesita `max_size >= 1`; en modo equilibrado (con varias zonas de disponibilidad), `max_size` tiene que ser mayor o igual que el número de zonas
 |
 
-| Instancias EC2 de _MachinePool_ sin la etiqueta `Name` visible en la consola de AWS
-| Se pueden identificar mediante las etiquetas `kubernetes.io/cluster/<nombre>` y `eks:nodegroup-name`.
+| Instancias EC2 de _MachinePool_ sin la etiqueta `Name` en la consola de AWS
+| Se pueden identificar con las etiquetas `kubernetes.io/cluster/<nombre>` y `eks:nodegroup-name`.
 |===
 
 ==== GKE
 
 En este ejemplo, se pueden ver estas particularidades:
 
-* _Cluster_ en GCP con _control-plane_ gestionado.
-* Kubernetes versión 1.37.x.
-* Uso de un _Docker registry_ del tipo _gar_.
-* Uso de un repositorio de Helm del tipo _gar_.
+* _Cluster_ en GCP con _control plane_ gestionado.
+* Kubernetes 1.37.x.
+* Uso de un registro de Docker del tipo `gar`.
+* Uso de un repositorio de Helm del tipo `gar`.
 * _enable++_++secure++_++boot_ (habilitado por defecto).
 * _nodes++_++identity_ (cuenta de servicio predeterminada para los nodos). Solo se puede configurar al crear el _cluster_.
 * _scopes_ (lista de alcances disponibles para esa cuenta de servicio).
-* Sin control de la zona DNS (habilitado por defecto).
+* Sin gestión de la zona DNS (por defecto, está habilitada).
 * Definición de una _StorageClass_ por defecto. Este apartado es opcional.
-* Características del _control-plane_, que solo se pueden configurar al crear el _cluster_:
+* Características del _control plane_, que solo se pueden configurar al crear el _cluster_:
 ** _cluster++_++network_
 *** _private++_++cluster_
 **** _enable++_++private++_++endpoint_
@@ -960,8 +960,8 @@ En este ejemplo, se pueden ver estas particularidades:
 *** _system++_++components_
 *** _workloads_
 * Grupos de nodos _worker_ con varios casos:
-** Diferentes tipos de instancia.
-** Sin imagen específica (se utiliza la imagen por defecto del proveedor de _cloud_).
+** Distintos tipos de instancia.
+** Sin imagen específica (se usa la imagen por defecto del proveedor de _cloud_).
 ** Con etiquetas de Kubernetes.
 ** Con rangos de autoescalado.
 ** En una zona fija.
@@ -1078,17 +1078,17 @@ spec:
     private_helm_repo: true
 ----
 
-NOTE: Si el `ClusterConfig` no indica `cluster_operator_version`, _Stratio Cloud Provisioner_ instala la versión más alta del _chart_ de _cluster-operator_ publicada en el repositorio de Helm del _cluster_, con la imagen que indica ese _chart_. Para fijar una versión, indícala en `cluster_operator_version` y en `cluster_operator_image_version` (por ejemplo, `0.8.0`).
+NOTE: Si el `ClusterConfig` no incluye `cluster_operator_version`, _Stratio Cloud Provisioner_ instala la versión más alta del _chart_ de _cluster-operator_ disponible en el repositorio de Helm del _cluster_, con la imagen que especifica ese _chart_. Para fijar una versión, indícala en `cluster_operator_version` y en `cluster_operator_image_version` (por ejemplo, `0.8.0` en ambos campos).
 
 ==== Azure no gestionado
 
 En este ejemplo, se pueden ver estas particularidades:
 
-* _Cluster_ en Azure con _control-plane_ no gestionado.
+* _Cluster_ en Azure con _control plane_ no gestionado.
 * Uso de ACR como registro de Docker (no requiere credenciales).
 * Uso de un CIDR específico para los _pods_.
 * Definición de una _StorageClass_ por defecto. Este apartado es opcional.
-* Características de las máquinas virtuales del _control-plane_:
+* Características de las máquinas virtuales del _control plane_:
 ** Con alta disponibilidad (se despliegan 3 instancias).
 ** Con un tipo de instancia específico.
 ** Con una imagen específica (opcional en este proveedor de _cloud_).
@@ -1096,7 +1096,7 @@ En este ejemplo, se pueden ver estas particularidades:
 * Grupo de nodos _worker_:
 ** Con una imagen específica (opcional en este proveedor de _cloud_).
 +
-NOTE: Las versiones de los componentes de la imagen deben estar alineadas con la versión de Kubernetes indicada.
+NOTE: Las versiones de los componentes de la imagen deben coincidir con la versión de Kubernetes indicada.
 
 ** Con etiquetas de Kubernetes.
 ** Con rangos de autoescalado.
@@ -1162,19 +1162,19 @@ spec:
 
 == Creación del _cluster_
 
-_Stratio Cloud Provisioner_ es una herramienta que automatiza el aprovisionamiento de los recursos necesarios en el proveedor de _cloud_ indicado para crear un _cluster_ de Kubernetes a partir del <<descriptor_del_cluster, descriptor>>.
+_Stratio Cloud Provisioner_ es una herramienta que automatiza el aprovisionamiento de los recursos necesarios en el proveedor de _cloud_ para crear un _cluster_ de Kubernetes a partir del <<descriptor_del_cluster, descriptor>>.
 
-Actualmente, el binario ofrece las siguientes opciones:
+Actualmente, el binario ofrece estas opciones:
 
 - `--avoid-creation`: no crea el _cluster_ _worker_, solo el _cluster_ local.
-- `--build-stratio-image`: en lugar de descargar la imagen de _Stratio Cloud Provisioner_, la construye localmente y la utiliza. Esta opción está pensada solo para el desarrollo.
+- `--build-stratio-image`: en lugar de descargar la imagen de _Stratio Cloud Provisioner_, la crea localmente y la utiliza. Esta opción está pensada solo para desarrollo.
 - `--delete-previous`: elimina el contenedor del _cluster_ local si ya existe.
-- `-d, --descriptor <string>`: permite indicar el nombre del descriptor, en el directorio actual o en otro. Por defecto, `cluster.yaml`.
+- `-d, --descriptor <string>`: nombre del descriptor, en el directorio actual o en otro directorio. Por defecto, `cluster.yaml`.
 - `-h, --help`: muestra la ayuda del comando.
 - `--keep-mgmt`: mantiene la gestión del _cluster_ en kind (solo en entornos *no productivos*).
-- `-n, --name <string>`: nombre del _cluster_; sobrescribe la variable `KIND_CLUSTER_NAME`. Valor por defecto: _kind_.
-- `--retain`: conserva los nodos para la depuración en caso de que falle la creación del _cluster_.
-- `--use-local-stratio-image`: utiliza la imagen local de _Stratio Cloud Provisioner_ sin construirla ni descargarla.
+- `-n, --name <string>`: nombre del _cluster_; sobrescribe la variable `KIND_CLUSTER_NAME`. Por defecto, `kind`.
+- `--retain`: conserva los nodos para depurar si falla la creación del _cluster_.
+- `--use-local-stratio-image`: usa la imagen local de _Stratio Cloud Provisioner_ sin crearla ni descargarla.
 - `--validate-only`: valida el descriptor sin crear el _cluster_.
 - `-p, --vault-password <string>`: establece la contraseña de Vault con la que se cifran los secretos.
 
@@ -1222,15 +1222,15 @@ The cluster has been installed successfully. Please refer to the documents below
 
 Cuando termina el proceso, tienes los ficheros necesarios para instalar _Stratio KEOS_ (`keos.yaml` y `secrets.yml`).
 
-NOTE: Como el descriptor de la instalación (`keos.yaml`) se regenera en cada ejecución, se hace una copia de seguridad del anterior en el directorio local, con la fecha correspondiente (por ejemplo, `keos.yaml.2023-07-05@11:19:17~`).
+NOTE: Como el descriptor de la instalación (`keos.yaml`) se vuelve a generar en cada ejecución, se guarda una copia de seguridad del anterior en el directorio local, con la fecha correspondiente (por ejemplo, `keos.yaml.2023-07-05@11:19:17~`).
 
 === Balanceador de carga
 
-Por un error de los distintos _controllers_ (corregido en la rama principal, pero todavía sin una versión publicada), el balanceador de carga que se crea en GCP y en Azure para el _API Server_ de los _clusters_ con _control-plane_ no gestionado se configura con un _health check_ basado en TCP.
+Por un error de los distintos controladores (corregido en la rama principal, pero todavía sin una versión publicada), el balanceador de carga que se crea en GCP y en Azure para el _API Server_ de los _clusters_ con _control plane_ no gestionado se configura con un _health check_ basado en TCP.
 
-Esto puede causar problemas en las peticiones si falla alguno de los nodos del _control-plane_, porque el balanceador de carga envía peticiones a los nodos del _control-plane_ cuyo puerto responde, aunque no puedan atenderlas.
+Esto puede causar problemas en las peticiones si falla alguno de los nodos del _control plane_, porque el balanceador de carga envía peticiones a los nodos que responden en ese puerto, aunque no puedan atenderlas.
 
-Para evitarlo, modifica el _health check_ del balanceador de carga creado para que utilice el protocolo HTTPS y la ruta `/readyz`. Mantén el puerto 443 en GCP y el 6443 en Azure.
+Para evitarlo, cambia el _health check_ del balanceador de carga para que utilice el protocolo HTTPS y la ruta `/readyz`. Mantén el puerto 443 en GCP y el 6443 en Azure.
 
 === Etiquetas automáticas en GKE
 
@@ -1238,9 +1238,9 @@ GKE aplica automáticamente varias etiquetas a los recursos del _cluster_, como 
 
 - `goog-gke-node-pool-provisioning-model`: `on-demand`. Indica el modelo de aprovisionamiento del grupo de nodos (_node pool_).
 
-NOTE: Según el caso, puede que tengas que añadir manualmente la etiqueta `goog-gke-node-pool-provisioning-model` al descriptor al desplegar el _cluster_, para evitar bucles de reconciliación. También puedes añadirla después, modificando el objeto `KeosCluster`. Los nodos pueden ser _on-demand_, reservados o _spot_.
+NOTE: Según el caso, puede que tengas que añadir manualmente la etiqueta `goog-gke-node-pool-provisioning-model` en _additional++_++labels_ al desplegar el _cluster_ para evitar bucles de reconciliación. También puedes añadirla después, modificando el objeto `KeosCluster`. Su valor depende del modelo de aprovisionamiento de los nodos: _on-demand_, reservados o _spot_.
 
-WARNING: Estas etiquetas automáticas pueden causar un bucle de reconciliación en los _node pools_ en el controlador de `cluster-api-provider-gcp` (CAPG). Para más detalles, consulta la sección xref:operations-manual:operations-manual.adoc#_bucle_de_reconciliación_en_gke_por_etiquetas_automáticas[Resolución de problemas] del manual de operaciones.
+WARNING: Estas etiquetas automáticas pueden causar un bucle de reconciliación de los _node pools_ en el controlador de `cluster-api-provider-gcp` (CAPG). Para más detalles, consulta la xref:operations-manual:operations-manual.adoc#_bucle_de_reconciliación_en_gke_por_etiquetas_automáticas[resolución de problemas] del manual de operaciones.
 
 No edites ni elimines estas etiquetas automáticas, porque GKE las vuelve a aplicar al recrear los nodos de los _node pools_ correspondientes.
 
@@ -1248,13 +1248,13 @@ TIP: Para más información, consulta la documentación oficial de Google sobre 
 
 == Despliegue de _aws-load-balancer-controller_ (solo EKS)
 
-En los _clusters_ de EKS, se puede desplegar un controlador (_aws-load-balancer-controller_) que crea los _Elastic Load Balancers_ para objetos como los _Ingress_ y los _Service_ de tipo _LoadBalancer_.
+En los _clusters_ de EKS, se puede desplegar un controlador (_aws-load-balancer-controller_) que crea _Elastic Load Balancers_ para recursos como los _Ingress_ y los _Service_ de tipo _LoadBalancer_.
 
-Como este despliegue no está habilitado por defecto, tienes que indicarlo en el recurso _ClusterConfig_ del descriptor del _cluster_, con `spec.eks_lb_controller: true`.
+Como este despliegue no está habilitado por defecto, tienes que indicarlo en el recurso `ClusterConfig` del descriptor del _cluster_, con `spec.eks_lb_controller: true`.
 
-Para autorizar el controlador, se utilizan https://docs.aws.amazon.com/es_es/eks/latest/userguide/iam-roles-for-service-accounts.html[roles de IAM para cuentas de servicio], así que hay que crear los objetos de IAM correspondientes:
+Para autorizar el controlador, se usan https://docs.aws.amazon.com/es_es/eks/latest/userguide/iam-roles-for-service-accounts.html[roles de IAM para cuentas de servicio], así que hay que crear los objetos de IAM correspondientes:
 
-* Define las siguientes variables de entorno:
+* Define estas variables de entorno:
 +
 [source,shell]
 ----
@@ -1267,7 +1267,7 @@ export AWS_IAM_POLICY_NAME="${AWS_EKS_CLUSTER_NAME}-lb-controller-manager"
 export AWS_IAM_ROLE_NAME="${AWS_EKS_CLUSTER_NAME}-lb-controller-manager"
 ----
 
-* https://docs.aws.amazon.com/es_es/IAM/latest/UserGuide/id_roles_create.html[Crea el rol de IAM] que va a utilizar la cuenta de servicio del despliegue de _aws-load-balancer-controller_, con la siguiente política de confianza:
+* https://docs.aws.amazon.com/es_es/IAM/latest/UserGuide/id_roles_create.html[Crea el rol de IAM] que va a usar la cuenta de servicio del despliegue de _aws-load-balancer-controller_, con esta política de confianza:
 +
 [source,console]
 ----
@@ -1300,64 +1300,64 @@ $ aws iam create-role --role-name ${AWS_IAM_ROLE_NAME} --assume-role-policy-docu
 ----
 $ cat << EOF > policy.json
 {
-	"Statement": [
-		{
-			"Action": [
-        			"ec2:DescribeAvailabilityZones",
-				"ec2:DescribeInstances",
-				"ec2:DescribeSecurityGroups",
-				"ec2:DescribeSubnets",
-				"elasticloadbalancing:DescribeListeners",
-				"elasticloadbalancing:DescribeListenerAttributes",
-				"elasticloadbalancing:DescribeLoadBalancers",
-				"elasticloadbalancing:DescribeLoadBalancerAttributes",
-				"elasticloadbalancing:DescribeRules",
-				"elasticloadbalancing:DescribeTags",
-				"elasticloadbalancing:DescribeTargetGroups",
-				"elasticloadbalancing:DescribeTargetGroupAttributes",
-				"elasticloadbalancing:DescribeTargetHealth",
+"Statement": [
+{
+"Action": [
+        "ec2:DescribeAvailabilityZones",
+"ec2:DescribeInstances",
+"ec2:DescribeSecurityGroups",
+"ec2:DescribeSubnets",
+"elasticloadbalancing:DescribeListeners",
+"elasticloadbalancing:DescribeListenerAttributes",
+"elasticloadbalancing:DescribeLoadBalancers",
+"elasticloadbalancing:DescribeLoadBalancerAttributes",
+"elasticloadbalancing:DescribeRules",
+"elasticloadbalancing:DescribeTags",
+"elasticloadbalancing:DescribeTargetGroups",
+"elasticloadbalancing:DescribeTargetGroupAttributes",
+"elasticloadbalancing:DescribeTargetHealth",
         "shield:GetSubscriptionState"
-			],
-			"Effect": "Allow",
-			"Resource": "*"
-		},
-		{
-			"Action": [
-				"ec2:AuthorizeSecurityGroupIngress",
-				"ec2:CreateSecurityGroup",
-        			"ec2:CreateTags",
-				"ec2:DeleteSecurityGroup",
-				"ec2:RevokeSecurityGroupIngress"
-			],
-			"Effect": "Allow",
-			"Resource": [
-				"arn:aws:ec2:${AWS_REGION}:${AWS_ACCOUNT_ID}:vpc/${AWS_VPC_ID}",
-				"arn:aws:ec2:${AWS_REGION}:${AWS_ACCOUNT_ID}:security-group/*"
-			]
-		},
-		{
-			"Action": [
-				"elasticloadbalancing:AddTags",
-				"elasticloadbalancing:CreateListener",
-				"elasticloadbalancing:CreateLoadBalancer",
-				"elasticloadbalancing:CreateTargetGroup",
-				"elasticloadbalancing:DeleteLoadBalancer",
-				"elasticloadbalancing:DeleteTargetGroup",
-				"elasticloadbalancing:DeregisterTargets",
-				"elasticloadbalancing:ModifyLoadBalancerAttributes",
-				"elasticloadbalancing:ModifyTargetGroup",
-				"elasticloadbalancing:RegisterTargets"
-			],
-			"Effect": "Allow",
-			"Resource": "*",
-			"Condition": {
-				"StringEquals": {
-					"aws:ResourceTag/elbv2.k8s.aws/cluster": "${AWS_EKS_CLUSTER_NAME}"
-				}
-			}
-		}
-	],
-	"Version": "2012-10-17"
+],
+"Effect": "Allow",
+"Resource": "*"
+},
+{
+"Action": [
+"ec2:AuthorizeSecurityGroupIngress",
+"ec2:CreateSecurityGroup",
+        "ec2:CreateTags",
+"ec2:DeleteSecurityGroup",
+"ec2:RevokeSecurityGroupIngress"
+],
+"Effect": "Allow",
+"Resource": [
+"arn:aws:ec2:${AWS_REGION}:${AWS_ACCOUNT_ID}:vpc/${AWS_VPC_ID}",
+"arn:aws:ec2:${AWS_REGION}:${AWS_ACCOUNT_ID}:security-group/*"
+]
+},
+{
+"Action": [
+"elasticloadbalancing:AddTags",
+"elasticloadbalancing:CreateListener",
+"elasticloadbalancing:CreateLoadBalancer",
+"elasticloadbalancing:CreateTargetGroup",
+"elasticloadbalancing:DeleteLoadBalancer",
+"elasticloadbalancing:DeleteTargetGroup",
+"elasticloadbalancing:DeregisterTargets",
+"elasticloadbalancing:ModifyLoadBalancerAttributes",
+"elasticloadbalancing:ModifyTargetGroup",
+"elasticloadbalancing:RegisterTargets"
+],
+"Effect": "Allow",
+"Resource": "*",
+"Condition": {
+"StringEquals": {
+"aws:ResourceTag/elbv2.k8s.aws/cluster": "${AWS_EKS_CLUSTER_NAME}"
+}
+}
+}
+],
+"Version": "2012-10-17"
 }
 EOF
 $ aws iam create-policy --policy-name ${AWS_IAM_POLICY_NAME} --policy-document file://policy.json
