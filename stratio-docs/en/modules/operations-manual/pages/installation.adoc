@@ -106,7 +106,7 @@ When creating the image for the cluster, take into account the operating system 
 
 To support Elasticsearch deployments, the operating system must have the `vm.max_map_count = 262144` parameter configured in sysctl, as indicated in its https://www.elastic.co/guide/en/elasticsearch/reference/current/vm-max-map-count.html[official documentation].
 
-The Bottlerocket images *that EKS uses* already include this parameter with a higher value (1048576).
+The Bottlerocket images *that EKS uses* already include this parameter at a higher value (1048576).
 
 [#descriptor_del_cluster]
 
