@@ -6,7 +6,7 @@
 
 After changing the labels or taints of a worker group in the `KeosCluster`, pods that need the new values remain in the `Pending` state. The group does not scale: the pod shows the `NotTriggerScaleUp` event and the `KeosCluster` does not show any errors.
 
-The problem arises when the group has no available nodes (i.e., ready and schedulable). In practice, this occurs in a group with `min_size: 0` that has no nodes but has had at least one node since the last restart of _cluster-autoscaler_. The groups that have not had nodes since that restart are not affected.
+The problem arises when the group has no available node (i.e., one that is ready and schedulable). In practice, this applies to a group with `min_size: 0` that has no nodes and has had at least one node since the last restart of _cluster-autoscaler_. The groups that have not had nodes since that restart are not affected.
 
 It can also occur transiently in a group with nodes if none are available, for example, when all are cordoned during a node replacement.
 
