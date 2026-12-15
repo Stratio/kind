@@ -2,7 +2,11 @@
 
 == Description
 
+<<<<<<< HEAD
 The `upgrade-provisioner.py` script automates the upgrade of Kubernetes clusters in the following environments:
+=======
+The `upgrade-provisioner.py` script upgrades a cluster created with _Stratio Cloud Provisioner_ 0.7.x and Kubernetes 1.32 to version 0.9.11, with Kubernetes 1.35. Each environment has its own step-by-step procedure:
+>>>>>>> 3e164b9a ([fix-documentacion] Docs 0.9: correcciones de la revisión contra 0.9.10/0.10.0 (#1104))
 
 * *EKS* on AWS (managed)
 * *Azure VMs* (unmanaged)
@@ -14,7 +18,43 @@ IMPORTANT: Only clusters on version `1.32` are supported. If your cluster is on 
 
 To guarantee a reproducible execution environment, the Docker image `cloud-provisioner-upgrade:0.9.X` has been created, which includes the upgrade script and all the necessary dependencies (Python 3, AWS CLI v2, Azure CLI, Google Cloud SDK, `kubectl`, `helm`, and `clusterctl`, among others). The complete download path depends on where it is published: in the private ECR/ACR/GAR registry or in the Stratio Nexus for internal work. See <<_execution_of_the_upgrade_container, execution of the upgrade container>>.
 
+<<<<<<< HEAD
 === What is upgraded
+=======
+IMPORTANT: Before starting, read this page and the procedure for your environment in full. Some steps cannot be undone, and several decisions are made before launching the script. If you have any questions, open a ticket with the Platform team before continuing.
+
+IMPORTANT: Only clusters with Kubernetes version 1.32 are supported. If the cluster is on an earlier version, follow the corresponding upgrade procedure first until you reach the supported version.
+
+The script and all its dependencies are in the `cloud-provisioner-upgrade:0.9.X` Docker image, so there is no need to install them on your machine:
+
+[%header,cols="2,4,1"]
+|===
+| Tool | Description | Environment
+
+| Python 3
+| Interpreter that runs the upgrade scripts.
+| All
+
+| `kubectl`
+| Command-line client to query and modify the cluster.
+| All
+
+| `helm`
+| Helm client for querying and downloading charts.
+| All
+
+| `clusterctl`
+| Cluster API client to upgrade its providers and copy its objects.
+| All
+
+| `jq` and `yq`
+| Command-line JSON and YAML processors.
+| All
+
+| AWS CLI v2
+| Command-line client to query AWS services.
+| EKS
+>>>>>>> 3e164b9a ([fix-documentacion] Docs 0.9: correcciones de la revisión contra 0.9.10/0.10.0 (#1104))
 
 * *Common components* to all platforms:
 ** _cluster-operator_: `0.7.1`
@@ -616,6 +656,7 @@ clusterctl upgrade apply \
   --wait-providers
 ----
 +
+<<<<<<< HEAD
 NOTE: On Azure VMs, the command additionally includes the parameters `--bootstrap kubeadm:<version>` and `--control-plane kubeadm:<version>`. EKS and GKE manage their own _control-plane_ and do not need to upgrade these providers, but Azure VMs use `KubeadmControlPlane` (CAPI core), which is an additional provider that must be upgraded.
 
 . *Kubernetes version upgrade* (if `KeosCluster.spec.k8s_version` changes with respect to the current version)
@@ -634,6 +675,11 @@ Unlike AWS, the script cannot apply a single patch to the final minor on Azure V
 This has direct practical implications:
 
 * *`--node-image-map` is mandatory* for any `k8s_version` bump on Azure. It is a JSON map with the VM image of each intermediate minor (see the flags table above). Without it, the script aborts before touching anything. Each step needs the image of *its* minor, not the final destination: CAPI requires that a new machine exactly matches the _control-plane_ version at the time of creation.
+=======
+`<provider>:<version>` is `aws:v2.9.3` in EKS, `azure:v1.21.3` in Azure VMs, and `gcp:1.6.1-0.4.4` in GKE.
++
+It is skipped when all the providers are already on their target version and, in private mode (see the <<_use_of_the_private_option, use of the `--private` option>>), their images come from the private registry. Beforehand, when cert-manager is managed with Helm, the script removes the `clusterctl` label from it, so that `clusterctl` does not replace it. Afterward, it returns the CAPI and provider controllers to 2 replicas, with `priorityClassName: system-node-critical`.
+>>>>>>> 3e164b9a ([fix-documentacion] Docs 0.9: correcciones de la revisión contra 0.9.10/0.10.0 (#1104))
 +
 IMPORTANT: The image corresponding to minor *1.33* must be built with `kubeadm` *v1.33.13 or higher*. Earlier patches of 1.33 resolve etcd `3.5.21`, within the range `3.5.20`-`3.5.23` affected by bug `etcd-io/etcd#20793`: when crossing to 1.34, which is the minor that introduces etcd 3.6.x, the new _control-plane_ replicas register as learners and never get promoted (`etcdserver: can only promote a learner member which is in sync with leader`), the `MachineHealthCheck` remediates them by expired timeout, and the cycle repeats indefinitely. With `kubeadm` v1.33.13, the etcd image starts at version `3.5.24-0`, outside that range, and the step converges normally.
 

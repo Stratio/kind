@@ -6,14 +6,22 @@
 | Instalación | Versión | Imagen pública | Versión
 
 | *Instalado por Cluster API - CAPG*
+<<<<<<< HEAD
 | *1.6.1-0.4.1*
+=======
+| *1.6.1-0.4.4*
+>>>>>>> 3e164b9a ([fix-documentacion] Docs 0.9: correcciones de la revisión contra 0.9.10/0.10.0 (#1104))
 |
 |
 
 |
 |
 | stratio-releases.repo.stratio.com/stratio/cluster-api-gcp-controller
+<<<<<<< HEAD
 | 1.6.1-0.4.1
+=======
+| 1.6.1-0.4.4
+>>>>>>> 3e164b9a ([fix-documentacion] Docs 0.9: correcciones de la revisión contra 0.9.10/0.10.0 (#1104))
 
 | *Instalado mediante templates*
 | ***

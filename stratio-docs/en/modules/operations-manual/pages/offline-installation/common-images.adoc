@@ -37,6 +37,7 @@ Associated with the charts that _Stratio Cloud Provisioner_ installs in all clus
 
 |
 |
+<<<<<<< HEAD
 | quay.io/calico/kube-controllers
 | v3.31.5
 
@@ -89,6 +90,60 @@ Associated with the charts that _Stratio Cloud Provisioner_ installs in all clus
 |
 | quay.io/calico/goldmane
 | v3.31.5
+=======
+| docker.io/calico/kube-controllers
+| v3.31.7
+
+|
+|
+| docker.io/calico/typha
+| v3.31.7
+
+|
+|
+| docker.io/calico/node
+| v3.31.7
+
+|
+|
+| docker.io/calico/csi
+| v3.31.7
+
+|
+|
+| docker.io/calico/node-driver-registrar
+| v3.31.7
+
+|
+|
+| docker.io/calico/ctl
+| v3.31.7
+
+|
+|
+| docker.io/calico/cni
+| v3.31.7
+
+|
+|
+| docker.io/calico/pod2daemon-flexvol
+| v3.31.7
+
+|
+|
+| docker.io/calico/whisker
+| v3.31.7
+
+|
+|
+| docker.io/calico/whisker-backend
+| v3.31.7
+
+|
+|
+| docker.io/calico/goldmane
+| v3.31.7
+>>>>>>> 3e164b9a ([fix-documentacion] Docs 0.9: correcciones de la revisión contra 0.9.10/0.10.0 (#1104))
 
 |
 |
@@ -136,14 +191,22 @@ Associated with the charts that _Stratio Cloud Provisioner_ installs in all clus
 | v1.35.0
 
 | *cluster-operator*
+<<<<<<< HEAD
 | *0.5.2*
+=======
+| *0.7.8*
+>>>>>>> 3e164b9a ([fix-documentacion] Docs 0.9: correcciones de la revisión contra 0.9.10/0.10.0 (#1104))
 |
 |
 
 |
 |
 | stratio-releases.repo.stratio.com/stratio/cluster-operator
+<<<<<<< HEAD
 | 0.5.2
+=======
+| 0.7.8
+>>>>>>> 3e164b9a ([fix-documentacion] Docs 0.9: correcciones de la revisión contra 0.9.10/0.10.0 (#1104))
 
 | *Installed by Cluster API - CAPI Component*
 | *v1.10.10*
@@ -172,7 +235,11 @@ Associated with the charts that _Stratio Cloud Provisioner_ installs in all clus
 | Image | Version
 
 | stratio-releases.repo.stratio.com/stratio/cloud-provisioner
+<<<<<<< HEAD
 | 0.17.0-0.8.5
+=======
+| 0.9.11
+>>>>>>> 3e164b9a ([fix-documentacion] Docs 0.9: correcciones de la revisión contra 0.9.10/0.10.0 (#1104))
 
 | docker.io/kindest/kindnetd
 | v20250512-df8de77b

@@ -16,7 +16,11 @@ TIP: Empieza por la sección de resumen de la ficha. Responde, de un vistazo, a 
 
 | 14.8.x, 14.9.x, 14.10.x
 | 0.7.x, con Kubernetes 1.32
+<<<<<<< HEAD
 | 0.9.x, con Kubernetes 1.35
+=======
+| 0.9.11, con Kubernetes 1.35
+>>>>>>> 3e164b9a ([fix-documentacion] Docs 0.9: correcciones de la revisión contra 0.9.10/0.10.0 (#1104))
 | xref:operations-manual:upgrade-overview/from-0-7-x-to-0-9-x.adoc[Actualización de 0.7.x a 0.9.x]
 
 | Anteriores a 14.8.x

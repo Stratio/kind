@@ -48,7 +48,11 @@
 |
 |
 | registry.k8s.io/etcd
+<<<<<<< HEAD
 | v3.5.X
+=======
+| 3.6.6-0
+>>>>>>> 3e164b9a ([fix-documentacion] Docs 0.9: correcciones de la revisión contra 0.9.10/0.10.0 (#1104))
 
 | *azuredisk-csi-driver*
 | *v1.34.4*

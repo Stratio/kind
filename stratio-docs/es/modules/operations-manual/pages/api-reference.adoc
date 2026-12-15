@@ -8,7 +8,7 @@ Este recurso de Kubernetes permite definir las distintas configuraciones para el
 |===
 | Parámetro | Descripción | Valor por defecto | Validación
 
-| *`metadata`* https://kubernetes.io/docs/reference/generated/kubernetes-api/v1.26/#objectmeta-v1-meta[ObjectMeta]
+| *`metadata`* https://kubernetes.io/docs/reference/generated/kubernetes-api/v1.35/#objectmeta-v1-meta[ObjectMeta]
 | Consulta la documentación de la API de Kubernetes para conocer los campos de _metadata_.
 | -
 | -

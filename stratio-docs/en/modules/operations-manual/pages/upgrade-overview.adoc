@@ -16,7 +16,11 @@ TIP: Start with the summary section of the sheet. It answers, at a glance, every
 
 | 14.8.x, 14.9.x, 14.10.x
 | 0.7.x, with Kubernetes 1.32
+<<<<<<< HEAD
 | 0.9.x, with Kubernetes 1.35
+=======
+| 0.9.11, with Kubernetes 1.35
+>>>>>>> 3e164b9a ([fix-documentacion] Docs 0.9: correcciones de la revisión contra 0.9.10/0.10.0 (#1104))
 | xref:operations-manual:upgrade-overview/from-0-7-x-to-0-9-x.adoc[Upgrade from 0.7.x to 0.9.x]
 
 | Earlier than 14.8.x

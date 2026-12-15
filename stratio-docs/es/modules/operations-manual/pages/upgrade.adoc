@@ -2,7 +2,11 @@
 
 == Descripción
 
+<<<<<<< HEAD
 El _script_ `upgrade-provisioner.py` automatiza la actualización de _clusters_ de Kubernetes en los siguientes entornos:
+=======
+El _script_ `upgrade-provisioner.py` actualiza un _cluster_ creado con _Stratio Cloud Provisioner_ 0.7.x y Kubernetes 1.32 a la versión 0.9.11, con Kubernetes 1.35. Cada entorno tiene su propio procedimiento paso a paso:
+>>>>>>> 3e164b9a ([fix-documentacion] Docs 0.9: correcciones de la revisión contra 0.9.10/0.10.0 (#1104))
 
 * *EKS* en AWS (gestionado)
 * *Azure VMs* (no gestionado)
@@ -14,7 +18,43 @@ IMPORTANT: Solo se admiten _clusters_ en la versión `1.32`. Si tu _cluster_ est
 
 Para garantizar un entorno de ejecución reproducible, se ha creado la imagen Docker `cloud-provisioner-upgrade:0.9.X`, que incluye el _script_ de actualización y todas las dependencias necesarias (Python 3, AWS CLI v2, Azure CLI, Google Cloud SDK, `kubectl`, `helm` y `clusterctl`, entre otras). La ruta completa de descarga depende de dónde esté publicada: en el registro privado ECR/ACR/GAR o en el Nexus de Stratio para trabajo interno. Ver <<_ejecución_del_contenedor_de_actualización, ejecución del contenedor de actualización>>.
 
+<<<<<<< HEAD
 === Qué se actualiza
+=======
+IMPORTANT: Antes de empezar, lee por completo esta página y la del procedimiento de tu entorno. Algunos pasos no tienen vuelta atrás, y varias decisiones se toman antes de lanzar el _script_. Si tienes alguna duda, abre una incidencia con el equipo de Platform antes de continuar.
+
+IMPORTANT: Solo se admiten _clusters_ con la versión 1.32 de Kubernetes. Si tu _cluster_ tiene una versión anterior, sigue primero el procedimiento de actualización correspondiente hasta alcanzar la versión admitida.
+
+El _script_ y todas sus dependencias están en la imagen de Docker `cloud-provisioner-upgrade:0.9.X`, así que no necesitas instalarlas en tu máquina:
+
+[%header,cols="2,4,1"]
+|===
+| Herramienta | Descripción | Entorno
+
+| Python 3
+| Intérprete que ejecuta los _scripts_ de actualización.
+| Todos
+
+| `kubectl`
+| Cliente de línea de comandos para consultar y modificar el _cluster_.
+| Todos
+
+| `helm`
+| Cliente de Helm para consultar y descargar _charts_.
+| Todos
+
+| `clusterctl`
+| Cliente de Cluster API para actualizar sus proveedores y copiar sus objetos.
+| Todos
+
+| `jq` y `yq`
+| Procesadores de JSON y YAML de línea de comandos.
+| Todos
+
+| AWS CLI v2
+| Cliente de línea de comandos para consultar los servicios de AWS.
+| EKS
+>>>>>>> 3e164b9a ([fix-documentacion] Docs 0.9: correcciones de la revisión contra 0.9.10/0.10.0 (#1104))
 
 * *Componentes comunes* a todas las plataformas:
 ** _cluster-operator_: `0.7.1`
@@ -616,6 +656,7 @@ clusterctl upgrade apply \
   --wait-providers
 ----
 +
+<<<<<<< HEAD
 NOTE: En las VMs de Azure, el comando incluye además los parámetros `--bootstrap kubeadm:<versión>` y `--control-plane kubeadm:<versión>`. EKS y GKE gestionan su propio _control-plane_ y no necesitan actualizar estos _providers_, pero Azure VMs usa `KubeadmControlPlane` (CAPI _core_), que sí es un _provider_ adicional que hay que actualizar.
 
 . *Actualización de la versión de Kubernetes* (si `KeosCluster.spec.k8s_version` cambia respecto a la versión actual)
@@ -634,6 +675,9 @@ A diferencia de AWS, en Azure VMs el _script_ no puede aplicar un único _patch_
 Esto tiene implicaciones prácticas directas:
 
 * *`--node-image-map` es obligatorio* para cualquier _bump_ de `k8s_version` en Azure. Es un JSON con la imagen de la VM de cada _minor_ intermedio (ver la tabla de _flags_ más arriba). Sin él, el _script_ aborta antes de tocar nada. Cada paso necesita la imagen de *su* _minor_, no la del destino final: CAPI exige que una máquina nueva coincida exactamente con la versión del _control-plane_ en el momento de su creación.
+=======
+`<proveedor>:<versión>` es `aws:v2.9.3` en EKS, `azure:v1.21.3` en Azure VMs y `gcp:1.6.1-0.4.4` en GKE.
+>>>>>>> 3e164b9a ([fix-documentacion] Docs 0.9: correcciones de la revisión contra 0.9.10/0.10.0 (#1104))
 +
 IMPORTANT: La imagen correspondiente al _minor_ *1.33* debe construirse con `kubeadm` *v1.33.13 o superior*. Los _patches_ anteriores de 1.33 resuelven _etcd_ `3.5.21`, dentro del rango `3.5.20`-`3.5.23` afectado por el _bug_ `etcd-io/etcd#20793`: al cruzar a 1.34, que es el _minor_ que introduce _etcd_ 3.6.x, las réplicas nuevas del _control-plane_ se registran como _learners_ y nunca llegan a promocionarse (`etcdserver: can only promote a learner member which is in sync with leader`), el `MachineHealthCheck` las remedia por tiempo de espera agotado y el ciclo se repite de forma indefinida. Con `kubeadm` v1.33.13, la imagen de etcd arranca la versión `3.5.24-0`, fuera de ese rango, y el paso converge con normalidad.
 
