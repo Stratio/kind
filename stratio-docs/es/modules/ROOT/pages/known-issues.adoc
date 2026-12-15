@@ -35,7 +35,7 @@ Para decidir si escala un grupo sin nodos, _cluster-autoscaler_ usa una plantill
 
 El problema afecta a estos grupos de nodos:
 
-* EKS: los grupos _MachinePool_ y los grupos _MachineDeployment_ que aún no se han migrado a _MachinePool_.
+* EKS: los grupos _MachinePool_ y _MachineDeployment_ que aún no se han migrado a _MachinePool_.
 * Azure no gestionado: los grupos _MachineDeployment_.
 * GKE: no se aplica, porque _Stratio Cloud Provisioner_ no instala _cluster-autoscaler_ en GKE.
 
