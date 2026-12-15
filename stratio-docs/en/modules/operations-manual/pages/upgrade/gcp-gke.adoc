@@ -3,7 +3,7 @@
 :sectnums:
 :sectnumlevels: 1
 
-This procedure upgrades a GKE cluster created with _Stratio Cloud Provisioner_ 0.7.x and Kubernetes 1.32 to version 0.9.9 and Kubernetes 1.35. Read the complete procedure before applying it, and afterward follow the sections in order.
+This procedure upgrades a GKE cluster created with _Stratio Cloud Provisioner_ 0.7.x and Kubernetes 1.32 to version 0.9.11 and Kubernetes 1.35. Read the complete procedure before applying it, and afterward follow the sections in order.
 
 == Before starting
 
@@ -84,11 +84,11 @@ Make sure that the working directory includes the following elements. Only what 
 
 === Container execution
 
-Download the image:
+Download the image. Replace `0.9.X` with the latest published 0.9 patch (for example, `0.9.10`) in this command and in the following ones:
 
 [source,bash]
 ----
-docker pull <registry>/cloud-provisioner-upgrade:0.9.9
+docker pull <registry>/stratio/cloud-provisioner-upgrade:0.9.X
 ----
 
 Start the container:
@@ -96,13 +96,13 @@ Start the container:
 [source,bash]
 ----
 docker run \
-  --name cloud-provisioner-upgrade-0.9.9 \
+  --name cloud-provisioner-upgrade-0.9.X \
   --net host \
   -it \
   -v $PWD/secrets.yml:/upgrade/secrets.yml \
   -v $PWD/.kube/config:/upgrade/.kube/config \
   -v $PWD/backup:/upgrade/backup \
-  <registry>/cloud-provisioner-upgrade:0.9.9
+  <registry>/stratio/cloud-provisioner-upgrade:0.9.X
 ----
 
 NOTE: The script does not generate its own timestamped log file; all output is sent to the container console. To keep a complete record of the execution, redirect the output to a file on the mounted volume; for example, add `2>&1 | tee /upgrade/backup/upgrade-$(date +%Y%m%d-%H%M%S).log` to the script command.

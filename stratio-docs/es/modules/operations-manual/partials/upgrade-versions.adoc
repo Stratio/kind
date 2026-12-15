@@ -10,9 +10,9 @@ Un guión indica que el componente no se utiliza en ese entorno. Si un _chart_ d
 | 1.32 → 1.35
 
 | _cluster-operator_
-| `0.7.6`
-| `0.7.6`
-| `0.7.6`
+| `0.7.8`
+| `0.7.8`
+| `0.7.8`
 
 | _cert-manager_
 | `v1.21.2`
@@ -35,7 +35,7 @@ Un guión indica que el componente no se utiliza en ese entorno. Si un _chart_ d
 | -
 
 | _aws-load-balancer-controller_
-| `3.4.0`
+| `3.6.3`
 | -
 | -
 
@@ -67,5 +67,5 @@ Un guión indica que el componente no se utiliza en ese entorno. Si un _chart_ d
 | Proveedor de infraestructura
 | CAPA `v2.9.3`
 | CAPZ `v1.21.3`
-| CAPG `1.6.1-0.4.3`
+| CAPG `1.6.1-0.4.4`
 |===
