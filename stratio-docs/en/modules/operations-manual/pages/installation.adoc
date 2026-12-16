@@ -528,7 +528,7 @@ clusterawsadm bootstrap iam create-cloudformation-stack \
   --region <region>
 ----
 
-NOTE: The _cluster-autoscaler_ policy (`cluster-autoscaler.cluster-api-provider-aws.sigs.k8s.io`) is not part of the stack. _Stratio Cloud Provisioner_ associates it with the `eks-nodegroup` role (when creating the cluster), and the `upgrade-provisioner.py` script does so (when updating it). Stack updates do not remove it. Do not add it to this configuration: if the stack includes it, the next update without it removes it from the roles.
+NOTE: The _cluster-autoscaler_ policy (`cluster-autoscaler.cluster-api-provider-aws.sigs.k8s.io`) is not part of the stack. _Stratio Cloud Provisioner_ associates it with the `eks-nodegroup` role (when creating the cluster), and the `upgrade-provisioner.py` script does so (when upgrading it). Stack updates do not remove it. Do not add it to this configuration: if the stack includes it, the next update without it removes it from the roles.
 
 === Use of `role_arn` in the credentials descriptor
 
