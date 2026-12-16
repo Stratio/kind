@@ -2,6 +2,14 @@
 
 All notable changes to this project will be documented in this file.
 
+## 0.10.2 (upcoming)
+
+* [PLT-5923] Azure: before upgrading CAPZ, `upgrade-providers.py` leaves only the current storage version in
+  `status.storedVersions` of the Azure Service Operator CRDs, since the API server rejects a CRD that drops a stored version.
+  A relaunch with the providers at target waits for Azure Service Operator to be available, and
+  `keoscluster-controller-manager` is scaled back to 2 replicas once it carries the target image. The final verification
+  accepts the deletion of MachineSets that had 0 replicas, which Cluster API v1.13 removes.
+
 ## 0.10.1 (2026-12-03)
 
 * [PLT-5399] Bump cluster-operator 0.8.0 → 0.8.1 (`golang.org/x/net` v0.62.0: CVE-2026-78663, CVE-2026-78661, CVE-2026-97045).
