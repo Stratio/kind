@@ -530,10 +530,10 @@ spec:
 
 [CAUTION]
 ====
-In EKS and GKE, some changes replace the group: _cluster-operator_ deletes the node pool, then creates a new one. Meanwhile, the group is left without nodes for several minutes, and its pods must fit into other groups.
+In EKS and GKE, some changes replace the group: _cluster-operator_ deletes the node pool, then creates a new one. Meanwhile, the group is left without nodes for several minutes, and its pods have to be relocated to other groups.
 
 * In EKS, it occurs when `size`, `root_volume.size`, `ami_type`, or `spot` is changed.
-* In GKE, it occurs when `size`, `root_volume.size`, or `root_volume.type` is changed. If the cluster only has one worker group, the cluster rejects these changes.
+* In GKE, it occurs when `size`, `root_volume.size`, or `root_volume.type` is changed. If the cluster has a single worker group, it rejects these changes.
 
 In EKS, do not make these changes if the cluster has only one worker group: the cluster is left without nodes and without the controllers that create the new group, and it does not recover on its own.
 
@@ -544,11 +544,11 @@ To avoid the stoppage, first create a group with the new configuration and then 
 
 image::autoescalado.png[]
 
-For autoscaling nodes, the cluster-autoscaler is used; it detects pods that cannot run due to a lack of resources and scales the node group it deems necessary, according to the deployments' filters.
+For node autoscaling, _cluster-autoscaler_ detects pods that cannot be scheduled due to a lack of resources and scales the node group as needed, based on deployment filters.
 
-This operation is performed on the _API Server_, where the controllers create virtual machines on the cloud provider and add them to the cluster as Kubernetes worker nodes.
+This operation runs on the _API Server_, where the controllers create virtual machines in the cloud provider and add them to the cluster as Kubernetes worker nodes.
 
-Since autoscaling is based on cluster-autoscaler, indicate the minimum and the maximum of each node group in the _KeosCluster_ resource:
+To configure the autoscaling, indicate the minimum and the maximum of each node group in the `KeosCluster` resource:
 
 [source,yaml]
 ----
@@ -561,11 +561,11 @@ spec:
       ...
 ----
 
-NOTE: In EKS, the _MachinePool_ objects with `min_size` and `max_size` carry the `cluster.x-k8s.io/replicas-managed-by` annotation, which leaves the number of replicas to the cluster-autoscaler. Do not remove it: without it, CAPA may send EKS an outdated replica count.
+NOTE: In EKS, the _MachinePool_ with `min_size` and `max_size` carries the `cluster.x-k8s.io/replicas-managed-by` annotation, which leaves the number of replicas to _cluster-autoscaler_. Do not remove it: without it, CAPA can send EKS an outdated replica count.
 
 [NOTE]
 ====
-On GKE, the _MachinePools_ of groups with `min_size` and `max_size` created with _Stratio Cloud Provisioner_ 0.9.9 or earlier do not include this annotation. Its absence does not affect the autoscaling. _cluster-operator_ adds it when `quantity`, `min_size`, or `max_size` of the group is changed in the _KeosCluster_. It can also be added with this command:
+In GKE, the _MachinePool_ of the groups with `min_size` and `max_size` created with _Stratio Cloud Provisioner_ 0.9.9 or earlier does not have this annotation. Not having it does not affect the autoscaling. _cluster-operator_ adds it when you change `quantity`, `min_size`, or `max_size` of the group in the `KeosCluster`. You can also add it with this command:
 
 [source,bash]
 ----
@@ -574,14 +574,17 @@ kubectl -n cluster-<cluster-name> annotate machinepool <machinepool> cluster.x-k
 
 ====
 
-NOTE: In EKS, the cluster rejects a change of `min_size`, `max_size`, or `quantity` in a _MachinePool_ group in these cases:
+[NOTE]
+====
+In EKS, the cluster rejects a change of `min_size`, `max_size`, or `quantity` in a _MachinePool_ group in these cases:
 
-* The EKS nodegroup is not in `ACTIVE` state (for example, because it has an in-progress change made from the console or from the AWS CLI).
-* The desired size of the nodegroup does not yet match that of its Auto Scaling group. This happens for a few minutes after each cluster-autoscaler change.
-* Any nodegroup is left with a minimum above its number of nodes or with a maximum below it. That number of nodes is the one the new `quantity` sets if you change it; otherwise, it is the current one.
+* The EKS nodegroup is not in the `ACTIVE` state (for example, because it has in progress a change made from the console or from the AWS CLI).
+* The desired size of the nodegroup does not yet match that of its _Auto Scaling group_. It occurs a few minutes after each change in _cluster-autoscaler_.
+* The change would leave some nodegroup with a minimum above its number of nodes or a maximum below it. That number of nodes is the one the new `quantity` sets if you change it, or the current one if you don't.
 * The cluster cannot query AWS with its credentials.
 
 In the first two cases, repeat the change after a few minutes.
+====
 
 ==== Test
 

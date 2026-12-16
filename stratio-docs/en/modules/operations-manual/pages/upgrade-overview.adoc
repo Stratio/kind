@@ -17,25 +17,25 @@ TIP: Start with the summary section of the sheet. It answers, at a glance, every
 | 14.8.x, 14.9.x, 14.10.x
 | 0.7.x, with Kubernetes 1.32
 | 0.9.x, with Kubernetes 1.35
-| La ficha y el procedimiento están en la documentación de la versión 0.9.x. Después, sigue la ruta de 0.9.x a 0.10.x.
+| The sheet and the procedure are in the documentation for version 0.9.x. Afterward, follow the path from 0.9.x to 0.10.x.
 
 | 15.1.x
 | 0.9.x, with Kubernetes 1.35
 | 0.10.x, with Kubernetes 1.37
-| xref:operations-manual:upgrade-overview/from-0-9-x-to-0-10-x.adoc[Upgrade from 0.9.x to 0.10.x]
+| xref:operations-manual:upgrade-overview/from-0-9-x-to-0-10-x.adoc[Update from 0.9.x to 0.10.x]
 
 | Earlier than 14.8.x
 | Earlier than 0.7.x
 | Any
-| No sheet: version 0.7.x must first be reached with the documentation corresponding to that version.
+| Without a sheet: first, you have to reach version 0.7.x with that version's documentation.
 |===
 
 [NOTE]
 ====
-Each path tells you how many _script_ runs it needs:
+Each path needs a different number of script executions:
 
-* *From 0.7.x to 0.9.x*: a single run of `upgrade-provisioner.py` upgrades Cluster API, its providers, the _charts_, and the Kubernetes version.
-* *From 0.9.x to 0.10.x*: two runs. First, `upgrade-providers.py` migrates Cluster API, its providers and _cluster-operator_ to the `v1beta2` API without changing the Kubernetes version. Then, `upgrade-provisioner.py` upgrades the rest of the components and the Kubernetes version.
+* *From 0.7.x to 0.9.x*: a single execution of `upgrade-provisioner.py` updates Cluster API, its providers, the charts, and the Kubernetes version.
+* *From 0.9.x to 0.10.x*: two executions. First, `upgrade-providers.py` migrates Cluster API, its providers, and _cluster-operator_ to the `v1beta2` API without changing the Kubernetes version. Afterwards, the `upgrade-provisioner.py` of version 0.10.x updates the rest of the components and the Kubernetes version.
 ====
 
 == How to read a sheet

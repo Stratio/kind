@@ -6,47 +6,46 @@
 
 * Usuario con los privilegios necesarios en AWS:
 ** Crear el usuario para la instalación.
-** Crear la política según xref:attachment$stratio-eks-policy.json[_stratio-eks-policy.json_].
-** Crear la política según xref:attachment$stratio-aws-temp-policy.json[_stratio-aws-temp-policy.json_].
-** Adjuntar políticas al usuario.
+** Crear la política según xref:attachment$stratio-eks-policy.json[`stratio-eks-policy.json`].
+** Crear la política según xref:attachment$stratio-aws-temp-policy.json[`stratio-aws-temp-policy.json`].
+** Asociar las políticas al usuario.
 ** Crear una clave de acceso.
 * Zonas DNS privadas y públicas creadas en AWS (opcional).
-* Infraestructura personalizada creada en AWS (opcional).
-* Componer el fichero descriptor del _cluster_.
-** Credenciales del usuario (_access++_++key_ y _secret++_++key_) y datos de la cuenta (región y _account++_++id_), que se cifrarán en la primera ejecución.
-** Token de GitHub para descargar plantillas (opcional).
-** Datos de la cuenta (región y _account++_++id_).
+* Infraestructura personalizada en AWS (opcional).
+* Preparar el fichero descriptor del _cluster_:
+** Credenciales del usuario (_access++_++key_ y _secret++_++key_) y datos de la cuenta (región y _account++_++id_), que se cifran en la primera ejecución.
+** _Token_ de GitHub para descargar plantillas (opcional).
 ** Datos de la infraestructura ya creada (opcional).
 ** Gestión de las zonas DNS creadas (opcional).
 ** URL de ECR.
 ** Dominio externo del _cluster_.
-** Habilitar el _logging_ en EKS por componente (opcional).
+** _Logging_ de EKS por componente (opcional).
 ** Grupos de nodos.
 ** Información necesaria para la instalación de _Stratio KEOS_.
 
-En cuanto al _control-plane_, en el descriptor del _cluster_ se puede indicar que se trata de un *_control-plane_ gestionado* y los _logs_ que se quieren activar del mismo (_APIserver_, _audit_, _authenticator_, _controller++_++manager_ y/o _scheduler_).
+En el descriptor del _cluster_ puedes indicar que se trata de un *_control plane_ gestionado* y qué _logs_ quieres activar (_APIserver_, _audit_, _authenticator_, _controller++_++manager_ o _scheduler_).
 
-Asimismo, se pueden indicar *grupos de nodos _worker_* con las siguientes opciones:
+También puedes indicar *grupos de nodos _worker_* con estas opciones:
 
-* _name_: nombre del grupo, no puede repetirse.
+* _name_: nombre del grupo, que no puede repetirse.
 * _size_: tipo de instancia.
-* _quantity_: cantidad de _workers_ en el grupo.
+* _quantity_: número de _workers_ del grupo.
 * _min++_++size_: número mínimo de nodos para el autoescalado (opcional).
 * _max++_++size_: número máximo de nodos para el autoescalado (opcional).
 * _labels_: etiquetas de los nodos en Kubernetes (opcional).
 * _root++_++volume_: particularidades del disco (opcional).
 ** _size_: tamaño en GB. Si no se especifica, se utiliza el valor predeterminado de EKS. En EKS, _type_ y _encrypted_ no tienen efecto.
-* _ssh++_++key_: clave SSH para acceso a los nodos (opcional). Debe existir en el proveedor.
-* _spot_: indica si la instancia es de tipo _spot_ (opcional).
+* _ssh++_++key_: clave SSH para acceder a los nodos (opcional). Tiene que existir en el proveedor.
+* _spot_: indica si las instancias son de tipo _spot_ (opcional).
 * _ami++_++type_: tipo de AMI del grupo (opcional): `BOTTLEROCKET_x86_64` (por defecto) o `BOTTLEROCKET_x86_64_NVIDIA`. En EKS no se admite _node++_++image_.
-* _zone++_++distribution_: indica si la cantidad de nodos debe quedar balanceada en las zonas o no (por defecto: _balanced_).
-* _az_: zona del grupo de _workers_ (opcional). En caso de especificarse, solamente se utilizará ésta para todo el grupo. Este parámetro invalida lo especificado en _zone++_++distribution_.
+* _zone++_++distribution_: indica si los nodos se reparten de forma equilibrada entre las zonas o no (por defecto, `balanced`).
+* _az_: zona del grupo de _workers_ (opcional). Si se indica, se usa solo esta zona para todo el grupo y se ignora _zone++_++distribution_.
 
-NOTE: Por defecto, el reparto de nodos se realizará de forma balanceada entre las zonas a, b y c de la región indicada, por lo que _quantity_ debe ser 0 o un múltiplo de 3. Ejemplo: si se indica 'quantity=6', se desplegarán 2 nodos en cada zona.
+NOTE: Por defecto, los nodos se reparten de forma equilibrada entre las zonas a, b y c de la región, por lo que _quantity_ debe ser 0 o un múltiplo de 3. Por ejemplo, con `quantity: 6`, se despliegan 2 nodos en cada zona.
 
 ==== _keos-installer_
 
-A modo de facilitar la instalación de _Stratio KEOS_, en el proceso de provisión se genera un fichero _keos.yaml_ funcional y listo para poder lanzar la instalación. Para ello, en el descriptor del _cluster_ se podrá indicar el _flavour_ (_production_, _development_ o _minimal_).
+Para facilitar la instalación de _Stratio KEOS_, el aprovisionamiento genera un fichero `keos.yaml` listo para iniciar la instalación. Para ello, puedes indicar en el descriptor del _cluster_ el _flavour_ (`production`, `development` o `minimal`).
 
 [source,yaml]
 ----
@@ -54,21 +53,21 @@ A modo de facilitar la instalación de _Stratio KEOS_, en el proceso de provisi�
     flavour: development
 ----
 
-Para cualquier personalización extra, deberá modificarse el fichero antes de ejecutar el _keos-installer_.
+Para cualquier otra personalización, modifica el fichero antes de ejecutar _keos-installer_.
 
 ==== Consideraciones
 
-* En caso de utilizar infraestructura personalizada, se deberá indicar la VPC y 3 _subnets_, uno por zona de la región (a, b y c).
-* La versión de Kubernetes indicada debe estar soportada por EKS.
+* Si usas infraestructura personalizada, indica la VPC y 3 _subnets_, una por zona de la región (a, b y c).
+* La versión de Kubernetes indicada debe ser compatible con EKS.
 * Los nombres de los grupos de _worker++_++nodes_ no pueden repetirse.
 
 TIP: Para más detalles, consulta la xref:operations-manual:installation.adoc[guía de instalación].
 
 === Instalación
 
-Esta fase (aprovisionamiento e instalación de Kubernetes) deberá ejecutarse desde una máquina Linux con acceso a internet y un Docker instalado.
+Esta fase (aprovisionamiento e instalación de Kubernetes) se ejecuta desde una máquina Linux con acceso a internet y con Docker instalado.
 
-Una vez descargado el fichero `.tgz` del _cloud-provisioner_, se procederá a descomprimirlo y ejecutarlo con los parámetros de creación:
+Después de descargar el fichero `.tgz` de _cloud-provisioner_, descomprímelo y ejecútalo con los parámetros de creación:
 
 [source,console]
 ----
@@ -115,7 +114,7 @@ The cluster has been installed successfully. Please refer to the documents below
 
 === Siguientes pasos
 
-En este punto, habrá un _cluster_ de Kubernetes con las características indicadas en el descriptor y se podrá acceder al _API Server_ de EKS con el CLI de AWS como lo indica en https://docs.aws.amazon.com/eks/latest/userguide/create-kubeconfig.html[la documentación oficial].
+En este punto, tienes un _cluster_ de Kubernetes con las características indicadas en el descriptor y puedes acceder al _API Server_ de EKS con la CLI de AWS, como se indica en la https://docs.aws.amazon.com/eks/latest/userguide/create-kubeconfig.html[documentación oficial]:
 
 [source,console]
 ----
@@ -124,7 +123,7 @@ aws eks update-kubeconfig --region <region> --name <cluster_id> --kubeconfig ./<
 kubectl --kubeconfig ./<cluster_id>.kubeconfig get nodes
 ----
 
-A continuación, se procederá a desplegar _Stratio KEOS_ *utilizando _keos-installer_*.
+A continuación, despliega _Stratio KEOS_ *con _keos-installer_*.
 
 == GKE
 
@@ -133,37 +132,37 @@ A continuación, se procederá a desplegar _Stratio KEOS_ *utilizando _keos-inst
 * Habilitar la API de Kubernetes Engine en GCP.
 * Usuario con los privilegios necesarios en GCP:
 ** Crear una _IAM Service Account_ con los permisos definidos en:
-*** xref:attachment$stratio-gcp-permissions.list[stratio-gcp-permissions.list].
-*** xref:attachment$stratio-gke-permissions.list[stratio-gke-permissions.list].
-** Crear una clave privada para la _IAM Service Account_ de tipo JSON y descargarla en un fichero `<project_name>-<id>.json`. Estos datos se utilizarán para las credenciales solicitadas en el descriptor del _cluster_.
+*** xref:attachment$stratio-gcp-permissions.list[`stratio-gcp-permissions.list`]
+*** xref:attachment$stratio-gke-permissions.list[`stratio-gke-permissions.list`]
+** Crear una clave privada en formato JSON para la _IAM Service Account_ y descargarla en un fichero llamado `<project_name>-<id>.json`. Estos datos se utilizan para las credenciales solicitadas en el descriptor del _cluster_.
 * Zonas DNS privadas y públicas creadas en GCP (opcional).
-* Infraestructura personalizada creada en GCP (opcional).
-* Componer el fichero descriptor del _cluster_.
-** Credenciales del usuario (_private++_++key++_++id_, _private++_++key_ y _client++_++email_) y datos de la cuenta (región y _project++_++id_), que se cifrarán en la primera ejecución.
-** _Token_ de GitHub para la descarga de plantillas (opcional).
+* Infraestructura personalizada en GCP (opcional).
+* Preparar el fichero descriptor del _cluster_:
+** Credenciales del usuario (_private++_++key++_++id_, _private++_++key_ y _client++_++email_) y datos de la cuenta (región y _project++_++id_), que se cifran en la primera ejecución.
+** _Token_ de GitHub para descargar plantillas (opcional).
 ** Datos de la infraestructura ya creada (opcional).
 ** Gestión de las zonas DNS creadas (opcional).
-** Datos del _Docker registry_ (URL, credenciales).
+** Datos del registro de Docker (URL y credenciales).
 ** Dominio externo del _cluster_.
-** _control-plane_.
+** _Control plane_.
 ** Grupos de nodos.
 ** Información necesaria para la instalación de _Stratio KEOS_.
 
 NOTE: La instalación *no requiere* una imagen personalizada.
 
-TIP: Se recomienda crear un bastión para proceder a la instalación.
+TIP: Se recomienda crear un bastión para realizar la instalación.
 
 ==== Requisitos del bastión
 
-- Tener Docker instalado (versión 27.0.3 o superior).
+- Tener Docker instalado (versión 27.0.3 o posterior).
 
 ==== Requisitos de _Workload Identity_
 
-Para permitir que los componentes del _cluster_ (por ejemplo, el controlador de Flux) se autentiquen frente a servicios de Google Cloud (como Artifact Registry) tras habilitar _Workload Identity_, es necesario configurar una cuenta de servicio de GCP y vincularla con la cuenta de servicio de Kubernetes (KSA) utilizada por el componente.
+Para que los componentes del _cluster_ (por ejemplo, el controlador de Flux) se autentiquen en los servicios de Google Cloud (como Artifact Registry) después de habilitar _Workload Identity_, hay que configurar una cuenta de servicio de GCP y vincularla con la cuenta de servicio de Kubernetes (KSA) que utiliza el componente.
 
-A continuación se describen los pasos para crear y vincular una cuenta de servicio en GCP con una cuenta de servicio de Kubernetes:
+Estos son los pasos para crear una cuenta de servicio en GCP y vincularla con una cuenta de servicio de Kubernetes:
 
-. *Crear la cuenta de servicio de GCP*.
+. *Crea la cuenta de servicio de GCP*.
 +
 Si no existe, crea una _Service Account_ en el proyecto de GCP que represente la carga de trabajo.
 +
@@ -174,9 +173,9 @@ gcloud iam service-accounts create <gcp_sa_name> \
   --display-name="Flux GCP Service Account"
 ----
 
-. *Crear un rol personalizado con los permisos mínimos necesarios*.
+. *Crea un rol personalizado con los permisos mínimos necesarios*.
 +
-Crea un rol específico que incluya únicamente los permisos requeridos (por ejemplo, lectura/descarga de artefactos).
+Crea un rol específico que incluya solo los permisos necesarios (por ejemplo, para la descarga de artefactos).
 +
 [source,console]
 ----
@@ -187,9 +186,9 @@ gcloud iam roles create <role_name> \
   --stage=GA
 ----
 
-. *Asignar el rol a la cuenta de servicio*.
+. *Asigna el rol a la cuenta de servicio*.
 +
-Asocia el rol creado en el paso anterior a la cuenta de servicio de GCP.
+Asocia el rol que creaste en el paso anterior a la cuenta de servicio de GCP.
 +
 [source,console]
 ----
@@ -198,9 +197,9 @@ gcloud projects add-iam-policy-binding <project_id> \
   --role="projects/<project_id>/roles/<role_name>"
 ----
 
-. *Permitir la suplantación de identidad (_Workload Identity_)*.
+. *Permite la suplantación de identidad (_Workload Identity_)*.
 +
-Autoriza a la cuenta de servicio de Kubernetes (KSA) a actuar como la cuenta de servicio de GCP (GSA).
+Autoriza a la cuenta de servicio de Kubernetes (KSA) para actuar como la cuenta de servicio de GCP (GSA).
 +
 [source,console]
 ----
@@ -212,70 +211,70 @@ gcloud iam service-accounts add-iam-policy-binding <gcp_sa_name>@<project_id>.ia
 Donde:
 +
 * `<project_id>.svc.id.goog` es el _pool_ de identidades de carga de trabajo del _cluster_.
-* `<k8s_namespace>` es el _namespace_ donde reside el componente (`kube-system`).
+* `<k8s_namespace>` es el _namespace_ del componente (`kube-system`).
 * `<k8s_sa_name>` es el nombre de la cuenta de servicio de Kubernetes (`source-controller`).
 
-==== _control-plane_
+==== _Control plane_
 
-En cuanto al _control-plane_, en el descriptor del _cluster_ se puede indicar que se trata de un *_control-plane_ gestionado* y se deben incluir las siguientes especificaciones:
+En el descriptor del _cluster_ puedes indicar que se trata de un *_control plane_ gestionado*, y tienes que incluir estas especificaciones:
 
-* _cluster++_++network_ (obligatorio): define la red del _cluster_.
-** _private++_++cluster_ (obligatorio): define la _spec_ del _cluster_ privado.
-*** _enable++_++private++_++endpoint_ (obligatorio/immutable; por defecto: "true"): indica si se utiliza la dirección IP interna del _master_ como _endpoint_ del _cluster_.
-*** _control++_++plane++_++cidr++_++block_ (master-ipv4-cidr) (obligatorio/immutable): es el rango de IP en notación CIDR que se utilizará para la red del _master_. Este rango no debe superponerse a ningún otro rango en uso dentro de la red del _cluster_. Debe ser una subred /28.
-* _ip++_++allocation++_++policy_ (opcional/immutable): representa las opciones de configuración para la asignación de IP del _cluster_ GKE (si no se especifica, se usarán los valores predeterminados de GKE).
-** _cluster++_++ipv4++_++cidr++_++block_: representa el rango de direcciones IP para las IP de los _pods_ del _cluster_ GKE (si no se especifica, se elegirá el rango con el tamaño predeterminado).
-** _services++_++ipv4++_++cidr++_++block_: representa el rango de direcciones IP para las IP de los servicios del _cluster_ GKE (si no se especifica, se elegirá el rango con el tamaño predeterminado).
-** _cluster++_++secondary++_++range++_++name_: representa el nombre del rango secundario que se utilizará para el bloque CIDR del _cluster_ GKE. El rango se utilizará para las direcciones IP de los _pods_ y debe ser un rango secundario existente asociado con la subred del _cluster_.
-** _services++_++secondary++_++range++_++name_: representa el nombre del rango secundario que se utilizará para el bloque CIDR de los servicios. El rango se utilizará para las IP de los servicios y debe ser un rango secundario existente asociado con la subred del _cluster_.
+* _cluster++_++network_ (obligatorio): red del _cluster_.
+** _private++_++cluster_ (obligatorio): especificación del _cluster_ privado.
+*** _enable++_++private++_++endpoint_ (obligatorio e inmutable; por defecto, `true`): indica si se usa la dirección IP interna del _master_ como _endpoint_ del _cluster_.
+*** _control++_++plane++_++cidr++_++block_ (obligatorio e inmutable; equivale a `master-ipv4-cidr` de GKE): rango de IP en notación CIDR que se usa para la red del _master_. No puede solapar con ningún otro rango en uso en la red del _cluster_ y debe ser una subred /28.
+* _ip++_++allocation++_++policy_ (opcional e inmutable): opciones de configuración de la asignación de IP del _cluster_ de GKE. Si no se especifica nada, se utilizan los valores por defecto de GKE.
+** _cluster++_++ipv4++_++cidr++_++block_: rango de direcciones IP de los _pods_ del _cluster_ de GKE. Si no se indica, se elige un rango del tamaño por defecto.
+** _services++_++ipv4++_++cidr++_++block_: rango de direcciones IP de los servicios del _cluster_ de GKE. Si no se indica, se elige un rango del tamaño por defecto.
+** _cluster++_++secondary++_++range++_++name_: nombre del rango secundario utilizado para el bloque CIDR del _cluster_ de GKE. Se usa para las direcciones IP de los _pods_ y debe ser un rango secundario existente asociado a la subred del _cluster_.
+** _services++_++secondary++_++range++_++name_: nombre del rango secundario utilizado para el bloque CIDR de los servicios. Se usa para las direcciones IP de los servicios y debe ser un rango secundario existente asociado a la subred del _cluster_.
 
-NOTE: Si los rangos de IP ya están creados, se deben usar los nombres especificados (_services++_++secondary++_++range++_++name_ y _cluster++_++secondary++_++range++_++name_). Si no existen, se debe usar la notación CIDR (_services++_++ipv4++_++cidr++_++block_ y _cluster++_++ipv4++_++cidr++_++block_) para crearlos, pero no se pueden usar ambos métodos simultáneamente.
+NOTE: Si los rangos de IP ya están creados, usa sus nombres (_services++_++secondary++_++range++_++name_ y _cluster++_++secondary++_++range++_++name_). Si no existen, usa la notación CIDR (_services++_++ipv4++_++cidr++_++block_ y _cluster++_++ipv4++_++cidr++_++block_) para crearlos. No se pueden usar ambos métodos a la vez.
 
-* _master++_++authorized++_++networks++_++config_ (opcional/immutable): representa la configuración de redes autorizadas del _cluster_.
-** _cidr++_++blocks_ (opcional): lista de bloques CIDR desde los que se permite el acceso al _master_. Con _enable++_++private++_++endpoint_ en "true" (el valor por defecto), _Stratio Cloud Provisioner_ solo admite rangos privados: 10.0.0.0/8, 172.16.0.0/12 y 192.168.0.0/16.
-*** _cidr++_++block_: rango de IP en notación CIDR que se permitirá acceder al _master_.
+* _master++_++authorized++_++networks++_++config_ (opcional e inmutable): configuración de las redes autorizadas del _cluster_.
+** _cidr++_++blocks_ (opcional): lista de bloques CIDR desde los que se permite el acceso al _master_. Con _enable++_++private++_++endpoint_ en `true` (el valor por defecto), _Stratio Cloud Provisioner_ solo admite rangos privados: `10.0.0.0/8`, `172.16.0.0/12` y `192.168.0.0/16`.
+*** _cidr++_++block_: rango de IP en notación CIDR desde el cual se permite el acceso al _master_.
 *** _display++_++name_: nombre de la red autorizada.
-** _gcp++_++public++_++cidrs++_++access++_++enabled_ (por defecto: "false"), si _enable++_++private++_++endpoint_ es "true"): indica si se permite el acceso a las direcciones IP públicas de Google Compute Engine.
+** _gcp++_++public++_++cidrs++_++access++_++enabled_ (por defecto, `false`): indica si se permite el acceso desde las direcciones IP públicas de Google Compute Engine. No se puede activar si _enable++_++private++_++endpoint_ es `true`.
 
-NOTE: Al habilitar la configuración de redes autorizadas, se impedirá que todo el tráfico externo acceda al _master_ de Kubernetes a través de HTTPS excepto el tráfico de los bloques de CIDR especificados, las IP públicas de Google Compute Engine y las IP de los servicios de Google Cloud.
+NOTE: Al habilitar las redes autorizadas, se bloquea todo el tráfico HTTPS externo al _master_ de Kubernetes, salvo el proveniente de los bloques CIDR indicados, de las IP públicas de Google Compute Engine y de las IP de los servicios de Google Cloud.
 
-* _monitoring++_++config_ (opcional/immutable): define la monitorización del _cluster_.
-** _enable++_++managed++_++prometheus_ (por defecto: "false"): habilita la monitorización gestionada del _cluster_ con Prometheus.
-* _logging++_++config_ (opcional/immutable): define la configuración de _logging_ del _cluster_.
-** _system++_++components_ (por defecto: "false"): habilita el componente _system_ de _logging_.
-** _workloads_ (por defecto: "false"): habilita el componente _workloads_ de _logging_.
+* _monitoring++_++config_ (opcional e inmutable): monitorización del _cluster_.
+** _enable++_++managed++_++prometheus_ (por defecto, `false`): habilita la monitorización gestionada del _cluster_ con Prometheus.
+* _logging++_++config_ (opcional e inmutable): configuración del _logging_ del _cluster_.
+** _system++_++components_ (por defecto, `false`): habilita el _logging_ de los componentes del sistema.
+** _workloads_ (por defecto, `false`): habilita el _logging_ de las cargas de trabajo.
 
-NOTE: Cualquier modificación de estos parámetros solo tiene efecto durante la creación del _cluster_. Los cambios posteriores no se aplican a los _clusters_ ya existentes.
+NOTE: Estos parámetros solo se aplican al crear el _cluster_. Los cambios posteriores no se aplican a los _clusters_ existentes.
 
-* _cluster++_++security_ (opcional): define la configuración de seguridad del _cluster_.
+* _cluster++_++security_ (opcional): configuración de seguridad del _cluster_.
 ** _workload++_++identity++_++config_ (obligatorio): permite que las cargas de trabajo del _cluster_ de GKE suplanten las cuentas de servicio de _Identity and Access Management_ (IAM) para acceder a los servicios de Google Cloud.
 *** _enabled_ (obligatorio): habilita _Workload Identity_ en el _cluster_.
-*** _workload++_++pool_ (obligatorio, valor por defecto: `spec.credentials.gcp.project_id.svc.id.goog`): _pool_ de identidades utilizado para asociar las cuentas de servicio de Kubernetes con los servicios de Google Cloud.
-*** _service++_++accounts_ (obligatorio: "flux"): lista de cuentas de servicio de Google Cloud vinculadas a las cuentas de servicio de Kubernetes.
+*** _workload++_++pool_ (obligatorio; por defecto, `<project_id>.svc.id.goog`, con el `<project_id>` de `spec.credentials.gcp.project_id`): _pool_ de identidades que se utiliza para asociar las cuentas de servicio de Kubernetes con los servicios de Google Cloud.
+*** _service++_++accounts_ (obligatorio): cuentas de servicio de Google Cloud vinculadas a cuentas de servicio de Kubernetes. Incluye la clave `flux` para vincular la cuenta de servicio de Flux.
 
 ==== Nodos _worker_
 
-En el descriptor del _cluster_ se pueden indicar grupos de nodos _worker_ con las siguientes opciones:
+En el descriptor del _cluster_ puedes indicar grupos de nodos _worker_ con estas opciones:
 
-* _name_: nombre del grupo, no puede repetirse.
+* _name_: nombre del grupo, que no puede repetirse.
 * _size_: tipo de instancia.
-* _quantity_: cantidad de _workers_ en el grupo.
+* _quantity_: número de _workers_ del grupo.
 * _min++_++size_: número mínimo de nodos para el autoescalado (opcional).
 * _max++_++size_: número máximo de nodos para el autoescalado (opcional).
 * _labels_: etiquetas de los nodos en Kubernetes (opcional).
 * _taints_: _taints_ de los nodos en Kubernetes (opcional).
-* _additional++_++labels_: etiquetas adicionales del _node pool_ (opcional). Incluye `goog-gke-node-pool-provisioning-model: on-demand` para evitar el xref:operations-manual:operations-manual.adoc#_bucle_de_reconciliación_en_gke_por_etiquetas_automáticas[bucle de reconciliación de CAPG].
+* _additional++_++labels_: etiquetas adicionales del _node pool_ (opcional). Incluye en ellas `goog-gke-node-pool-provisioning-model: on-demand` para evitar el xref:operations-manual:operations-manual.adoc#_bucle_de_reconciliación_en_gke_por_etiquetas_automáticas[bucle de reconciliación de CAPG].
 * _root++_++volume_: particularidades del disco (opcional).
-** _size_: tamaño en GB. Si no se indica, se usa el valor por defecto de GKE.
-** _type_: tipo de disco. Si no se indica, se usa el valor por defecto de GKE.
-* _zone++_++distribution_: indica si la cantidad de nodos debe quedar balanceada en las zonas o no (por defecto: _balanced_).
-* _az_: zona del grupo de _workers_ (opcional). En caso de especificarse, solamente se utilizará esta para todo el grupo. Este parámetro invalida lo especificado en _zone++_++distribution_.
+** _size_: tamaño en GB. Si no se especifica, se utiliza el valor predeterminado de GKE.
+** _type_: tipo de disco. Si no se especifica, se utiliza el valor predeterminado de GKE.
+* _zone++_++distribution_: indica si los nodos se reparten de forma equilibrada entre las zonas o no (por defecto, `balanced`).
+* _az_: zona del grupo de _workers_ (opcional). Si se indica, se usa solo esta zona para todo el grupo y se ignora _zone++_++distribution_.
 
-NOTE: Por defecto, el reparto de nodos se realizará de forma balanceada entre las zonas a, b y c de la región indicada, por lo que _quantity_ debe ser 0 o un múltiplo de 3. Ejemplo: si se indica 'quantity=6', se desplegarán 2 nodos en cada zona.
+NOTE: Por defecto, los nodos se reparten de forma equilibrada entre las zonas a, b y c de la región, así que _quantity_ tiene que ser 0 o un múltiplo de 3. Por ejemplo, con `quantity: 6`, se despliegan 2 nodos en cada zona.
 
 ==== _keos-installer_
 
-A modo de facilitar la instalación de _Stratio KEOS_, en el proceso de provisión se genera un fichero _keos.yaml_ funcional y listo para poder lanzar la instalación. Para ello, en el descriptor del _cluster_ se podrá indicar el _flavour_ (_production_, _development_ o _minimal_).
+Para facilitar la instalación de _Stratio KEOS_, el aprovisionamiento genera un fichero `keos.yaml` listo para iniciarla. Para ello, puedes indicar en el descriptor del _cluster_ el _flavour_ (`production`, `development` o `minimal`).
 
 [source,yaml]
 ----
@@ -283,11 +282,11 @@ A modo de facilitar la instalación de _Stratio KEOS_, en el proceso de provisi�
     flavour: development
 ----
 
-Para cualquier personalización extra, deberá modificarse el fichero antes de ejecutar el _keos-installer_.
+Para cualquier otra personalización, modifica el fichero antes de ejecutar _keos-installer_.
 
 ==== Consideraciones
 
-* En caso de utilizar una infraestructura personalizada, se deberá indicar la VPC y la subred de la región.
+* Si usas infraestructura personalizada, indica la VPC y la subred de la región.
 +
 [source,yaml]
 ----
@@ -297,16 +296,16 @@ Para cualquier personalización extra, deberá modificarse el fichero antes de e
       - subnet_id: "subnet-name"
 ----
 
-* La versión de Kubernetes debe ser 1.37 y estar soportada por GKE.
+* La versión de Kubernetes debe ser la 1.37 y estar disponible en GKE.
 * Los nombres de los grupos de _worker++_++nodes_ no pueden repetirse.
 
 TIP: Para más detalles, consulta la xref:operations-manual:installation.adoc[guía de instalación].
 
 === Instalación
 
-Esta fase (aprovisionamiento e instalación de Kubernetes) deberá ejecutarse desde la máquina bastión.
+Esta fase (aprovisionamiento e instalación de Kubernetes) se ejecuta desde el bastión.
 
-Una vez descargado el fichero `.tgz` del _cloud-provisioner_, se procederá a descomprimirlo y ejecutarlo con los parámetros de creación:
+Después de descargar el fichero `.tgz` de _cloud-provisioner_, descomprímelo y ejecútalo con los parámetros de creación:
 
 [source,console]
 ----
@@ -352,75 +351,75 @@ The cluster has been installed successfully. Please refer to the documents below
 
 === Siguientes pasos
 
-En este punto, habrá un _cluster_ de Kubernetes con las características indicadas en el descriptor y se podrá acceder al _API Server_ con el _kubeconfig_ generado en el directorio actual (_.kube/config_):
+En este punto, tienes un _cluster_ de Kubernetes con las características indicadas en el descriptor y puedes acceder al _API Server_ con el _kubeconfig_ generado en el directorio actual (`.kube/config`):
 
 [source,console]
 ----
 kubectl --kubeconfig .kube/config get nodes
 ----
 
-NOTE: El _kubeconfig_ en `.kube/config` usa un _token_ temporal que caduca en menos de una hora. Para seguir accediendo al _cluster_, genera un _kubeconfig_ nuevo como se explica en la xref:operations-manual:operations-manual.adoc#_obtención_del_kubeconfig[obtención del _kubeconfig_].
+NOTE: El _kubeconfig_ en `.kube/config` utiliza un _token_ temporal que caduca en menos de una hora. Para seguir accediendo al _cluster_, genera un _kubeconfig_ nuevo como se explica en la xref:operations-manual:operations-manual.adoc#_obtención_del_kubeconfig[obtención del _kubeconfig_].
 
-A continuación, se procederá a desplegar _Stratio KEOS_ *utilizando _keos-installer_*.
+A continuación, despliega _Stratio KEOS_ *con _keos-installer_*.
 
 == Azure no gestionado
 
 === Prerrequisitos
 
 * Usuarios con los privilegios necesarios en Azure:
-** Crear una _Managed Identity_ con los roles: _Contributor_, _AcrPull_ (sobre el ACR del _cluster_, opcional) y _Managed Identity Operator_. La referencia de esta identidad (_Resource ID_) se utilizará en el descriptor del _cluster_ (formato _/subscriptions/<subscription_id>/resourcegroups/<nombre_resourcegroup>/providers/Microsoft.ManagedIdentity/userAssignedIdentities/<identity_name>_).
-** Crear una _App registration_ (creará una _Enterprise application_) y generar un _client secret_. El valor del _client secret_ y su _Secret ID_ se utilizarán para las credenciales solicitadas en el descriptor del _cluster_.
+** Crear una _Managed Identity_ con los roles _Contributor_, _AcrPull_ (sobre el ACR del _cluster_, opcional) y _Managed Identity Operator_. La referencia de esta identidad (_Resource ID_) se usa en el descriptor del _cluster_, con el formato `/subscriptions/<subscription_id>/resourcegroups/<nombre_resourcegroup>/providers/Microsoft.ManagedIdentity/userAssignedIdentities/<identity_name>`.
+** Crear un _App registration_ (que crea una _Enterprise application_) y generar un _client secret_. El valor del _client secret_ y su _Secret ID_ se utilizan como credenciales solicitadas en el descriptor del _cluster_.
 * Zonas DNS privadas y públicas creadas en Azure (opcional).
 * Infraestructura personalizada creada en Azure (opcional).
-* Componer el fichero descriptor del _cluster_.
-** Credenciales del usuario (_client++_++id_ y _client++_++secret_) y datos de la cuenta (_subscription++_++id_ y _tenant++_++id_), que se cifrarán en la primera ejecución.
-** _Token_ de GitHub para la descarga de plantillas (opcional).
+* Preparar el fichero descriptor del _cluster_:
+** Credenciales del usuario (_client++_++id_ y _client++_++secret_) y datos de la cuenta (_subscription++_++id_ y _tenant++_++id_), que se cifran en la primera ejecución.
+** _Token_ de GitHub para descargar plantillas (opcional).
 ** Datos de la infraestructura ya creada (opcional).
 ** Gestión de las zonas DNS creadas (opcional).
-** Datos del _Docker registry_ (URL, credenciales).
+** Datos del registro de Docker (URL y credenciales).
 ** Dominio externo del _cluster_.
-** _control-plane_.
+** _Control plane_.
 ** Grupos de nodos.
 ** Información necesaria para la instalación de _Stratio KEOS_.
 
-NOTE: La instalación requiere una imagen personalizada de Ubuntu 22.04 con parámetros necesarios para Elasticsearch.
+NOTE: La instalación requiere una imagen personalizada de Ubuntu 22.04 con los parámetros que requiere Elasticsearch.
 
-==== Nodos _control-plane_
+==== Nodos del _control plane_
 
-Para este proveedor, el _control-plane_ se desplegará en máquinas virtuales, por ello, se podrán configurar las siguientes opciones:
+En este proveedor, el _control plane_ se despliega en máquinas virtuales, así que puedes configurar estas opciones:
 
-* _highly++_++available_: define si el _control-plane_ contará con alta disponibilidad (por defecto: _true_).
-* _managed_: indica que se trata de un _control-plane_ en máquinas virtuales.
+* _highly++_++available_: indica si el _control plane_ está disponible con alta disponibilidad (por defecto, `true`).
+* _managed_: indica que se trata de un _control plane_ en máquinas virtuales.
 * _size_: tipo de instancia.
-* _node++_++image_: imagen de los nodos del _control-plane_ (opcional). La imagen indicada deberá existir en la cuenta.
+* _node++_++image_: imagen de los nodos del _control plane_ (opcional). La imagen debe estar en la cuenta.
 * _root++_++volume_: particularidades del disco (opcional).
-** _size_: tamaño en GB. Si no se indica, se usa el valor por defecto de Azure.
-** _type_: tipo de disco. Si no se indica, se usa el valor por defecto de Azure.
+** _size_: tamaño en GB. Si no se especifica, se utiliza el valor predeterminado de Azure.
+** _type_: tipo de disco. Si no se especifica, se utiliza el valor predeterminado de Azure.
 
 ==== Nodos _worker_
 
-En el descriptor del _cluster_ se pueden indicar grupos de nodos _worker_ con las siguientes opciones:
+En el descriptor del _cluster_ puedes indicar grupos de nodos _worker_ con estas opciones:
 
-* _name_: nombre del grupo, no puede repetirse.
+* _name_: nombre del grupo, que no puede repetirse.
 * _size_: tipo de instancia.
-* _quantity_: cantidad de _workers_ en el grupo.
+* _quantity_: número de _workers_ del grupo.
 * _min++_++size_: número mínimo de nodos para el autoescalado (opcional).
 * _max++_++size_: número máximo de nodos para el autoescalado (opcional).
 * _labels_: etiquetas de los nodos en Kubernetes (opcional).
 * _root++_++volume_: particularidades del disco (opcional).
-** _size_: tamaño en GB. Si no se indica, se usa el valor por defecto de Azure.
-** _type_: tipo de disco. Si no se indica, se usa el valor por defecto de Azure.
-* _ssh++_++key_: clave SSH para acceso a los nodos (opcional). Debe existir en el proveedor.
-* _spot_: indica si la instancia es de tipo _spot_ (opcional).
-* _node++_++image_: imagen de los nodos _worker_ (opcional). La imagen indicada deberá existir en la cuenta.
-* _zone++_++distribution_: indica si la cantidad de nodos debe quedar balanceada en las zonas o no (por defecto: _balanced_).
-* _az_: zona del grupo de _workers_ (opcional). En caso de especificarse, solamente se utilizará ésta para todo el grupo. Este parámetro invalida lo especificado en _zone++_++distribution_.
+** _size_: tamaño en GB. Si no se especifica, se utiliza el valor predeterminado de Azure.
+** _type_: tipo de disco. Si no se especifica, se utiliza el valor predeterminado de Azure.
+* _ssh++_++key_: clave SSH para acceder a los nodos (opcional). Tiene que existir en el proveedor.
+* _spot_: indica si las instancias son de tipo _spot_ (opcional).
+* _node++_++image_: imagen de los nodos _worker_ (opcional). La imagen debe estar en la cuenta.
+* _zone++_++distribution_: indica si los nodos se reparten de forma equilibrada entre las zonas o no (por defecto, `balanced`).
+* _az_: zona del grupo de _workers_ (opcional). Si se indica, se usa solo esta zona para todo el grupo y se ignora _zone++_++distribution_.
 
-NOTE: Por defecto, el reparto de nodos se realizará de forma balanceada entre las zonas a, b y c de la región indicada, por lo que _quantity_ debe ser 0 o un múltiplo de 3. Ejemplo: si se indica 'quantity=6', se desplegarán 2 nodos en cada zona.
+NOTE: Por defecto, los nodos se reparten de forma equilibrada entre las zonas a, b y c de la región, por lo que _quantity_ debe ser 0 o un múltiplo de 3. Por ejemplo, con `quantity: 6`, se despliegan 2 nodos en cada zona.
 
 ==== _keos-installer_
 
-A modo de facilitar la instalación de _Stratio KEOS_, en el proceso de provisión se genera un fichero _keos.yaml_ funcional y listo para poder lanzar la instalación. Para ello, en el descriptor del _cluster_ se podrá indicar el _flavour_ (_production_, _development_ o _minimal_).
+Para facilitar la instalación de _Stratio KEOS_, el aprovisionamiento genera un fichero `keos.yaml` listo para iniciarla. Para ello, puedes indicar en el descriptor del _cluster_ el _flavour_ (`production`, `development` o `minimal`).
 
 [source,yaml]
 ----
@@ -428,21 +427,21 @@ A modo de facilitar la instalación de _Stratio KEOS_, en el proceso de provisi�
     flavour: development
 ----
 
-Para cualquier personalización extra, deberá modificarse el fichero antes de ejecutar el _keos-installer_.
+Para cualquier otra personalización, modifica el fichero antes de ejecutar _keos-installer_.
 
 ==== Consideraciones
 
-* En caso de utilizar una infraestructura personalizada, se deberá indicar la VPC y 3 _subnets_, uno por zona de la región (a, b y c).
-* La versión de Kubernetes configurada debe ser la soportada en las imágenes indicadas (opcional).
+* Si usas infraestructura personalizada, indica la VPC y 3 _subnets_, una por zona de la región (a, b y c).
+* Si indicas imágenes, la versión de Kubernetes configurada tiene que ser la que admiten esas imágenes.
 * Los nombres de los grupos de _worker++_++nodes_ no pueden repetirse.
 
 TIP: Para más detalles, consulta la xref:operations-manual:installation.adoc[guía de instalación].
 
 === Instalación
 
-Esta fase (aprovisionamiento e instalación de Kubernetes) deberá ejecutarse desde una máquina Linux con acceso a internet y un Docker instalado.
+Esta fase (aprovisionamiento e instalación de Kubernetes) se ejecuta desde una máquina Linux con acceso a internet y con Docker instalado.
 
-Una vez descargado el fichero `.tgz` del _cloud-provisioner_, se procederá a descomprimirlo y ejecutarlo con los parámetros de creación:
+Después de descargar el fichero `.tgz` de _cloud-provisioner_, descomprímelo y ejecútalo con los parámetros de creación:
 
 [source,console]
 ----
@@ -488,11 +487,11 @@ The cluster has been installed successfully. Please refer to the documents below
 
 === Siguientes pasos
 
-En este punto, habrá un _cluster_ de Kubernetes con las características indicadas en el descriptor y se podrá acceder al _API Server_ con el _kubeconfig_ generado en el directorio actual (_.kube/config_):
+En este punto, tienes un _cluster_ de Kubernetes con las características indicadas en el descriptor y puedes acceder al _API Server_ con el _kubeconfig_ generado en el directorio actual (`.kube/config`):
 
 [source,console]
 ----
 kubectl --kubeconfig .kube/config get nodes
 ----
 
-A continuación, se procederá a desplegar _Stratio KEOS_ *utilizando _keos-installer_*.
+A continuación, despliega _Stratio KEOS_ *con _keos-installer_*.

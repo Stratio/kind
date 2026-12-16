@@ -1,10 +1,10 @@
-= Upgrade from 0.9.x to 0.10.x
+= Update from 0.9.x to 0.10.x
 
-This sheet summarizes the impact of upgrading _Stratio Cloud Provisioner_ from 0.9.x to 0.10.x in the environments deployed on the cloud. This upgrade accompanies the move to Universe 15.2 from 15.1.x. Use it to plan the maintenance window and to know what to prepare beforehand and what to check afterward.
+This sheet summarizes the impact of updating _Stratio Cloud Provisioner_ from version 0.9.x to 0.10.x on cloud-deployed environments. This update accompanies the transition of the Universe from version 15.1.x to 15.2. Use it to plan the maintenance window and know what to prepare before and what to check after.
 
-Each section answers a question and links to the page that details the procedure. When you reach the intervention window, follow the xref:operations-manual:upgrade.adoc[upgrade procedure] step by step.
+Each section answers a question and links to the page that details the procedure. When you reach the intervention window, follow the xref:operations-manual:upgrade.adoc[update procedure] step by step.
 
-IMPORTANT: This route has *two _script_ runs*. First, `upgrade-providers.py` migrates Cluster API, its providers and _cluster-operator_ to the `v1beta2` API without changing the Kubernetes version. Then, the 0.10.x `upgrade-provisioner.py` upgrades the rest of the components and the Kubernetes version. The target version is 1.37 on EKS, Azure VMs and GKE. The following sections describe the first step, and the second one has its own section in <<step2, Second step>>.
+IMPORTANT: This path has *two script executions*. First, `upgrade-providers.py` migrates Cluster API, its providers, and _cluster-operator_ to the `v1beta2` API without changing the Kubernetes version. Afterwards, the `upgrade-provisioner.py` of version 0.10.x updates the rest of the components and the Kubernetes version. The target version is 1.37 for EKS, Azure VMs, and GKE. The following sections describe the first step. The second one has its own section: <<step2, Second step>>.
 
 [#summary]
 
@@ -16,52 +16,52 @@ The table answers, with one row per decision, what you need to size the window o
 |===
 | Question | Answer | Detail
 
-| How much downtime is there in the worst case?
-| *None at cluster level.* `upgrade-providers.py` doesn't change the Kubernetes version or replace nodes, and the workloads keep running. What stops during the run is autoscaling (_cluster-autoscaler_) and the reconciliation of the `KeosCluster` (_cluster-operator_).
-| <<outage, Downtime and availability>>
+| How much stoppage is there in the worst case?
+| *None in the cluster.* `upgrade-providers.py` does not change the Kubernetes version or replace nodes, and the workloads continue working. During execution, autoscaling (_cluster-autoscaler_) and reconciliation of the `KeosCluster` (_cluster-operator_) are stopped.
+| <<outage, Stoppage and availability>>
 
 | How long does it take?
-| Measured in test environments, with few nodes and without the volume or the workloads of a customer environment: take it as an indicative minimum. It takes about 5 minutes on GKE and about 7 minutes on EKS and Azure VMs. The previous _dry-run_ takes between half a minute and 4 minutes. On a cluster that comes from 0.7.x, with the kubeadm providers still below v1.10, the _script_ adds one more phase.
+| Measured in test environments, with few nodes and without the volume or workloads of a customer environment: use this as a guiding minimum. It takes about 5 minutes in GKE and about 7 minutes in EKS and in the Azure VMs. The previous dry-run takes between half a minute and 4 minutes. In a cluster updated from version 0.7.x whose kubeadm providers are still below v1.10, the script adds an additional phase.
 | <<phases, Steps>>
 
-| Can the work be split into several windows?
-| *Yes, between the two steps.* `upgrade-providers.py` leaves the cluster on Kubernetes 1.35, operational, and the second step can go in another window. The first step, on the other hand, is a single run that must be completed.
+| Can the work be divided into several windows?
+| *Yes, between the two steps.* `upgrade-providers.py` leaves the cluster operational on Kubernetes 1.35, and the second step can be done in another window. The first step, on the other hand, is a single execution that has to be completed.
 | <<phases, Steps>>
 
-| Does the data model change, and is a backup needed?
-| There's no application data migration. What changes is the storage of the Cluster API objects, which moves to `v1beta2`. *The _script_ itself takes the backup* when it starts.
+| Does the data model change and is a backup needed?
+| There is no application data migration. The change is that Cluster API objects are now stored in the `v1beta2` version. The backup *is made by the script itself* at the beginning.
 | <<data, Data and consistency>>
 
-| Can it be rolled back?
-| *No.* Cluster API doesn't support downgrades. Before you launch the _script_, you can simply not continue; afterward, the only way out is forward.
-| <<rollback, _Rollback_>>
+| Can you go back?
+| *No.* Cluster API does not support downgrading. Before launching the script, it is enough not to continue. Once you reach the point of no return, the only way out is to complete the migration.
+| <<rollback, Rollback>>
 
 | What is the overall risk?
-| *Medium.* There's no way back, but the migration doesn't touch nodes or workloads. If it fails halfway, the _script_ restores what it had disabled and can be relaunched with `--resume-from`.
-| <<known-issues, Warnings and known issues>>
+| *Medium.* There is no way back, but the migration does not affect nodes or workloads. If it fails halfway, the script restores what it deactivated, and you can relaunch it with `--resume-from`.
+| <<known-issues, Notices and known incidents>>
 |===
 
-.Message to communicate
+.Message to convey
 [caption=]
 ====
-The platform upgrades the components that manage the cluster infrastructure. Applications aren't affected and no node is restarted. For a few minutes, the cluster doesn't add or remove nodes automatically and doesn't apply changes to its configuration. The Kubernetes version upgrade comes in a later step.
+The platform updates the components that manage the cluster infrastructure. Applications are not affected, and no nodes are restarted. For a few minutes, the cluster does not automatically add or remove nodes, nor does it change its configuration. The Kubernetes version update is performed in a later stage.
 ====
 
 [#scope]
 
-== Scope of the upgrade
+== Scope of the update
 
-The source version is 0.9.x, with the Cluster API core on v1.10.10 and _cluster-operator_ on the 0.7 line. The _script_ checks it and stops if the core is below v1.10 or if _cluster-operator_ isn't on that line. If the cluster comes from 0.7.x, upgrade it first to 0.9.x with that version's `upgrade-provisioner.py`.
+The source version is 0.9.x, with the Cluster API core at v1.10.10 and _cluster-operator_ in the 0.7 line. The script checks it and stops if the core is below v1.10 or if _cluster-operator_ is not on that line. If the cluster is on 0.7.x, first update it to 0.9.x using that version's `upgrade-provisioner.py`.
 
-The upgrade is only supported in three environments, and any other combination of provider and _control-plane_ type is rejected:
+The update is only supported in three environments. Any other combination of provider and control plane type is rejected:
 
-* *EKS* on Amazon Web Services, with a managed _control-plane_.
-* *Azure VMs* on Microsoft Azure, with an unmanaged _control-plane_.
-* *GKE* on Google Cloud Platform, with a managed _control-plane_.
+* *EKS* in Amazon Web Services, with a managed control plane.
+* *Azure VMs* in Microsoft Azure, with an unmanaged control plane.
+* *GKE* in Google Cloud Platform, with a managed control plane.
 
 [#components]
 
-=== Components and upgrade order
+=== Components and update order
 
 [cols="4%,18%,40%,38%", options="header"]
 |===
@@ -69,13 +69,13 @@ The upgrade is only supported in three environments, and any other combination o
 
 | 1
 | `upgrade-providers.py`
-| The Cluster API core and its _bootstrap_ and _control-plane_ providers, the infrastructure provider, and _cluster-operator_.
-| _cluster-operator_ 0.8.0 reads and writes the Cluster API objects in `v1beta2`, so it needs Cluster API to be on v1.13.8 already.
+| The Cluster API core, its bootstrap and control plane providers, the infrastructure provider, and _cluster-operator_.
+| _cluster-operator_ 0.8.0 reads and writes the Cluster API objects in `v1beta2`, so it needs Cluster API to already be at v1.13.8.
 
 | 2
-| 0.10.x `upgrade-provisioner.py`
-| The cluster _charts_ (_cert-manager_, Flux, Calico, _cluster-autoscaler_, _cluster-operator_, and the provider ones) and the Kubernetes version of the _control-plane_ and the nodes.
-| If Cluster API and its providers aren't on their target version yet, it stops without changing anything and asks you to run `upgrade-providers.py` first. That's why it never upgrades the providers with `clusterctl`. See <<step2, Second step>>.
+| The `upgrade-provisioner.py` of 0.10.x
+| The cluster charts (_cert-manager_, Flux, Calico, _cluster-autoscaler_, _cluster-operator_, and the provider ones) and the Kubernetes version of the control plane and nodes.
+| It never updates the providers with `clusterctl`: if Cluster API and its providers are not at their target version, it stops without changing anything and asks to first execute `upgrade-providers.py`. See the <<step2, second step>>.
 |===
 
 Target versions of the first step:
@@ -84,9 +84,9 @@ Target versions of the first step:
 |===
 | Component | Target version | Notes
 
-| Cluster API, _bootstrap_, and _control-plane_
+| Cluster API, bootstrap, and control plane
 | v1.13.8
-| If the kubeadm providers are below v1.10, the _script_ first upgrades them to v1.10.10.
+| If the kubeadm providers are below v1.10, the script upgrades them to v1.10.10 first and then to v1.13.8.
 
 | CAPA (EKS)
 | v2.13.1
@@ -102,12 +102,12 @@ Target versions of the first step:
 
 | _cluster-operator_
 | 0.8.1
-| 0.8.x is the first line that works with the Cluster API objects in `v1beta2`.
+| 0.8.x is the first version that works with the Cluster API objects in `v1beta2`.
 |===
 
 [#phases]
 
-== Execution of the upgrade
+== Execution of the update
 
 === Before the window
 
@@ -115,25 +115,25 @@ Target versions of the first step:
 |===
 | Check | Why
 
-| The cluster registry has the target images of the providers and the _cluster-operator_ 0.8.0 _chart_ and image.
-| The _cluster_ pulls them from that registry and the _script_ doesn't check beforehand that they exist.
+| The cluster registry has the target images for the providers and the chart, and the image for _cluster-operator_ 0.8.0.
+| The cluster downloads the images from that registry, and the script does not check in advance that they exist.
 
-| On EKS, the _kubeconfig_ gets the _token_ with `exec`. On GKE, the _token_ is generated right before you launch the container.
-| A static EKS _token_ expires during the run.
+| In EKS, the kubeconfig obtains the token through `exec`. In GKE, the token is generated just before the container launches.
+| A static EKS token expires during the execution.
 
-| A _dry-run_ ends without errors.
-| It runs the checks, the backup, and `clusterctl upgrade plan` without changing anything.
+| A dry-run ends without errors.
+| It performs the checks, the backup, and `clusterctl upgrade plan` without changing anything.
 |===
 
 === Steps from beginning to end
 
-The detailed steps are in the xref:operations-manual:upgrade.adoc#upgrade_providers[`upgrade-providers.py` procedure]. In short:
+The detailed steps are in the xref:operations-manual:upgrade.adoc#upgrade_providers[`upgrade-providers.py` procedure]. In summary:
 
-. Pre-check and backup.
+. Previous check and backup.
 . Validation of the plan with `clusterctl upgrade plan`.
-. Stop of _cluster-autoscaler_ and _cluster-operator_.
-. Upgrade of the providers with `clusterctl` and migration of the storage to `v1beta2`.
-. Upgrade of _cluster-operator_ to 0.8.1 and restart of _cluster-autoscaler_.
+. Stop _cluster-autoscaler_ and _cluster-operator_.
+. Update the providers with `clusterctl` and migrate storage to `v1beta2`.
+. Update _cluster-operator_ to version 0.8.1 and reactivate _cluster-autoscaler_.
 . Verification of the result.
 
 [#providers]
@@ -145,55 +145,55 @@ The detailed steps are in the xref:operations-manual:upgrade.adoc#upgrade_provid
 | Provider | Difference
 
 | EKS
-| It temporarily creates the `allow-all-egress` `NetworkPolicy` in the kubeadm _namespaces_. The _kubeconfig_ must use `exec`.
+| Temporarily creates the `allow-all-egress` `NetworkPolicy` in the kubeadm namespaces. The kubeconfig must use `exec`.
 
 | GKE
-| It temporarily creates the same `NetworkPolicy`. The _kubeconfig_ needs an access _token_ generated right before the run.
+| Temporarily creates the same `NetworkPolicy`. The kubeconfig requires an access token generated just before the execution.
 
 | Azure VMs
-| It labels the Azure Service Operator CRDs as part of the infrastructure provider before upgrading CAPZ. The kubeadm providers keep their replicas because they manage the _control-plane_.
+| Before updating CAPZ, labels the Azure Service Operator CRDs as part of the infrastructure provider. The kubeadm providers keep their replicas because they manage the control plane.
 |===
 
 [#point-of-no-return]
 
 === Point of no return
 
-The point of no return comes when the providers are upgraded with `clusterctl` and the Cluster API CRD storage is migrated to `v1beta2`. From there on, the way out is to complete the migration, with `--resume-from` if needed.
+The point of no return is updating the providers with `clusterctl` and migrating the storage of the Cluster API CRDs to `v1beta2`. From there, the only way out is to complete the migration, if necessary, with `--resume-from`.
 
 [#data]
 
 === Data and consistency
 
-There's no application data migration and no change to the volumes. When it starts, the _script_ saves a copy of:
+There is no migration of application data nor changes to the volumes. At the beginning, the script saves a copy of:
 
 * The Cluster API objects.
-* The provider _namespaces_.
-* The CRDs and the _webhooks_.
-* The state of `KeosCluster`, `ClusterConfig`, _cluster-operator_, and _cluster-autoscaler_.
+* The namespaces of the providers.
+* The CRDs and the webhooks.
+* The status of `KeosCluster`, `ClusterConfig`, _cluster-operator_, and _cluster-autoscaler_.
 
-When it ends, it compares the content of the objects and of the nodes with an initial snapshot and leaves the difference in `content-diff.txt`.
+At the end, it compares the content of the objects and of the nodes with a snapshot taken at the beginning and leaves the differences in `content-diff.txt`.
 
 [#outage]
 
-=== Downtime and availability
+=== Stoppage and availability
 
-* The workloads keep running: no node is replaced and the Kubernetes version doesn't change.
-* _cluster-autoscaler_ is stopped during the run, so the cluster doesn't add or remove nodes.
-* _cluster-operator_ is stopped and its `HelmRelease` suspended, so the changes to the `KeosCluster` aren't applied until the end.
+* The workloads continue working: no node is replaced, and the Kubernetes version does not change.
+* _cluster-autoscaler_ is stopped during the execution, so the cluster does not add or remove nodes.
+* _cluster-operator_ is stopped and its `HelmRelease` is suspended, so the changes to the `KeosCluster` are not applied until the end.
 
 [#in-flight]
 
 === Work in progress during the window
 
-Don't make changes to the `KeosCluster` while the _script_ is running. The pre-check requires every `MachinePool` and `MachineDeployment` to be in the `Running` phase and every node to be `Ready` and schedulable (not cordoned), so wait for any ongoing scaling to finish before you launch it.
+Do not change the `KeosCluster` while the script is running. The previous check requires that all `MachinePool` and `MachineDeployment` resources be in the `Running` phase and that all nodes be `Ready` and schedulable (not cordoned). So, before launching it, wait for any in-progress scaling to finish.
 
 [#after]
 
-== After the upgrade
+== After the update
 
-=== Post-upgrade checks
+=== Subsequent checks
 
-The _script_ checks that the providers are on the target version, that the Cluster API CRDs only store `v1beta2`, that no node has been replaced, and that the `KeosCluster` is ready. You can also check it by hand:
+The script checks that the providers are at the target version, that the Cluster API CRDs only store `v1beta2`, that no node has been replaced, and that the `KeosCluster` is ready. You can also check it manually:
 
 [source,bash]
 ----
@@ -208,21 +208,21 @@ kubectl get keoscluster <cluster-name> -n cluster-<cluster-name>
 
 [#rollback]
 
-=== _Rollback_
+=== Rollback
 
-There's no supported way back: Cluster API doesn't support downgrades. If the _script_ fails before stopping _cluster-autoscaler_, nothing has changed. If it fails afterward, it restores what it had disabled and you relaunch it with `--resume-from` and that run's backup. See the xref:operations-manual:upgrade.adoc#upgrade_providers_recuperacion[recovery from failures].
+Going back isn't supported: Cluster API doesn't allow downgrading. If the script fails before stopping _cluster-autoscaler_, nothing has changed. If it fails afterward, the script restores what it deactivated, and you can launch it again with `--resume-from` and the backup from that run. See the xref:operations-manual:upgrade.adoc#upgrade_providers_recuperacion[failure recovery].
 
 [#known-issues]
 
-=== Warnings and known issues
+=== Notices and known incidents
 
-* The _script_ shows the _feature gates_ of the _controllers_ before and after, only as a report. The changes that appear correspond to the default values of the new versions and to the ones the _script_ itself sets.
+* The script shows the feature gates of the controllers before and after, for informational purposes only. The changes that appear correspond to the default values of the new versions and to the ones that the script itself sets.
 
 [#step2]
 
 == Second step: `upgrade-provisioner.py`
 
-The second step upgrades the cluster _charts_ and the Kubernetes version. It starts from a cluster already migrated by `upgrade-providers.py`, on Kubernetes 1.35. The details are in the xref:operations-manual:upgrade.adoc#upgrade_provisioner_sintaxis[`upgrade-provisioner.py` procedure].
+The second step updates the cluster charts and the Kubernetes version. It starts from a cluster already migrated with `upgrade-providers.py`, on Kubernetes 1.35. Details are in xref:operations-manual:upgrade.adoc#upgrade_provisioner_sintaxis[`upgrade-provisioner.py` procedure].
 
 [#step2-summary]
 
@@ -233,24 +233,24 @@ The second step upgrades the cluster _charts_ and the Kubernetes version. It sta
 | Question | Answer | Detail
 
 | Which Kubernetes version does it reach?
-| *1.37 on EKS, Azure VMs and GKE.*
+| *1.37 in EKS, in Azure VMs, and in GKE.*
 | <<step2-providers, Differences by provider>>
 
-| How much downtime is there in the worst case?
-| *None at cluster level*, but every node is replaced. The workloads move from node to node as the nodes are drained, so a workload with a single replica restarts.
-| <<step2-outage, Downtime and availability>>
+| How much stoppage is there in the worst case?
+| *None in the cluster*, but all the nodes are replaced. Workloads move from one node to another as nodes are drained, so a workload with a single replica is restarted.
+| <<step2-outage, Stoppage and availability>>
 
 | How long does it take?
-| Measured in test environments, with few nodes and without the volume or the workloads of a customer environment: take it as an indicative minimum. It takes about 34 minutes on EKS (1.35 → 1.37), about 74 minutes on GKE (1.35 → 1.36 → 1.37), and about 82 minutes on Azure VMs (1.35 → 1.36 → 1.37).
+| Measured in test environments, with few nodes and without the volume or workloads of a customer environment: use this as a guiding minimum. It takes about 34 minutes in EKS (1.35 → 1.37), about 74 minutes in GKE (1.35 → 1.36 → 1.37), and about 82 minutes in Azure VMs (1.35 → 1.36 → 1.37).
 | <<step2-providers, Differences by provider>>
 
-| Can it be rolled back?
-| *No.* The _script_ doesn't support downgrading the Kubernetes version. Before the first confirmation, nothing has changed. If you don't confirm the `k8s_version` _bump_, the _charts_ are already upgraded and the _cluster_ stays on 1.35.
+| Can you go back?
+| *No.* The script does not allow downgrading the Kubernetes version. Before the first confirmation, nothing has changed. If you do not confirm the `k8s_version` increase, the charts remain updated, and the cluster stays on version 1.35.
 | <<step2-point-of-no-return, Point of no return>>
 
 | What is the overall risk?
-| *Medium.* Every node is replaced, but the _script_ waits for each _minor_ to converge before it moves on and can be relaunched with the same command.
-| xref:operations-manual:upgrade.adoc#upgrade_provisioner_recuperacion[Recovery from failures]
+| *Medium.* All the nodes are replaced, but the script waits for each minor version to converge before continuing, and it can be launched again with the same command.
+| xref:operations-manual:upgrade.adoc#upgrade_provisioner_recuperacion[Failure recovery]
 |===
 
 [#step2-before]
@@ -261,20 +261,20 @@ The second step upgrades the cluster _charts_ and the Kubernetes version. It sta
 |===
 | Check | Why
 
-| `upgrade-providers.py` finished and the providers are on the versions in <<components, Components and upgrade order>>.
-| When it starts, `upgrade-provisioner.py` checks that each provider is exactly on its target version. If not, it stops without changing anything.
+| `upgrade-providers.py` has finished and the providers are at the versions of <<components, Components and update order>>.
+| When it starts, `upgrade-provisioner.py` checks that each provider is exactly at its target version. If not, it stops without making any changes.
 
-| The cluster registry has the 0.10.x _charts_ and images: Calico v3.33.1, Flux 2.18.4, _cert-manager_ v1.21.3, _cluster-operator_ 0.8.0, and, on EKS and on Azure VMs with a private registry, the upstream _cluster-autoscaler_ `v1.37.0` image.
-| The _cluster_ pulls them from that registry and the _script_ doesn't check beforehand that they exist.
+| The cluster registry has the charts and the images of 0.10.x: Calico v3.33.1, Flux 2.18.4, _cert-manager_ v1.21.3, _cluster-operator_ 0.8.0, and, in EKS and in Azure VMs with a private registry, the upstream image of _cluster-autoscaler_ `v1.37.0`.
+| The cluster downloads them from that registry, and the script does not check in advance that they exist.
 
-| On Azure VMs, the cluster is on Kubernetes 1.35.
-| `upgrade-provisioner.py` goes up one _minor_ at a time starting from 1.35. If the cluster is below it, it stops at startup without changing anything.
+| In Azure VMs, the cluster is on Kubernetes 1.35.
+| `upgrade-provisioner.py` increases the version from minor to minor starting from 1.35. If the cluster is below that version, it stops at startup without changing anything.
 
-| On Azure VMs, you have the 1.36 and 1.37 node images for `--node-image-map`.
-| Each step of the _bump_ creates the new machines with the image of its _minor_.
+| In Azure VMs, you have node images for 1.36 and 1.37 for `--node-image-map`.
+| Each step of the version increase creates new machines with the image of its minor version.
 
 | A `--dry-run` ends without errors.
-| It runs the checks and shows the plan without changing anything.
+| It runs the checks and shows the plan without making any changes.
 |===
 
 [#step2-providers]
@@ -286,32 +286,32 @@ The second step upgrades the cluster _charts_ and the Kubernetes version. It sta
 | Provider | Difference
 
 | EKS
-| A single _patch_ to 1.37, and CAPA upgrades the _control-plane_ one _minor_ at a time. Meanwhile, the CAPA _logs_ show transient errors from the EKS add-ons, which resolve on their own. Then, the _script_ waits for every _nodegroup_ and node to reach 1.37.
+| A single change of `k8s_version` to 1.37, and CAPA upgrades the control plane one minor at a time. Meanwhile, the CAPA logs show transient errors of the EKS add-ons, which resolve on their own. Afterward, the script waits for all the nodegroups and the nodes to reach version 1.37.
 
 | Azure VMs
-| One _patch_ per _minor_ (`1.35`→`1.36`→`1.37`), each one with the node image from `--node-image-map`. When it ends, the _script_ pins the _cloud-controller-manager_ to the version of the target _minor_.
+| One change of `k8s_version` per minor (`1.35` → `1.36` → `1.37`), each one with the node image of `--node-image-map`. At the end, the script sets the _cloud-controller-manager_ to the target minor version.
 
 | GKE
-| One _patch_ per _minor_ (`1.35`→`1.36`→`1.37`). In each step, the _script_ uses the highest _patch_ of the cluster's _release channel_ and waits for every _node pool_ to reach that _minor_ before the next one.
+| One change of `k8s_version` per minor (`1.35` → `1.36` → `1.37`). In each step, the script uses the highest patch version in the cluster's release channel and waits for all node pools to reach that minor before moving on to the next.
 |===
 
 [#step2-point-of-no-return]
 
 === Point of no return
 
-The point of no return is the _patch_ of `KeosCluster.spec.k8s_version`. The _script_ asks for confirmation right before it, unless you use `--start-from-k8s-version`.
+The point of no return is changing `KeosCluster.spec.k8s_version`. The script requests confirmation just before, unless you use the `--start-from-k8s-version` option.
 
 [#step2-outage]
 
-=== Downtime and availability
+=== Stoppage and availability
 
-* The nodes are replaced progressively on each _minor_. Review the _Pod Disruption Budgets_ of the workloads before you start: one that prevents a node from being drained stops the replacement.
-* On EKS and Azure VMs, _cluster-autoscaler_ stops at the beginning and goes back to 2 replicas at the end. On GKE, _Stratio Cloud Provisioner_ doesn't deploy it.
-* The `KeosCluster` _webhooks_ are disabled during the critical section, so don't make changes to the `KeosCluster` while the _script_ is running.
+* The nodes are replaced progressively in each minor. Before starting, review the `PodDisruptionBudget` of the workloads: if any prevents draining a node, the replacement stops.
+* In EKS and in Azure VMs, _cluster-autoscaler_ is stopped at the beginning and returns to 2 replicas at the end. In GKE, _Stratio Cloud Provisioner_ does not deploy it.
+* The `KeosCluster` webhooks are deactivated during the critical phase, so do not make changes to `KeosCluster` while the script is running.
 
 [#step2-known-issues]
 
-=== Warnings of the second step
+=== Notices of the second step
 
-* On EKS and on Azure VMs, the _script_ leaves _cluster-autoscaler_ on the upstream `v1.37.0` image. With a private registry, it must already be replicated in `<registry>/autoscaling/cluster-autoscaler` before you launch it. With ECR _pull-through cache_, the cache pulls it into `<registry>/k8s/autoscaling/cluster-autoscaler`.
-* With Calico v3.33.1, `kubectl get tigerastatus` shows `tiers` as _Degraded_ with the message "Waiting for Tigera API server". This is expected: _Stratio Cloud Provisioner_ doesn't deploy the Calico API server. The rest of the Calico components stay `Available`.
+* In EKS and in Azure VMs, the script leaves _cluster-autoscaler_ with the upstream image `v1.37.0`. With a private registry, the image must be available at `<registry>/autoscaling/cluster-autoscaler` before executing the script. With ECR pull-through cache, the cache downloads the image to `<registry>/k8s/autoscaling/cluster-autoscaler`.
+* With Calico v3.33.1, `kubectl get tigerastatus` shows `tiers` as `Degraded` with the `Waiting for Tigera API server` message. This is expected: _Stratio Cloud Provisioner_ does not deploy the Calico API server. The rest of the Calico components remain `Available`.
