@@ -148,14 +148,14 @@ kubectl get helmrelease -A
 * Comprueba `KeosCluster.status.ready`, el estado de los _pods_ de todo el _cluster_ (`CrashLoopBackOff`, `ImagePullBackOff`, `ErrImagePull` o `CreateContainerConfigError`), las réplicas de alta disponibilidad de `capi`, `capa`, `capg` y `capz` (tienen que ser 2) y las `Machine` bloqueadas fuera de sus fases normales.
 * En Azure VMs, también comprueba que existe el `ClusterRoleBinding` llamado `kubeadm:apiserver-kubelet-client`. Si falta, lo crea automáticamente. Sin él, falla la comprobación de salud de _etcd_ de CAPI, lo que puede dejar bloqueado indefinidamente un cambio de `k8s_version`.
 * *No comprueba directamente el estado de los `HelmRelease`, solo el de los _pods_ como indicador indirecto.* Por eso, la comprobación manual anterior (`kubectl get helmrelease -A`) sigue siendo necesaria.
-* Si encuentra algún problema, *detiene la actualización antes de empezar*, salvo que se indique `--skip-preflight-checks` (asumiendo el riesgo) o `--dry-run` (que solo informa que la detendría).
+* Si encuentra algún problema, *detiene la actualización antes de empezar*, salvo que se indique `--skip-preflight-checks` (asumiendo el riesgo) o `--dry-run` (que solo informa de que la detendría).
 * En GKE, la comprobación de los _pods_ incluye los complementos gestionados por Google, como `event-exporter-gke` o `konnectivity-agent`. Si alguno falla, el _script_ se detiene aunque no forme parte de _Stratio KEOS_. Antes de usar `--skip-preflight-checks`, que omite todas las comprobaciones, identifica de quién es el _pod_: si su imagen proviene de `gke-release`, es un componente de Google.
 * GKE instala `event-exporter-gke` cuando el _cluster_ tiene habilitado `logging_config`. Ese _pod_ consulta el servidor de metadatos de la VM, y la política de red que restringe ese acceso lo deja en `CrashLoopBackOff`. Antes de comprobar los _pods_, el _script_ añade `event-exporter-gke` a las excepciones de la `GlobalNetworkPolicy` `allow-traffic-to-gcp-imds-capg` y, si la modifica, reinicia el _pod_. Así, ese fallo no detiene la actualización.
 --
 
 === Permisos
 
-Consulta la xref:operations-manual:installation.adoc[documentación de instalación] para comprobar si el _cluster_ no necesita más permisos.
+Consulta la xref:operations-manual:installation.adoc[documentación de instalación] para comprobar si el _cluster_ necesita más permisos.
 
 En EKS con _cluster-autoscaler_, la identidad de `secrets.yml` necesita los permisos de xref:attachment$stratio-eks-policy.json[`stratio-eks-policy.json`] y de xref:attachment$stratio-aws-temp-policy.json[`stratio-aws-temp-policy.json`]. Antes de hacer cualquier cambio, el _script_ crea la política de IAM de _cluster-autoscaler_ si no existe y la asocia al rol `eks-nodegroup`. Si AWS rechaza alguna de esas llamadas, se detiene en ese paso.
 
@@ -239,11 +239,11 @@ WARNING: El _flag_ `--private` solo es necesario si quieres *forzar el uso de re
 
 Este paso es común a `ecr_pull_through.py` y a `upgrade-provisioner.py` (consulta la <<_migración_a_ecr_pull_through_cache, migración a ECR _pull-through cache_>> y la <<upgrade_provisioner_sintaxis, sintaxis de `upgrade-provisioner.py`>>). `upgrade-providers.py` usa la misma imagen, pero con otros montajes (consulta la <<upgrade_providers, migración de los proveedores a Cluster API v1beta2>>).
 
-Descarga la imagen. En este comando y en los siguientes, sustituye `0.10.x` por el último _patch_ publicado de la 0.10 (por ejemplo, `0.10.0`):
+Descarga la imagen. En este comando y en los siguientes, sustituye `0.10.X` por el último _patch_ publicado de la 0.10 (por ejemplo, `0.10.0`):
 
 [source,bash]
 ----
-docker pull <registry>/stratio/cloud-provisioner-upgrade:0.10.x
+docker pull <registry>/stratio/cloud-provisioner-upgrade:0.10.X
 ----
 
 Inicia el contenedor:
@@ -251,7 +251,7 @@ Inicia el contenedor:
 [source,bash]
 ----
 docker run \
-  --name cloud-provisioner-upgrade-0.10.x \
+  --name cloud-provisioner-upgrade-0.10.X \
   --net host \
   -it \
   -v $PWD/secrets.yml:/upgrade/secrets.yml \
@@ -259,7 +259,7 @@ docker run \
   -v ~/.aws:/upgrade/.aws \
   -v $PWD/backup:/upgrade/backup \
   -v $PWD/keos.yaml:/upgrade/keos.yaml \
-  <registry>/stratio/cloud-provisioner-upgrade:0.10.x
+  <registry>/stratio/cloud-provisioner-upgrade:0.10.X
 ----
 
 NOTE: Monta el `keos.yaml` que usa _Stratio KEOS_ (el de su directorio de trabajo). Si activas la caché _pull-through_, `ecr_pull_through.py` establece en él `docker_registry.ecr_pull_through_cache_enabled: true`. Antes de iniciar el contenedor, comprueba que el fichero existe: si no existe, Docker crea un directorio con ese nombre y el _script_ termina indicando que no ha podido actualizar `keos.yaml`.
@@ -431,7 +431,7 @@ Descarga la imagen de la 0.10.x (el último _patch_ publicado):
 
 [source,bash]
 ----
-docker pull <registry>/stratio/cloud-provisioner-upgrade:0.10.x
+docker pull <registry>/stratio/cloud-provisioner-upgrade:0.10.X
 ----
 
 Inicia el contenedor:
@@ -445,10 +445,10 @@ docker run \
   -v $PWD/.kube/config:/upgrade/.kube/config \
   -v ~/.aws:/upgrade/.aws \
   -v $PWD/backup:/upgrade/backup \
-  <registry>/stratio/cloud-provisioner-upgrade:0.10.x
+  <registry>/stratio/cloud-provisioner-upgrade:0.10.X
 ----
 
-NOTE: Este _script_ no necesita `secrets.yml` ni la contraseña de Vault: lee las credenciales del proveedor de secretos que ya existe en el _cluster_. El montaje de `~/.aws` solo es necesario en EKS.
+NOTE: Este _script_ no necesita `secrets.yml` ni la contraseña de Vault: lee las credenciales del proveedor de un `Secret` que ya existe en el _cluster_. El montaje de `~/.aws` solo es necesario en EKS.
 
 === Sintaxis
 
@@ -543,7 +543,7 @@ Los _feature gates_ de los controladores se muestran antes y después, solo a mo
 
 Si el _script_ falla antes de detener _cluster-autoscaler_ (ya sea en las comprobaciones, en la copia de seguridad o en `clusterctl upgrade plan`), no ha cambiado nada en el _cluster_. Corrige la causa y vuelve a lanzarlo.
 
-Si falla después, el _script_ restaura los _webhooks_ de `KeosCluster`, de Capsule y de la `NetworkPolicy`, y reactiva _cluster-operator_ y _cluster-autoscaler_. Termina con `Migration did NOT complete. Backup: <ruta> y no intenta volver a versiones anteriores. Corrige la causa y vuelve a lanzarlo con `--resume-from` y la ruta de la copia de seguridad de esa ejecución:
+Si falla después, el _script_ restaura los _webhooks_ de `KeosCluster`, de Capsule y de la `NetworkPolicy`, y reactiva _cluster-operator_ y _cluster-autoscaler_. Termina con `Migration did NOT complete. Backup: <ruta>` y no intenta volver a versiones anteriores. Corrige la causa y vuelve a lanzarlo con `--resume-from` y la ruta de la copia de seguridad de esa ejecución:
 
 [source,bash]
 ----
@@ -581,7 +581,7 @@ kubectl get crd clusters.cluster.x-k8s.io -o jsonpath='{.status.storedVersions}'
 kubectl get keoscluster <nombre-cluster> -n cluster-<nombre-cluster>
 ----
 
-*Salida esperada:* los proveedores en la versión de destino `["v1beta2"]` y el `KeosCluster` con `READY = true`.
+*Salida esperada:* los proveedores en la versión de destino, `["v1beta2"]` en el segundo comando y el `KeosCluster` con `READY = true`.
 
 == Uso del _script_ de actualización
 
@@ -620,7 +620,7 @@ Imágenes de prueba de Platform para el cambio de la 1.35 a la 1.37, en la Commu
 
 ====
 
-Cada valor debe ser el identificador completo de una imagen gestionada (`/subscriptions/<id>/resourceGroups/<grupo>/providers/Microsoft.Compute/images/<nombre>`) o de una imagen de la Community Gallery (`/CommunityGalleries/<galería>/Images/<imagen>/Versions/<versión>`). El _script_ lo valida y se detiene si no lo es. No se admiten las imágenes de una Compute Gallery privada, porque el _webhook_ de `KeosCluster` las rechaza. Añade `--private` si los _charts_ y las imágenes se sirven desde un registro privado (consulta el <<_uso_del_flag_private, uso del _flag_ `--private`>>). La redirección final es opcional, pero te la recomendamos: el _script_ no genera ningún registro propio y `/upgrade/backup` es un volumen montado desde el _host_, así que el fichero se conserva tras eliminar el contenedor.
+Cada valor debe ser el identificador completo de una imagen gestionada (`/subscriptions/<id>/resourceGroups/<grupo>/providers/Microsoft.Compute/images/<nombre>`) o de una imagen de la Community Gallery (`/CommunityGalleries/<galería>/Images/<imagen>/Versions/<versión>`). El _script_ lo valida y se detiene si no lo es. No se admiten las imágenes de una Compute Gallery privada, porque el _webhook_ de `KeosCluster` las rechaza. Añade `--private` si los _charts_ y las imágenes se sirven desde un registro privado (consulta el <<_uso_del_flag_private, uso del _flag_ `--private`>>). La redirección final es opcional, pero recomendable: el _script_ no genera ningún registro propio y `/upgrade/backup` es un volumen montado desde el _host_, así que el fichero se conserva tras eliminar el contenedor.
 
 Para ver todas las opciones disponibles:
 
@@ -666,7 +666,7 @@ Opciones principales:
 | No
 
 | `--disable-prepare-capsule`
-| Desactiva la exclusión temporal de los _namespaces_ del sistema (`kube-system`, `tigera-operator`, `calico-system`, `cert-manager`, `capi-system`, etc.) en los _webhooks_ de admisión de Capsule, lo que evita que interfieran con la actualización.
+| Desactiva la exclusión temporal de los _namespaces_ del sistema (`kube-system`, `tigera-operator`, `calico-system`, `cert-manager`, `capi-system`, etc.) en los _webhooks_ de admisión de Capsule. Esa exclusión evita que los _webhooks_ interfieran con la actualización.
 | `False`
 | No
 
@@ -716,7 +716,7 @@ Opciones principales:
 | No
 |===
 
-TIP: Te recomendamos ejecutar siempre primero con `--dry-run` para detectar sin riesgo problemas evidentes (repositorio o _chart_ inexistente, credenciales no válidas o prerrequisitos no cumplidos). Pero un `--dry-run` sin errores *no garantiza* que la actualización real termine sin problemas: este modo no ejecuta ningún comando que modifique el _cluster_ (`apply`, `patch`, `delete`, `scale`, `create`, `annotate` o `label`), así que no prueba los fallos que solo aparecen al aplicar esos cambios (un _webhook_ que rechaza un cambio concreto o una reconciliación de `HelmRelease` que falla).
+TIP: Se recomienda ejecutar siempre primero con `--dry-run` para detectar sin riesgo problemas evidentes (repositorio o _chart_ inexistente, credenciales no válidas o prerrequisitos no cumplidos). Pero un `--dry-run` sin errores *no garantiza* que la actualización real termine sin problemas: este modo no ejecuta ningún comando que modifique el _cluster_ (`apply`, `patch`, `delete`, `scale`, `create`, `annotate` o `label`), así que no prueba los fallos que solo aparecen al aplicar esos cambios (un _webhook_ que rechaza un cambio concreto o una reconciliación de `HelmRelease` que falla).
 
 === _Prompts_ interactivos
 
@@ -759,8 +759,8 @@ El _script_ sigue este flujo de trabajo:
 . *Validación*
 ** Valida el _kubeconfig_ y los secretos.
 ** Configura las credenciales del proveedor de _cloud_.
-** Comprueba que el núcleo de Cluster API esté en la versión v1.13.0 o posterior y que cada proveedor esté exactamente en su versión de destino. Si no, se detiene sin cambiar nada y pide ejecutar `upgrade-providers.py` antes`.
-** En EKS, con _cluster-autoscaler_, crea la política de IAM de _cluster-autoscaler_ si no existe, asóciala al rol `eks-nodegroup` y permite a sus _pods_ acceder a IMDS. Si AWS rechaza alguna de esas llamadas, el _script_ se detiene en este paso.
+** Comprueba que el núcleo de Cluster API esté en la versión v1.13.0 o posterior y que cada proveedor esté exactamente en su versión de destino. Si no, se detiene sin cambiar nada y pide ejecutar `upgrade-providers.py` antes.
+** En EKS, con _cluster-autoscaler_, crea la política de IAM de _cluster-autoscaler_ si no existe, la asocia al rol `eks-nodegroup` y permite a sus _pods_ acceder a IMDS. Si AWS rechaza alguna de esas llamadas, el _script_ se detiene en este paso.
 
 . *Preactualización*
 ** Escala _cluster-autoscaler_ a 0 para evitar el escalado automático durante la actualización (no se aplica en GKE).
