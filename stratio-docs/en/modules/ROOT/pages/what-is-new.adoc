@@ -1,5 +1,8 @@
 = What's new
 
-The key updates in this version of _Stratio Cloud Provisioner_ are:
+The main updates of this version of _Stratio Cloud Provisioner_ are:
 
-* Updated Calico (v3.31.5) and Tigera Operator (v3.31.5).
+* Compatibility with Kubernetes 1.37.
+* Upgrade of Cluster API (v1.13.8), with its objects in `v1beta2`, and of its providers: CAPA v2.13.1, CAPZ v1.26.2, and CAPG 1.13.1-0.1.0.
+* Upgrade of Calico and of Tigera Operator (v3.33.1), of _cert-manager_ (v1.21.3), and of Flux (2.18.4).
+* Upgrade from 0.9.x in two steps, with `upgrade-providers.py` and the `upgrade-provisioner.py` of the `cloud-provisioner-upgrade:0.10.x` image, which leave the cluster on Kubernetes 1.37 and _cluster-operator_ 0.8.x.
