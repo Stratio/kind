@@ -86,7 +86,7 @@ Versiones de destino del primer paso:
 
 | Cluster API, _bootstrap_ y _control plane_
 | v1.13.8
-| Si los proveedores de kubeadm están por debajo de la v1.10, el _script_ los actualiza a la v1.10.10.
+| Si los proveedores de kubeadm están por debajo de la v1.10, el _script_ los actualiza primero a la v1.10.10 y después a la v1.13.8.
 
 | CAPA (EKS)
 | v2.13.1
@@ -116,7 +116,7 @@ Versiones de destino del primer paso:
 | Comprobación | Por qué
 
 | El registro del _cluster_ tiene las imágenes de destino de los proveedores y el _chart_ y la imagen de _cluster-operator_ 0.8.0.
-| El _cluster_ descarga las descargas de ese registro y el _script_ no comprueba de antemano que existan.
+| El _cluster_ descarga las imágenes de ese registro y el _script_ no comprueba de antemano que existan.
 
 | En EKS, el _kubeconfig_ obtiene el _token_ mediante `exec`. En GKE, el _token_ se genera justo antes de lanzar el contenedor.
 | Un _token_ estático de EKS caduca durante la ejecución.
@@ -313,5 +313,5 @@ El punto de no retorno es el cambio en `KeosCluster.spec.k8s_version`. El _scrip
 
 === Avisos del segundo paso
 
-* En EKS y en Azure VMs, el _script_ deja _cluster-autoscaler_ con la imagen _upstream_ `v1.37.0`. Con registro privado, la imagen debe estar disponible en `<registro>/autoscaling/cluster-autoscaler` antes de ejecutar el _script_. Con ECR _pull-through cache_, la caché se descarga en `<registro>/k8s/autoscaling/cluster-autoscaler`.
+* En EKS y en Azure VMs, el _script_ deja _cluster-autoscaler_ con la imagen _upstream_ `v1.37.0`. Con registro privado, la imagen debe estar disponible en `<registro>/autoscaling/cluster-autoscaler` antes de ejecutar el _script_. Con ECR _pull-through cache_, la caché descarga la imagen en `<registro>/k8s/autoscaling/cluster-autoscaler`.
 * Con Calico v3.33.1, `kubectl get tigerastatus` muestra `tiers` como `Degraded` con el mensaje `Waiting for Tigera API server`. Es lo esperado: _Stratio Cloud Provisioner_ no despliega el servidor de la API de Calico. El resto de los componentes de Calico queda en `Available`.

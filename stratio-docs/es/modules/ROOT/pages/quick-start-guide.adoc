@@ -150,7 +150,7 @@ A continuación, despliega _Stratio KEOS_ *con _keos-installer_*.
 
 NOTE: La instalación *no requiere* una imagen personalizada.
 
-TIP: Te recomendamos crear un bastión para realizar la instalación.
+TIP: Se recomienda crear un bastión para realizar la instalación.
 
 ==== Requisitos del bastión
 
@@ -234,7 +234,7 @@ NOTE: Si los rangos de IP ya están creados, usa sus nombres (_services++_++seco
 ** _cidr++_++blocks_ (opcional): lista de bloques CIDR desde los que se permite el acceso al _master_. Con _enable++_++private++_++endpoint_ en `true` (el valor por defecto), _Stratio Cloud Provisioner_ solo admite rangos privados: `10.0.0.0/8`, `172.16.0.0/12` y `192.168.0.0/16`.
 *** _cidr++_++block_: rango de IP en notación CIDR desde el cual se permite el acceso al _master_.
 *** _display++_++name_: nombre de la red autorizada.
-** _gcp++_++public++_++cidrs++_++access++_++enabled_ (por defecto, `false`; solo si _enable++_++private++_++endpoint_ es `true`): indica si se permite el acceso desde las direcciones IP públicas de Google Compute Engine.
+** _gcp++_++public++_++cidrs++_++access++_++enabled_ (por defecto, `false`): indica si se permite el acceso desde las direcciones IP públicas de Google Compute Engine. No se puede activar si _enable++_++private++_++endpoint_ es `true`.
 
 NOTE: Al habilitar las redes autorizadas, se bloquea todo el tráfico HTTPS externo al _master_ de Kubernetes, salvo el proveniente de los bloques CIDR indicados, de las IP públicas de Google Compute Engine y de las IP de los servicios de Google Cloud.
 
@@ -250,7 +250,7 @@ NOTE: Estos parámetros solo se aplican al crear el _cluster_. Los cambios poste
 ** _workload++_++identity++_++config_ (obligatorio): permite que las cargas de trabajo del _cluster_ de GKE suplanten las cuentas de servicio de _Identity and Access Management_ (IAM) para acceder a los servicios de Google Cloud.
 *** _enabled_ (obligatorio): habilita _Workload Identity_ en el _cluster_.
 *** _workload++_++pool_ (obligatorio; por defecto, `<project_id>.svc.id.goog`, con el `<project_id>` de `spec.credentials.gcp.project_id`): _pool_ de identidades que se utiliza para asociar las cuentas de servicio de Kubernetes con los servicios de Google Cloud.
-*** _service++_++accounts_ (obligatorio; debe incluir `flux`): lista de cuentas de servicio de Google Cloud vinculadas a cuentas de servicio de Kubernetes.
+*** _service++_++accounts_ (obligatorio): cuentas de servicio de Google Cloud vinculadas a cuentas de servicio de Kubernetes. Incluye la clave `flux` para vincular la cuenta de servicio de Flux.
 
 ==== Nodos _worker_
 

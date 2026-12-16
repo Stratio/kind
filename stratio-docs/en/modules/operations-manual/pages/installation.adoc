@@ -61,18 +61,18 @@ Reference: https://github.com/kubernetes/kubernetes/blob/master/CHANGELOG/CHANGE
 
 * Permissions
 +
-To provision on unmanaged Azure, you need an account with the same permissions as on the other supported providers. In addition, you have to define:
+To provision on unmanaged Azure, you need an account with all the necessary permissions, as with the other supported providers. In addition, you have to define:
 +
 ** A role for the cluster workers in `spec.security.nodes_identity`.
 ** A role for the control plane in `spec.security.control_plane_identity`.
 +
-If you assign the permissions at the subscription scope, we recommend these files:
+If you assign the permissions at the subscription scope, these files are recommended:
 +
 ** xref:attachment$stratio-azure-role.json[Download permissions for the Azure deployment user]
 ** xref:attachment$stratio-azure-nodes-role.json[Download permissions for the Azure workers]
 ** xref:attachment$stratio-azure-cp-role.json[Download permissions for the Azure control plane]
 +
-If you assign the permissions at the resource group scope, we recommend these files:
+If you assign the permissions at the resource group scope, these files are recommended:
 +
 ** xref:attachment$stratio-azure-role-rg.json[Download permissions for the Azure deployment user]
 ** xref:attachment$stratio-azure-nodes-role-rg.json[Download permissions for the Azure workers]
@@ -90,7 +90,7 @@ If the deployment user also prepares the _external-dns_ prerequisite of _Stratio
 
 * Certified operating systems
 +
-To guarantee compatibility between the control plane and the worker nodes in unmanaged Azure, well-configured images have to be used. We recommend generating them with https://github.com/kubernetes-sigs/image-builder[Kubernetes _Image Builder_], an official Kubernetes project tool that lets you create images adapted to different cloud providers. To learn how to create custom images, see the https://image-builder.sigs.k8s.io/[official _Image Builder_ documentation].
+To guarantee compatibility between the control plane and the worker nodes in unmanaged Azure, well-configured images have to be used. It is recommended to generate them with https://github.com/kubernetes-sigs/image-builder[Kubernetes _Image Builder_], an official Kubernetes project tool that lets you create images adapted to different cloud providers. To learn how to create custom images, see the https://image-builder.sigs.k8s.io/[official _Image Builder_ documentation].
 
 The recommended operating system is Ubuntu 22.04.
 
@@ -631,7 +631,7 @@ In both cases, the result is the same CloudFormation stack with the same role na
 
 [#nodegroup_extra_policy_arn]
 
-IMPORTANT: If you are going to activate `docker_registries[].ecr_pull_through_cache_enabled: true` in the cluster, the _MachinePool_ nodes also need the `ecr:BatchImportUpstreamImage` and `ecr:CreateRepository` permissions. Unlike the `nodes` role, the `eks-nodegroup` role *does not support inline policies*: it only supports managed policies, which are specified through their ARN. With `security.aws.create_iam: true`, first create a separate IAM policy with those permissions (see the <<_prerrequisitos_para_ecr_pull_through_cache_enabled, prerequisites for `ecr_pull_through_cache_enabled`>>) and indicate its ARN in `security.aws.nodegroup_extra_policy_arn`. During the installation, _Stratio Cloud Provisioner_ automatically associates it with the `eks-nodegroup` role, together with `AmazonEBSCSIDriverPolicy`. This field *only applies to new installations*: in an existing cluster whose IAM stack was created before this functionality, the policy has to be associated manually (see the <<_prerrequisitos_para_ecr_pull_through_cache_enabled, prerequisites for `ecr_pull_through_cache_enabled`>>). With `create_iam: false`, descriptor validation rejects this field.
+IMPORTANT: If you are going to activate `docker_registries[].ecr_pull_through_cache_enabled: true` in the cluster, the _MachinePool_ nodes also need the `ecr:BatchImportUpstreamImage` and `ecr:CreateRepository` permissions. Unlike the `nodes` role, the `eks-nodegroup` role *does not support inline policies*: it only supports managed policies, which are specified through their ARN. With `security.aws.create_iam: true`, first create a separate IAM policy with those permissions (see the <<_prerequisites_for_ecr_pull_through_cache_enabled, prerequisites for `ecr_pull_through_cache_enabled`>>) and indicate its ARN in `security.aws.nodegroup_extra_policy_arn`. During the installation, _Stratio Cloud Provisioner_ automatically associates it with the `eks-nodegroup` role, together with `AmazonEBSCSIDriverPolicy`. This field *only applies to new installations*: in an existing cluster whose IAM stack was created before this functionality, the policy has to be associated manually (see the <<_prerequisites_for_ecr_pull_through_cache_enabled, prerequisites for `ecr_pull_through_cache_enabled`>>). With `create_iam: false`, descriptor validation rejects this field.
 
 |Yes
 
@@ -678,7 +678,7 @@ In this section, the worker node groups and their characteristics are indicated.
 |No
 
 |_quantity_
-|Number of nodes in the group. We recommend a multiple of 3 to avoid imbalances.
+|Number of nodes in the group. It is recommended to use a multiple of 3 to avoid imbalances.
 |15
 |No
 
@@ -739,8 +739,8 @@ a|
 ----
 additional_labels:
   goog-gke-node-pool-provisioning-model: on-demand
-  entorno: producción
-  equipo: datos
+  environment: production
+  team: data
 ----
 
 |Yes
@@ -760,7 +760,7 @@ root_volume:
 |Yes
 
 |_ssh++_++key_
-|Public SSH key to access the worker nodes. It must be created in AWS beforehand. We recommend not adding any SSH key to the nodes.
+|Public SSH key to access the worker nodes. It must be created in AWS beforehand. It is recommended not to add any SSH key to the nodes.
 |prod-key
 |Yes
 |===
@@ -1252,7 +1252,7 @@ In EKS clusters, a controller (_aws-load-balancer-controller_) can be deployed t
 
 Since this deployment is not enabled by default, you have to indicate it in the `ClusterConfig` resource of the cluster descriptor, with `spec.eks_lb_controller: true`.
 
-To authorize the controller, https://docs.aws.amazon.com/es_es/eks/latest/userguide/iam-roles-for-service-accounts.html[IAM roles for service accounts] are used, so the corresponding IAM objects have to be created:
+To authorize the controller, https://docs.aws.amazon.com/eks/latest/userguide/iam-roles-for-service-accounts.html[IAM roles for service accounts] are used, so the corresponding IAM objects have to be created:
 
 * Define these environment variables:
 +
@@ -1267,7 +1267,7 @@ export AWS_IAM_POLICY_NAME="${AWS_EKS_CLUSTER_NAME}-lb-controller-manager"
 export AWS_IAM_ROLE_NAME="${AWS_EKS_CLUSTER_NAME}-lb-controller-manager"
 ----
 
-* https://docs.aws.amazon.com/es_es/IAM/latest/UserGuide/id_roles_create.html[Create the IAM role] that the service account of the _aws-load-balancer-controller_ deployment is going to use, with this trust policy:
+* https://docs.aws.amazon.com/IAM/latest/UserGuide/id_roles_create.html[Create the IAM role] that the service account of the _aws-load-balancer-controller_ deployment is going to use, with this trust policy:
 +
 [source,console]
 ----
@@ -1294,7 +1294,7 @@ EOF
 $ aws iam create-role --role-name ${AWS_IAM_ROLE_NAME} --assume-role-policy-document file://trustpolicy.json
 ----
 
-* https://docs.aws.amazon.com/es_es/IAM/latest/UserGuide/access_policies_create.html[Create the IAM policy] with the strictly necessary permissions:
+* https://docs.aws.amazon.com/IAM/latest/UserGuide/access_policies_create.html[Create the IAM policy] with the strictly necessary permissions:
 +
 [source,console]
 ----
@@ -1363,7 +1363,7 @@ EOF
 $ aws iam create-policy --policy-name ${AWS_IAM_POLICY_NAME} --policy-document file://policy.json
 ----
 
-* https://docs.aws.amazon.com/es_es/IAM/latest/UserGuide/access_policies_manage-attach-detach.html[Associate the IAM policy] with the role that you have created:
+* https://docs.aws.amazon.com/IAM/latest/UserGuide/access_policies_manage-attach-detach.html[Associate the IAM policy] with the role that you have created:
 +
 [source,console]
 ----

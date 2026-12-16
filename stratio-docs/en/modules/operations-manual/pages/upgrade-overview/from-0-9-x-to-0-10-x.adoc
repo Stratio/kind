@@ -86,7 +86,7 @@ Target versions of the first step:
 
 | Cluster API, bootstrap, and control plane
 | v1.13.8
-| If the kubeadm providers are below v1.10, the script updates them to v1.10.10.
+| If the kubeadm providers are below v1.10, the script upgrades them to v1.10.10 first and then to v1.13.8.
 
 | CAPA (EKS)
 | v2.13.1
@@ -286,7 +286,7 @@ The second step updates the cluster charts and the Kubernetes version. It starts
 | Provider | Difference
 
 | EKS
-| Changing `k8s_version` to 1.37 and running CAPA increases the control plane from minor to minor. Meanwhile, the CAPA logs show transient errors of the EKS add-ons, which resolve on their own. Afterward, the script waits for all the nodegroups and the nodes to reach version 1.37.
+| A single change of `k8s_version` to 1.37, and CAPA upgrades the control plane one minor at a time. Meanwhile, the CAPA logs show transient errors of the EKS add-ons, which resolve on their own. Afterward, the script waits for all the nodegroups and the nodes to reach version 1.37.
 
 | Azure VMs
 | One change of `k8s_version` per minor (`1.35` → `1.36` → `1.37`), each one with the node image of `--node-image-map`. At the end, the script sets the _cloud-controller-manager_ to the target minor version.
@@ -313,5 +313,5 @@ The point of no return is changing `KeosCluster.spec.k8s_version`. The script re
 
 === Notices of the second step
 
-* In EKS and in Azure VMs, the script leaves _cluster-autoscaler_ with the upstream image `v1.37.0`. With a private registry, the image must be available at `<registry>/autoscaling/cluster-autoscaler` before executing the script. With ECR pull-through cache, the cache is downloaded at `<registry>/k8s/autoscaling/cluster-autoscaler`.
+* In EKS and in Azure VMs, the script leaves _cluster-autoscaler_ with the upstream image `v1.37.0`. With a private registry, the image must be available at `<registry>/autoscaling/cluster-autoscaler` before executing the script. With ECR pull-through cache, the cache downloads the image to `<registry>/k8s/autoscaling/cluster-autoscaler`.
 * With Calico v3.33.1, `kubectl get tigerastatus` shows `tiers` as `Degraded` with the `Waiting for Tigera API server` message. This is expected: _Stratio Cloud Provisioner_ does not deploy the Calico API server. The rest of the Calico components remain `Available`.

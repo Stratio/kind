@@ -23,7 +23,7 @@ En EKS, los nodos _worker_ usan las AMI que gestiona EKS para el tipo indicado e
 
 * AWS CloudFormation
 +
-WARNING: Si no has creado previamente el _stack_ de AWS CloudFormation ni los requisitos de IAM en la cuenta, establece el parámetro `spec.security.aws.create_iam` en `true` (por defecto, es `false`).
+WARNING: Si no has creado previamente el _stack_ de AWS CloudFormation o los requisitos de IAM en la cuenta, establece el parámetro `spec.security.aws.create_iam` en `true` (por defecto, es `false`).
 
 === GKE
 
@@ -66,13 +66,13 @@ Para aprovisionar en Azure no gestionado, necesitas una cuenta con todos los per
 ** Un rol para los _workers_ del _cluster_ en `spec.security.nodes_identity`.
 ** Un rol para el _control plane_ en `spec.security.control_plane_identity`.
 +
-Si asignas los permisos en el ámbito de la suscripción, te recomendamos estos ficheros:
+Si asignas los permisos en el ámbito de la suscripción, se recomiendan estos ficheros:
 +
 ** xref:attachment$stratio-azure-role.json[Descargar permisos para el usuario de despliegue de Azure]
 ** xref:attachment$stratio-azure-nodes-role.json[Descargar permisos para los _workers_ de Azure]
 ** xref:attachment$stratio-azure-cp-role.json[Descargar permisos para el _control plane_ de Azure]
 +
-Si asignas los permisos en el ámbito del grupo de recursos, te recomendamos estos ficheros:
+Si asignas los permisos en el ámbito del grupo de recursos, se recomiendan estos ficheros:
 +
 ** xref:attachment$stratio-azure-role-rg.json[Descargar permisos para el usuario de despliegue de Azure]
 ** xref:attachment$stratio-azure-nodes-role-rg.json[Descargar permisos para los _workers_ de Azure]
@@ -90,7 +90,7 @@ Si el usuario de despliegue también prepara el prerrequisito de _external-dns_ 
 
 * Sistemas operativos certificados
 +
-Para garantizar la compatibilidad entre el _control plane_ y los nodos _worker_ en Azure no gestionado, hay que usar imágenes bien configuradas. Te recomendamos generarlas con el https://github.com/kubernetes-sigs/image-builder[_Image Builder_ de Kubernetes], una herramienta oficial del proyecto Kubernetes que permite crear imágenes adaptadas a distintos proveedores de _cloud_. Para aprender a crear imágenes personalizadas, consulta la https://image-builder.sigs.k8s.io/[documentación oficial de _Image Builder_].
+Para garantizar la compatibilidad entre el _control plane_ y los nodos _worker_ en Azure no gestionado, hay que usar imágenes bien configuradas. Se recomienda generarlas con el https://github.com/kubernetes-sigs/image-builder[_Image Builder_ de Kubernetes], una herramienta oficial del proyecto Kubernetes que permite crear imágenes adaptadas a distintos proveedores de _cloud_. Para aprender a crear imágenes personalizadas, consulta la https://image-builder.sigs.k8s.io/[documentación oficial de _Image Builder_].
 
 El sistema operativo recomendado es Ubuntu 22.04.
 
@@ -528,7 +528,7 @@ clusterawsadm bootstrap iam create-cloudformation-stack \
   --region <region>
 ----
 
-NOTE: La política de _cluster-autoscaler_ (`cluster-autoscaler.cluster-api-provider-aws.sigs.k8s.io`) no forma parte del _stack_. La asocian al rol `eks-nodegroup` de _Stratio Cloud Provisioner_ (al crear el _cluster_) y al script `upgrade-provisioner.py` (al actualizarlo). Las actualizaciones del _stack_ no la eliminan. No la añadas a esta configuración: si el _stack_ la incluye, la siguiente actualización sin ella la quita de los roles.
+NOTE: La política de _cluster-autoscaler_ (`cluster-autoscaler.cluster-api-provider-aws.sigs.k8s.io`) no forma parte del _stack_. _Stratio Cloud Provisioner_ la asocia al rol `eks-nodegroup` al crear el _cluster_ y el _script_ `upgrade-provisioner.py`, al actualizarlo. Las actualizaciones del _stack_ no la eliminan. No la añadas a esta configuración: si el _stack_ la incluye, la siguiente actualización sin ella la quita de los roles.
 
 === Uso de `role_arn` en el descriptor de credenciales
 
@@ -678,7 +678,7 @@ En este apartado se indican los grupos de nodos _worker_ y sus características.
 |No
 
 |_quantity_
-|Número de nodos del grupo. Te recomendamos que sea un múltiplo de 3 para evitar desequilibrios.
+|Número de nodos del grupo. Se recomienda que sea un múltiplo de 3 para evitar desequilibrios.
 |15
 |No
 
@@ -760,7 +760,7 @@ root_volume:
 |Sí
 
 |_ssh++_++key_
-|Clave SSH pública para acceder a los nodos _worker_. Debe estar creada previamente en AWS. Te recomendamos no añadir ninguna clave SSH a los nodos.
+|Clave SSH pública para acceder a los nodos _worker_. Debe estar creada previamente en AWS. Se recomienda no añadir ninguna clave SSH a los nodos.
 |prod-key
 |Sí
 |===

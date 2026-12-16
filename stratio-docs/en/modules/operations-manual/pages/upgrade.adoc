@@ -239,11 +239,11 @@ WARNING: The `--private` flag is only necessary if you want to *force the use of
 
 This step is common to `ecr_pull_through.py` and `upgrade-provisioner.py` (see the <<_migration_to_ecr_pull_through_cache, migration to ECR pull-through cache>> and the <<upgrade_provisioner_sintaxis, syntax of `upgrade-provisioner.py`>>). `upgrade-providers.py` uses the same image, but with other mounts (see the <<upgrade_providers, migration of the providers to Cluster API v1beta2>>).
 
-Download the image. In this command and in the following ones, replace `0.10.x` with the latest published patch of 0.10 (for example, `0.10.0`):
+Download the image. In this command and in the following ones, replace `0.10.X` with the latest published patch of 0.10 (for example, `0.10.0`):
 
 [source,bash]
 ----
-docker pull <registry>/stratio/cloud-provisioner-upgrade:0.10.x
+docker pull <registry>/stratio/cloud-provisioner-upgrade:0.10.X
 ----
 
 Start the container:
@@ -251,7 +251,7 @@ Start the container:
 [source,bash]
 ----
 docker run \
-  --name cloud-provisioner-upgrade-0.10.x \
+  --name cloud-provisioner-upgrade-0.10.X \
   --net host \
   -it \
   -v $PWD/secrets.yml:/upgrade/secrets.yml \
@@ -259,7 +259,7 @@ docker run \
   -v ~/.aws:/upgrade/.aws \
   -v $PWD/backup:/upgrade/backup \
   -v $PWD/keos.yaml:/upgrade/keos.yaml \
-  <registry>/stratio/cloud-provisioner-upgrade:0.10.x
+  <registry>/stratio/cloud-provisioner-upgrade:0.10.X
 ----
 
 NOTE: Mount the `keos.yaml` that _Stratio KEOS_ uses (the one from its working directory). If you activate the pull-through cache, `ecr_pull_through.py` sets `docker_registry.ecr_pull_through_cache_enabled: true` in it. Before starting the container, check that the file exists; if it doesn't, Docker creates a directory with that name and the script exits, indicating it could not update `keos.yaml`.
@@ -282,16 +282,16 @@ The `ecr_pull_through.py` script updates _cluster-operator_ to the specified ver
 
 NOTE: This operation is independent of the rest of the update. Normally, it runs before `upgrade-provisioner.py` within the same update cycle when you want to activate the pull-through cache during an upgrade.
 
-Before applying any changes, the script automatically saves a copy of the previous state in `backup/ecr_pull_through/<timestamp>/`: the `keosclusters.installer.stratio.com` and `clusterconfigs.installer.stratio.com` CRDs, the `ConfigMap` of _cluster-operator_ values, and a `state.json` with the previous version and URLs. The `--restore` flag uses this copy to undo the operation (see the <<_recovery_from_failures, failure recovery of `ecr_pull_through.py`>>).
+Before applying any changes, the script automatically saves a copy of the previous state in `backup/ecr_pull_through/<timestamp>/`: the `keosclusters.installer.stratio.com` and `clusterconfigs.installer.stratio.com` CRDs, the `ConfigMap` of _cluster-operator_ values, and a `state.json` with the previous version and URLs. The `--restore` flag uses this copy to undo the operation (see the <<_failure_recovery, failure recovery of `ecr_pull_through.py`>>).
 
 IMPORTANT: This backup mechanism and the `--restore` flag are exclusive to `ecr_pull_through.py`. `upgrade-provisioner.py` makes other backups: the manifests of `clusterctl move`, the Capsule webhooks, and the secrets of the CAPX namespaces. They are activated by default and are deactivated with `--disable-backup` (see the <<upgrade_provisioner_sintaxis, syntax of `upgrade-provisioner.py`>>). Failure recovery is automatic and internal, and there is no `--restore` equivalent you can run manually. Do not assume that the behavior of one script applies to the other.
 
-WARNING: If you activate `ecr_pull_through_cache_enabled` in an existing cluster, the image paths of the components already deployed that do not change version in the same execution are not rewritten. See the xref:operations-manual:installation.adoc#_repositorios_de_docker[note about the day-0 configuration].
+WARNING: If you activate `ecr_pull_through_cache_enabled` in an existing cluster, the image paths of the components already deployed that do not change version in the same execution are not rewritten. See the xref:operations-manual:installation.adoc#_docker_repositories[note about the day-0 configuration].
 
 === Prerequisites
 
 * The pull-through cache rules must already exist in the AWS account for the upstreams that _Stratio KEOS_ uses (`registry.k8s.io`, `docker.io`, `ghcr.io`, `quay.io`, and `public.ecr.aws`). The script does not create them.
-* The EC2 node role needs the IAM permissions `ecr:BatchImportUpstreamImage` and `ecr:CreateRepository` (it is the xref:operations-manual:installation.adoc#_rrerequisites_for_ecr_pull_through_cache_enabled[same requirement as in the day-0 configuration]). Without them, the nodes cannot download images from the cache, even if the rules exist. If the cluster was created without `ecr_pull_through_cache_enabled`, add these permissions to the IAM stack with `clusterawsadm` before executing this script.
+* The EC2 node role needs the IAM permissions `ecr:BatchImportUpstreamImage` and `ecr:CreateRepository` (it is the xref:operations-manual:installation.adoc#_prerequisites_for_ecr_pull_through_cache_enabled[same requirement as in the day-0 configuration]). Without them, the nodes cannot download images from the cache, even if the rules exist. If the cluster was created without `ecr_pull_through_cache_enabled`, add these permissions to the IAM stack with `clusterawsadm` before executing this script.
 * The target Helm repository has to already publish the _cluster-operator_ chart in the version indicated in `--cluster-operator`, and the container registry has to have its image.
 
 === Syntax
@@ -331,7 +331,7 @@ python3 ecr_pull_through.py -p <vault-password> --cluster-operator <version>
 | No
 
 | `--restore`
-| Restores a previous backup instead of updating (see the <<_recovery_from_failures, failure recovery of `ecr_pull_through.py`>>). Without a path, it restores the most recent one from `backup/ecr_pull_through/`. With `--restore`, `--cluster-operator` is no longer required.
+| Restores a previous backup instead of updating (see the <<_failure_recovery, failure recovery of `ecr_pull_through.py`>>). Without a path, it restores the most recent one from `backup/ecr_pull_through/`. With `--restore`, `--cluster-operator` is no longer required.
 | _(none: update mode)_
 | No
 |===
@@ -431,7 +431,7 @@ Download the image of 0.10.x (the latest published patch):
 
 [source,bash]
 ----
-docker pull <registry>/stratio/cloud-provisioner-upgrade:0.10.x
+docker pull <registry>/stratio/cloud-provisioner-upgrade:0.10.X
 ----
 
 Start the container:
@@ -445,10 +445,10 @@ docker run \
   -v $PWD/.kube/config:/upgrade/.kube/config \
   -v ~/.aws:/upgrade/.aws \
   -v $PWD/backup:/upgrade/backup \
-  <registry>/stratio/cloud-provisioner-upgrade:0.10.x
+  <registry>/stratio/cloud-provisioner-upgrade:0.10.X
 ----
 
-NOTE: This script does not need `secrets.yml` or the Vault password; it reads the credentials of the secrets provider already in the cluster. Mounting `~/.aws` is only necessary in EKS.
+NOTE: This script does not need `secrets.yml` or the Vault password; it reads the provider credentials from a `Secret` that already exists in the cluster. Mounting `~/.aws` is only necessary in EKS.
 
 === Syntax
 
@@ -506,7 +506,7 @@ Before the first step that modifies the cluster, the script requests confirmatio
 
 | `--resume-from`
 | —
-| Backup of a previous execution that failed halfway. See the <<_recovery_from_failures, failure recovery>>.
+| Backup of a previous execution that failed halfway. See the <<upgrade_providers_recuperacion, failure recovery>>.
 
 | `--clusterctl`, `--clusterctl-v1beta1`
 | `clusterctl-v1.13.8`, `clusterctl`
@@ -581,7 +581,7 @@ kubectl get crd clusters.cluster.x-k8s.io -o jsonpath='{.status.storedVersions}'
 kubectl get keoscluster <cluster-name> -n cluster-<cluster-name>
 ----
 
-*Expected output:* the providers at the target version `["v1beta2"]` and the `KeosCluster` with `READY = true`.
+*Expected output:* the providers at the target version, `["v1beta2"]` in the second command, and the `KeosCluster` with `READY = true`.
 
 == Use of the update script
 
@@ -620,7 +620,7 @@ Platform test images for the change from 1.35 to 1.37 are available in the Commu
 
 ====
 
-Each value must be the complete identifier of a managed image (`/subscriptions/<id>/resourceGroups/<group>/providers/Microsoft.Compute/images/<name>`) or of a Community Gallery image (`/CommunityGalleries/<gallery>/Images/<image>/Versions/<version>`). The script validates it and stops if it is not. Images from a private Compute Gallery are not supported, because the `KeosCluster` webhook rejects them. Add `--private` if the charts and the images are served from a private registry (see the <<_use_of_the_private_flag, use of the `--private` flag>>). The final redirection is optional, but we recommend it: the script does not generate any log of its own and `/upgrade/backup` is a volume mounted from the host, so the file is kept after deleting the container.
+Each value must be the complete identifier of a managed image (`/subscriptions/<id>/resourceGroups/<group>/providers/Microsoft.Compute/images/<name>`) or of a Community Gallery image (`/CommunityGalleries/<gallery>/Images/<image>/Versions/<version>`). The script validates it and stops if it is not. Images from a private Compute Gallery are not supported, because the `KeosCluster` webhook rejects them. Add `--private` if the charts and the images are served from a private registry (see the <<_use_of_the_private_flag, use of the `--private` flag>>). The final redirection is optional, but recommended: the script does not generate any log of its own and `/upgrade/backup` is a volume mounted from the host, so the file is kept after deleting the container.
 
 To see all the available options:
 
@@ -666,7 +666,7 @@ Main options:
 | No
 
 | `--disable-prepare-capsule`
-| Deactivates the temporary exclusion of the system namespaces (`kube-system`, `tigera-operator`, `calico-system`, `cert-manager`, `capi-system`, etc.) in the Capsule admission webhooks, which prevents them from interfering with the update.
+| Deactivates the temporary exclusion of the system namespaces (`kube-system`, `tigera-operator`, `calico-system`, `cert-manager`, `capi-system`, etc.) in the Capsule admission webhooks. That exclusion prevents the webhooks from interfering with the upgrade.
 | `False`
 | No
 
@@ -696,7 +696,7 @@ Main options:
 | Only in Azure VMs
 
 | `--start-from-k8s-version`
-| Omits the `[y/N]` confirmation prior to the `k8s_version` change (see the <<_prompts_interactivos, interactive prompts>>). In AWS, the change remains a single `--k8s-version`; in Azure VMs and GKE, it remains a sequence of minor-to-minor changes, not a mechanism to resume from an intermediate step.
+| Omits the `[y/N]` confirmation prior to the `k8s_version` change (see the <<_interactive_prompts, interactive prompts>>). In AWS, the change remains a single `--k8s-version`; in Azure VMs and GKE, it remains a sequence of minor-to-minor changes, not a mechanism to resume from an intermediate step.
 | `False`
 | No
 
@@ -716,7 +716,7 @@ Main options:
 | No
 |===
 
-TIP: We recommend always first executing with `--dry-run` to detect obvious problems without risk (nonexistent repository or chart, invalid credentials, or unmet prerequisites). But a `--dry-run` without errors *does not guarantee* that the real update ends without problems: this mode does not execute any command that modifies the cluster (`apply`, `patch`, `delete`, `scale`, `create`, `annotate`, or `label`), so it does not test the failures that only appear when applying those changes (a webhook that rejects a specific change or a `HelmRelease` reconciliation that fails).
+TIP: It is recommended to always execute first with `--dry-run` to detect obvious problems without risk (nonexistent repository or chart, invalid credentials, or unmet prerequisites). But a `--dry-run` without errors *does not guarantee* that the real update ends without problems: this mode does not execute any command that modifies the cluster (`apply`, `patch`, `delete`, `scale`, `create`, `annotate`, or `label`), so it does not test the failures that only appear when applying those changes (a webhook that rejects a specific change or a `HelmRelease` reconciliation that fails).
 
 === Interactive prompts
 
@@ -734,7 +734,7 @@ To automate the execution (for example, in a pipeline), combine `-y` and `--star
 
 === Failure recovery
 
-As indicated in the <<_migración_a_ecr_pull_through_cache, migration to ECR pull-through cache>>, `upgrade-provisioner.py` does not have a flag equivalent to `--restore` in `ecr_pull_through.py`. Recovery is automatic and internal: the script activates it when it detects a failure in what this document calls the "critical section". It is the stretch of the update in which _cluster-operator_ is suspended, `keoscluster-controller-manager` is stopped, and the `KeosCluster` webhooks are deactivated. To know if a failure occurred in that stretch, search in the console output for the message `[INFO] Suspending cluster-operator helmrelease:`. If that message appears and the failure occurred before `[INFO] Resuming cluster-operator helmrelease: OK`, then the failure occurred in the critical section.
+As indicated in the <<_migration_to_ecr_pull_through_cache, migration to ECR pull-through cache>>, `upgrade-provisioner.py` does not have a flag equivalent to `--restore` in `ecr_pull_through.py`. Recovery is automatic and internal: the script activates it when it detects a failure in what this document calls the "critical section". It is the stretch of the update in which _cluster-operator_ is suspended, `keoscluster-controller-manager` is stopped, and the `KeosCluster` webhooks are deactivated. To know if a failure occurred in that stretch, search in the console output for the message `[INFO] Suspending cluster-operator helmrelease:`. If that message appears and the failure occurred before `[INFO] Resuming cluster-operator helmrelease: OK`, then the failure occurred in the critical section.
 
 Automatic recovery restores the webhooks and restarts the controller (in EKS, it also restores Capsule), but *does not cover all possible failures*. The most common case is described below.
 
@@ -822,7 +822,7 @@ Unlike AWS, the script cannot apply a single change to the final minor version o
 
 This has practical consequences:
 
-* *`--node-image-map` is required* for any change of `k8s_version` in Azure VMs. It is a JSON file mapping each intermediate minor to its VM image (see the flags table). Without it, the script stops before touching anything. Each step needs the image for *its* minor, not the final destination: CAPI requires that a new machine exactly match the control plane version at the moment of creation.
+* *`--node-image-map` is required* for any change of `k8s_version` in Azure VMs. It is a JSON map of each intermediate minor to its VM image (see the flags table). Without it, the script stops before touching anything. Each step needs the image for *its* minor, not the final destination: CAPI requires that a new machine exactly match the control plane version at the moment of creation.
 * The complete process takes longer than in EKS, because there are several consecutive control plane updates (each with its convergence wait and a margin between steps), not just one.
 * During the entire version change, the script automatically applies and reverts two temporary changes:
 ** Extends the `GlobalNetworkPolicy` of Calico to allow traffic from the control plane, so connectivity isn't cut while control plane nodes are on different versions.
