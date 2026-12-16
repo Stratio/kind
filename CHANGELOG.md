@@ -13,6 +13,55 @@ All notable changes to this project will be documented in this file.
 * [PLT-5570] Docs (operations manual, unmanaged Azure): replacing control-plane nodes (self-healing, `size`/`node_image`/disk
   changes in the `KeosCluster`) now tells how to open the `allow-all-traffic-from-control-plane` GlobalNetworkPolicy before a
   planned change and how to regenerate it with the current control-plane nodes afterwards.
+* [fix-documentacion] Docs (versions): the upgrade pages, the 0.7.x → 0.9.x route sheet and the offline image lists carry the
+  0.9.11 release (cloud-provisioner 0.9.11, cluster-operator 0.7.8, CAPG 1.6.1-0.4.4) and aws-load-balancer-controller 3.6.3;
+  the API reference links the Kubernetes 1.35 API; en/ fixes the pod CIDR ranges in the architecture page and names
+  Ubuntu 22.04 in the unmanaged Azure quick start.
+* [fix-documentacion] Docs (known issues): the cluster-autoscaler entry no longer limits EKS to clusters upgraded from 0.7.
+  It affects the EKS _MachinePool_ groups and the _MachineDeployment_ groups not yet migrated, and the condition is a
+  node after the last cluster-autoscaler restart.
+* [fix-documentacion] Docs (installation): the worker nodes section no longer points to custom EKS AMIs; EKS rejects
+  worker groups with `node_image` and the image is chosen with `ami_type`.
+* [fix-documentacion] Docs (installation): the GKE descriptor example no longer pins cluster-operator 0.7.6; a note
+  explains that without `cluster_operator_version` the highest chart version in the Helm repository is installed.
+* [fix-documentacion] Docs (installation): the Helm repository `type` row lists every accepted value (`ecr`, `acr`, `gar`,
+  `generic`).
+* [fix-documentacion] Docs (operations manual): new warning in vertical scaling. On EKS (MachinePool groups) and GKE, some
+  changes replace the group and leave it without nodes for minutes; on EKS, with a single worker group, the cluster is left
+  without nodes and does not recover.
+* [fix-documentacion] Docs (operations manual, GKE): declaring a label GKE already set on the node pool does not recreate
+  its nodes; only a new label does.
+* [fix-documentacion] Docs (release notes): entry for 0.9.10.
+* [fix-documentacion] Docs (upgrade): the upgrade image path is `<registry>/stratio/cloud-provisioner-upgrade` (the commands
+  had no `stratio/`, a path that does not exist in the registries) and the commands use `0.9.X` with a note to use the
+  latest published 0.9 patch.
+* [fix-documentacion] Docs (quick start, GKE): Kubernetes version 1.35 instead of 1.28, and `cidr_blocks` no longer claims that
+  `gcp_public_cidrs_access_enabled` is always "true" (it defaults to "false"); with the private endpoint, `cidr_blocks`
+  only accepts private ranges.
+* [fix-documentacion] Docs (quick start, Azure): the "Next steps" section appears once; it was repeated at the end of the
+  page.
+* [fix-documentacion] Docs (quick start, GKE): the bastion no longer needs a local `cloud-provisioner` image and the create
+  command no longer uses `--use-local-stratio-image`; the image is pulled from the registry, as on EKS and Azure.
+* [fix-documentacion] Docs (quick start, GKE): new note in "Next steps": the `.kube/config` kubeconfig stops working in less
+  than an hour; it points to the operations manual to get a new one.
+* [fix-documentacion] Docs (installation): the "Cluster creation" sample output is the step list of a real GKE create; it
+  showed steps the binary no longer runs and lacked the Helm, Flux and cleanup steps.
+* [fix-documentacion] Docs (quick start, EKS): the create sample output is the step list of a real EKS create with ECR as
+  private registry, `create_iam`, cluster-autoscaler and `eks_lb_controller`.
+* [fix-documentacion] Docs (quick start, Azure): the create sample output is the step list of a real Azure create with ACR
+  as private registry and cluster-autoscaler.
+* [fix-documentacion] Docs (quick start, GKE): the create sample output ends with the "Cleaning up temporary cluster" step,
+  as a real create does.
+* [fix-documentacion] Docs (offline installation, common images): the Calico images come from `docker.io/calico`, not
+  `quay.io/calico`; only `tigera/operator` comes from quay.io.
+* [fix-documentacion] Docs (installation): Ubuntu 22.04 is no longer described as the Azure controller default, and the
+  Elasticsearch note names the Bottlerocket images EKS uses (`vm.max_map_count` 1048576) instead of Amazon Linux 2.
+* [fix-documentacion] Docs (offline installation, Azure VMs): the etcd tag is `3.6.6-0` (it has no `v` prefix).
+* [fix-documentacion] Docs (operations manual): the EKS token used by the `kw` alias lasts 15 minutes, not 10.
+* [fix-documentacion] Docs (API reference, en): the `eks_lb_controller` row renders its name in bold and its default in
+  italics, as the other rows.
+* [fix-documentacion] Docs (quick start, installation): the create sample outputs show the `cloud-provisioner:0.9.10`
+  image.
 
 ## 0.9.10 (2026-11-27)
 
