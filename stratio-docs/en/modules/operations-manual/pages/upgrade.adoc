@@ -35,7 +35,7 @@ To ensure a reproducible execution environment, the `cloud-provisioner-upgrade:0
 
 This script does not upgrade Cluster API or its providers: `upgrade-providers.py` does that before, which leaves them at the versions of the xref:operations-manual:upgrade-overview/from-0-9-x-to-0-10-x.adoc#components[path sheet].
 
-NOTE: In `cloud-provider-azure`, the script also sets the image tag of `cloudControllerManager` and `cloudNodeManager` to a known, published version because, in some minors, the chart itself can reference a tag that hasn't been published yet. When it upgrades the chart, it uses the cluster's current minor. At the end of the `k8s_version` change, it updates it to the target minor: `v1.37.5` for 1.37. If a minor is not in the script's internal table, it shows a notice and leaves the chart's default values.
+NOTE: In `cloud-provider-azure`, the script also sets the image tag of `cloudControllerManager` and `cloudNodeManager` to a known, published version because, in some minors, the chart itself can reference a tag that hasn't been published yet. When it upgrades the chart, it uses the cluster's current minor. At the end of the `k8s_version` change, it switches it to the target minor: `v1.37.5` for 1.37. If a minor is not in the script's internal table, it shows a notice and leaves the chart's default values.
 
 == Requirements
 
@@ -342,7 +342,7 @@ When it starts, if `--helm-registry` is not specified, the script shows the Helm
 
 If the failure is because the image or chart of the indicated version hasn't been published in the target repository yet, the simplest fix is to publish what is missing and run the script again: it is idempotent with respect to a previous incomplete attempt, so nothing needs to be restored.
 
-To undo an upgrade applied totally or partially, use `--restore` with the same credentials (`-p`, `-s`, and `-k`):
+To undo a fully or partially applied upgrade, use `--restore` with the same credentials (`-p`, `-s`, and `-k`):
 
 [source,bash]
 ----
@@ -782,7 +782,7 @@ NOTE: When upgrading the _cluster-autoscaler_ chart (in the *Chart upgrade* step
 ** Upgrades the charts specific to the provider (_aws-load-balancer-controller_ and the Azure CSI controllers).
 ** In EKS with _cluster-autoscaler_, first removes the second instance, `cluster-autoscaler-aws`, that the upgrade to version 0.9.x installs, if it exists. Afterward, _cluster-autoscaler_ switches to the `aws` provider and remains the only instance, with 0 replicas until the end.
 ** In EKS and in Azure VMs, sets in _cluster-autoscaler_ the upstream image `v1.37.0`: `registry.k8s.io/autoscaling/cluster-autoscaler` without a private registry and `<registry>/autoscaling/cluster-autoscaler` with a private registry (`<registry>/k8s/autoscaling/cluster-autoscaler` with ECR pull-through cache).
-** In Azure VMs and in GKE, restores the original configuration of the Capsule webhooks. In EKS, it does it at the end, in the post-upgrade.
+** In Azure VMs and in GKE, restores the original configuration of the Capsule webhooks. In EKS, it restores it at the end, during the post-upgrade step.
 
 . *Preparation of _cluster-operator_*
 ** Suspends the `HelmRelease` of _cluster-operator_.
@@ -811,7 +811,7 @@ IMPORTANT: In AWS, this step upgrades the control plane and the _MachinePool_ gr
 ** In EKS, waits for all nodegroups and nodes to reach the target minor. It obtains the nodegroups from the `AWSManagedMachinePool` of the cluster, so it does not need the `eks:ListNodegroups` permission.
 ** In Azure VMs, changes the images of `cloudControllerManager` and `cloudNodeManager` to those of the target minor.
 ** Returns _cluster-autoscaler_ to the replicas it had before the upgrade.
-** In EKS, waits up to 30 minutes for all EKS add-ons to reach `ACTIVE` in their version and for the `AWSManagedControlPlane` to be ready, because EKS updates them after the `k8s_version` change. Until then, it keeps Capsule excluded, then restores it afterward.
+** In EKS, waits up to 30 minutes for all EKS add-ons to reach `ACTIVE` in their version and for the `AWSManagedControlPlane` to be ready, because EKS upgrades them after the `k8s_version` change. It keeps Capsule excluded until then and restores it afterward.
 ** If some add-on does not reach `ACTIVE`, the script restores Capsule anyway and ends with the error `EKS add-ons not ACTIVE or AWSManagedControlPlane not Ready after 30m`, followed by each pending add-on and its incident.
 
 [#_bump_de_k8s_version_en_azure_vms]
