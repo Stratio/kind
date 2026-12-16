@@ -70,7 +70,7 @@ The upgrade is only supported in three environments. Any other combination of pr
 | 1
 | `upgrade-providers.py`
 | The Cluster API core, its bootstrap and control plane providers, the infrastructure provider, and _cluster-operator_.
-| _cluster-operator_ 0.8.0 reads and writes the Cluster API objects in `v1beta2`, so it needs Cluster API to already be at v1.13.8.
+| _cluster-operator_ 0.8.1 reads and writes the Cluster API objects in `v1beta2`, so it needs Cluster API to already be at v1.13.8.
 
 | 2
 | The `upgrade-provisioner.py` of 0.10.x
@@ -115,7 +115,7 @@ Target versions of the first step:
 |===
 | Check | Why
 
-| The cluster registry has the target images for the providers and the chart, and the image for _cluster-operator_ 0.8.0.
+| The cluster registry has the target images for the providers and the chart, and the image for _cluster-operator_ 0.8.1.
 | The cluster downloads the images from that registry, and the script does not check in advance that they exist.
 
 | In EKS, the kubeconfig obtains the token through `exec`. In GKE, the token is generated just before the container launches.
@@ -264,7 +264,7 @@ The second step upgrades the cluster charts and the Kubernetes version. It start
 | `upgrade-providers.py` has finished and the providers are at the versions of <<components, Components and upgrade order>>.
 | When it starts, `upgrade-provisioner.py` checks that each provider is exactly at its target version. If not, it stops without making any changes.
 
-| The cluster registry has the charts and the images of 0.10.x: Calico v3.33.1, Flux 2.18.4, _cert-manager_ v1.21.3, _cluster-operator_ 0.8.0, and, in EKS and in Azure VMs with a private registry, the upstream image of _cluster-autoscaler_ `v1.37.0`.
+| The cluster registry has the charts and the images of 0.10.x: Calico v3.33.1, Flux 2.18.4, _cert-manager_ v1.21.3, _cluster-operator_ 0.8.1, and, in EKS and in Azure VMs with a private registry, the upstream image of _cluster-autoscaler_ `v1.37.0`.
 | The cluster downloads them from that registry, and the script does not check in advance that they exist.
 
 | In Azure VMs, the cluster is on Kubernetes 1.35.
