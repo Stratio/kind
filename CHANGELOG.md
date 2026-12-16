@@ -4,6 +4,9 @@ All notable changes to this project will be documented in this file.
 
 ## 0.9.12 (upcoming)
 
+* [PLT-6083] EKS (Kubernetes 1.35): `create cluster` and `upgrade-provisioner.py` install the aws-load-balancer-controller chart
+  3.8.0, whose default image is v3.8.0; it fixes GHSA-xh24-9qpg-8w28.
+
 * [PLT-4867] Azure: `create cluster` (Kubernetes 1.35) and `upgrade-provisioner.py` install the azuredisk-csi-driver chart
   1.36.3, from the `release-1.36` chart repository (PLT-5825, PLT-5826, PLT-5827, PLT-5828):
   * driver v1.36.3, livenessprobe v2.20.0 and csi-node-driver-registrar v2.18.0.
