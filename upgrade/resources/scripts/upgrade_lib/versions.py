@@ -14,10 +14,10 @@
 #   - GKE                                                    #
 ##############################################################
 
-__version__ = "0.10.1"
+__version__ = "0.10.2"
 
 # NOTE: plain semver since 0.9.0, no legacy "0.17.0-0.X" prefix.
-CLOUD_PROVISIONER = "0.10.1"
+CLOUD_PROVISIONER = "0.10.2"
 
 # Must match a minor in keoscluster_webhook.go:61 k8sVersionSupported (bare "major.minor", no "v").
 # EKS is patched to ".0" (ignored by EKS), GKE resolves a real patch, Azure uses AZURE_K8S_VERSION_BY_MINOR.
@@ -237,7 +237,7 @@ common_charts = {
 
 aws_eks_charts = {
     "aws-load-balancer-controller": {
-        "version": "3.6.3",
+        "version": "3.8.0",
         "namespace": "kube-system",
         "repo": "https://aws.github.io/eks-charts"
     }

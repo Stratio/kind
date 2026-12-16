@@ -4,6 +4,9 @@ All notable changes to this project will be documented in this file.
 
 ## 0.10.2 (upcoming)
 
+* [PLT-6089] EKS: `create cluster` and `upgrade-provisioner.py` install the aws-load-balancer-controller chart 3.8.0, whose
+  default image is v3.8.0; it fixes GHSA-xh24-9qpg-8w28.
+
 * [PLT-5145] Azure: `create cluster` and `upgrade-provisioner.py` set the azuredisk-csi-driver sidecars to csi-attacher v4.13.1,
   csi-provisioner v6.4.1, csi-resizer v2.3.1 and csi-snapshotter v8.7.1 on top of chart 1.36.3.
 

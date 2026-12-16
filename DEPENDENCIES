@@ -28,7 +28,7 @@ core:
       kustomize-controller: v1.8.5
       source-controller: v1.8.5
     kind:
-      cloud-provisioner: 0.10.1
+      cloud-provisioner: 0.10.2
       coredns: v1.14.6
       etcd: 3.7.0-0
       kindnetd: v20260820-69b56db7
@@ -61,9 +61,9 @@ aws:
       kube-proxy: v1.37.0-eksbuild.39
       vpc-cni: v1.23.3-eksbuild.1
     charts:
-      aws-load-balancer-controller: 3.6.3
+      aws-load-balancer-controller: 3.8.0
     images:
-      aws-load-balancer-controller: v3.6.3
+      aws-load-balancer-controller: v3.8.0
 azure:
   capz:
     images:
