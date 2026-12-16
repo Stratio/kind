@@ -142,7 +142,7 @@ Target versions of 0.9.11:
 | On EKS and on Azure, with the upstream image `v1.35.3`: `registry.k8s.io/autoscaling/cluster-autoscaler` without a private registry and `<registry>/autoscaling/cluster-autoscaler` with a private registry (`<registry>/k8s/autoscaling/cluster-autoscaler` with ECR pull-through cache). On EKS, a second instance, `cluster-autoscaler-aws`, is also installed, with 0 replicas.
 
 | aws-load-balancer-controller
-| 3.6.3
+| 3.8.0
 | Only on EKS and only if installed.
 
 | Azure controllers
