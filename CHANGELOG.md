@@ -10,6 +10,12 @@ All notable changes to this project will be documented in this file.
 * [PLT-5145] Azure: `create cluster` and `upgrade-provisioner.py` set the azuredisk-csi-driver sidecars to csi-attacher v4.13.1,
   csi-provisioner v6.4.1, csi-resizer v2.3.1 and csi-snapshotter v8.7.1 on top of chart 1.36.3.
 
+* [PLT-5923] Azure: before upgrading CAPZ, `upgrade-providers.py` leaves only the current storage version in
+  `status.storedVersions` of the Azure Service Operator CRDs, since the API server rejects a CRD that drops a stored version.
+  A relaunch with the providers at target waits for Azure Service Operator to be available, and
+  `keoscluster-controller-manager` is scaled back to 2 replicas once it carries the target image. The final verification
+  accepts the deletion of MachineSets that had 0 replicas, which Cluster API v1.13 removes.
+
 <<<<<<< HEAD
 * [PLT-5557] The cloud-provisioner and cloud-provisioner-upgrade images download the CAPG manifests (`metadata.yaml`,
   `infrastructure-components.yaml`) with `curl -f`: a CAPG version without a GitHub release now fails the build instead of
