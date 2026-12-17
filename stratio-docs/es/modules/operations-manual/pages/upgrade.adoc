@@ -25,7 +25,7 @@ Para garantizar un entorno de ejecución reproducible, existe la imagen Docker `
 
 * *_Charts_* específicos de cada plataforma:
 ** EKS (si está instalado):
-*** _aws-load-balancer-controller_: `3.6.3`
+*** _aws-load-balancer-controller_: `3.8.0`
 ** Azure VMs:
 *** _azuredisk-csi-driver_: `1.36.3`
 *** _azurefile-csi-driver_: `1.35.11`
@@ -239,7 +239,7 @@ WARNING: El _flag_ `--private` solo es necesario si quieres *forzar el uso de re
 
 Este paso es común a `ecr_pull_through.py` y a `upgrade-provisioner.py` (consulta la <<_migración_a_ecr_pull_through_cache, migración a ECR _pull-through cache_>> y la <<upgrade_provisioner_sintaxis, sintaxis de `upgrade-provisioner.py`>>). `upgrade-providers.py` usa la misma imagen, pero con otros montajes (consulta la <<upgrade_providers, migración de los proveedores a Cluster API v1beta2>>).
 
-Descarga la imagen. En este comando y en los siguientes, sustituye `0.10.X` por el último _patch_ publicado de la 0.10 (por ejemplo, `0.10.0`):
+Descarga la imagen. En este comando y en los siguientes, sustituye `0.10.X` por el último _patch_ publicado de la 0.10 (por ejemplo, `0.10.2`):
 
 [source,bash]
 ----
@@ -389,7 +389,7 @@ Para planificar la ventana, consulta la xref:operations-manual:upgrade-overview/
 
 * El _cluster_ es EKS, GKE o Azure VMs. El _script_ rechaza cualquier otra combinación.
 * El _cluster_ está en `cloud-provisioner 0.9.x`, con el núcleo de Cluster API en la v1.10 o posterior y _cluster-operator_ en la línea 0.7. Si viene de la 0.7.x, ejecuta primero el `upgrade-provisioner.py` de la 0.9.x.
-* Con registro privado (`private_registry: true` en el `ClusterConfig` o el _flag_ `--private`), el registro configurado en el _cluster_ (`keos_registry` en el `KeosCluster`) debe tener publicadas las imágenes de los proveedores de destino. Sin registro privado, el núcleo de Cluster API, CAPA y CAPZ usan las imágenes públicas de sus manifiestos; en GKE, la imagen de CAPG siempre proviene de `keos_registry`. El _chart_ y la imagen de _cluster-operator_ 0.8.0 deben estar publicados en todos los casos. El _chart_, en el repositorio de Helm que ya usa el _cluster_ (el de la 0.9.x), porque `upgrade-providers.py` no lo cambia. El _script_ no comprueba que existan.
+* Con registro privado (`private_registry: true` en el `ClusterConfig` o el _flag_ `--private`), el registro configurado en el _cluster_ (`keos_registry` en el `KeosCluster`) debe tener publicadas las imágenes de los proveedores de destino. Sin registro privado, el núcleo de Cluster API, CAPA y CAPZ usan las imágenes públicas de sus manifiestos; en GKE, la imagen de CAPG siempre proviene de `keos_registry`. El _chart_ y la imagen de _cluster-operator_ 0.8.1 deben estar publicados en todos los casos. El _chart_, en el repositorio de Helm que ya usa el _cluster_ (el de la 0.9.x), porque `upgrade-providers.py` no lo cambia. El _script_ no comprueba que existan.
 * En EKS, un _kubeconfig_ que obtenga el _token_ mediante `exec`. Consulta el <<upgrade_providers_kubeconfig_eks, _kubeconfig_ en EKS>>.
 
 El _script_ hace una comprobación previa y se detiene, sin cambiar nada, si encuentra alguno de estos problemas:
