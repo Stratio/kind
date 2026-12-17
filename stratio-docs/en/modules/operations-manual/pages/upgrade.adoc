@@ -25,7 +25,7 @@ To ensure a reproducible execution environment, the `cloud-provisioner-upgrade:0
 
 * *Charts* specific to each platform:
 ** EKS (if installed):
-*** _aws-load-balancer-controller_: `3.6.3`
+*** _aws-load-balancer-controller_: `3.8.0`
 ** Azure VMs:
 *** _azuredisk-csi-driver_: `1.36.3`
 *** _azurefile-csi-driver_: `1.35.11`
@@ -239,7 +239,7 @@ WARNING: The `--private` flag is only necessary if you want to *force the use of
 
 This step is common to `ecr_pull_through.py` and `upgrade-provisioner.py` (see the <<_migration_to_ecr_pull_through_cache, migration to ECR pull-through cache>> and the <<upgrade_provisioner_sintaxis, syntax of `upgrade-provisioner.py`>>). `upgrade-providers.py` uses the same image, but with other mounts (see the <<upgrade_providers, migration of the providers to Cluster API v1beta2>>).
 
-Download the image. In this command and in the following ones, replace `0.10.X` with the latest published patch of 0.10 (for example, `0.10.0`):
+Download the image. In this command and in the following ones, replace `0.10.X` with the latest published patch of 0.10 (for example, `0.10.2`):
 
 [source,bash]
 ----
@@ -389,7 +389,7 @@ To plan the window, see the xref:operations-manual:upgrade-overview/from-0-9-x-t
 
 * The cluster is EKS, GKE, or Azure VMs. The script rejects any other combination.
 * The cluster is on `cloud-provisioner 0.9.x`, with the Cluster API core at v1.10 or later and _cluster-operator_ in the 0.7 line. If you're coming from 0.7.x, first run `upgrade-provisioner.py` from 0.9.x.
-* With a private registry (`private_registry: true` in the `ClusterConfig` or the `--private` flag), the registry configured in the cluster (`keos_registry` in the `KeosCluster`) must have the target provider images published. Without a private registry, the Cluster API core, CAPA, and CAPZ use the public images from their manifests; in GKE, the CAPG image always comes from `keos_registry`. The _cluster-operator_ 0.8.0 chart and image must be published in all cases. The chart is in the Helm repository the cluster already uses (the one from 0.9.x) because `upgrade-providers.py` doesn't change it. The script does not check that they exist.
+* With a private registry (`private_registry: true` in the `ClusterConfig` or the `--private` flag), the registry configured in the cluster (`keos_registry` in the `KeosCluster`) must have the target provider images published. Without a private registry, the Cluster API core, CAPA, and CAPZ use the public images from their manifests; in GKE, the CAPG image always comes from `keos_registry`. The _cluster-operator_ 0.8.1 chart and image must be published in all cases. The chart is in the Helm repository the cluster already uses (the one from 0.9.x) because `upgrade-providers.py` doesn't change it. The script does not check that they exist.
 * In EKS, a kubeconfig that obtains the token through `exec`. See the <<upgrade_providers_kubeconfig_eks, kubeconfig in EKS>>.
 
 The script makes a previous check and stops, without changing anything, if it finds any of these problems:
