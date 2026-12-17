@@ -2,7 +2,7 @@
 # -*- coding: utf-8 -*-
 # Stratio Clouds <clouds-integration@stratio.com> — one-time migration of the Cluster API providers to v1beta2 (EKS, GKE, Azure VMs).
 
-__version__ = "0.10.1"
+__version__ = "0.10.2"
 
 import argparse
 import json
