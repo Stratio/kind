@@ -14,7 +14,7 @@ from upgrade_lib.commons.k8s import get_keos_registry_url, is_ecr_pull_through_e
 from upgrade_lib.commons.keoscluster import parse_k8s_minor, wait_for_keos_cluster
 from upgrade_lib.commons.shell import execute_command, redact_command, run_command
 from upgrade_lib.providers.aws import update_cluster_autoscaler_aws_values
-from upgrade_lib.providers.azure import update_azurefile_csi_driver_image_tag_value, update_cloud_provider_azure_image_tag_value
+from upgrade_lib.providers.azure import update_azuredisk_csi_driver_image_tag_value, update_azurefile_csi_driver_image_tag_value, update_cloud_provider_azure_image_tag_value
 from upgrade_lib.versions import CAPA, CAPG, CAPI, CAPI_KUBEADM_BOOTSTRAP, CAPI_KUBEADM_CONTROL_PLANE, CAPZ, CLOUD_REGISTRY_MARKERS, GCR_IMAGE_REGISTRIES, PRIVATE_IMAGE_REGISTRY_PATTERNS, PROVIDER_OWNED_IMAGE_REGISTRIES, PUBLIC_IMAGE_REGISTRIES, CLUSTER_AUTOSCALER_REPOSITORY, CLUSTER_AUTOSCALER_VERSION_BY_MINOR, DRY_RUN_HELM_RELEASE_TIMEOUT, DRY_RUN_POD_HEALTH_TIMEOUT_SECONDS, FLUX_IMAGE_TAGS, HELM_RELEASE_TIMEOUT_FALLBACK, TIGERA_OPERATOR_CALICOCTL_VERSION, TIGERA_OPERATOR_CONTROLLER_VERSION, TIGERA_OPERATOR_LEGACY_TOLERATIONS, TIGERA_OPERATOR_TOLERATIONS
 from upgrade_lib import state as S
 
@@ -666,6 +666,8 @@ def upgrade_chart(chart_name, chart_data):
             update_cluster_autoscaler_image_tag_value(default_values_file)
         elif release_name == "cloud-provider-azure" and S.provider == "azure":
             update_cloud_provider_azure_image_tag_value(default_values_file)
+        elif release_name == "azuredisk-csi-driver" and S.provider == "azure":
+            update_azuredisk_csi_driver_image_tag_value(default_values_file)
         elif release_name == "azurefile-csi-driver" and S.provider == "azure":
             update_azurefile_csi_driver_image_tag_value(default_values_file)
 
@@ -845,9 +847,10 @@ def upgrade_charts(charts, chart_current_versions=None):
     # pre-upgrade `flux migrate` hook (crds.migration) must run before stored v1beta2/v2beta2 versions disappear.
     if "flux2" in charts:
         charts = {"flux2": charts["flux2"], **{k: v for k, v in charts.items() if k != "flux2"}}
-    # cluster-autoscaler/tigera-operator carry a values-level image tag override, and azurefile-csi-driver its image tags and
-    # controller tolerations, independent of the chart version — skipping them would also skip re-applying that override. Never skip these.
-    never_skip = {"cluster-autoscaler", "tigera-operator", "azurefile-csi-driver"}
+    # cluster-autoscaler/tigera-operator carry a values-level image tag override, azuredisk-csi-driver its sidecar tags, and
+    # azurefile-csi-driver its image tags and controller tolerations, independent of the chart version — skipping them would also
+    # skip re-applying that override. Never skip these.
+    never_skip = {"cluster-autoscaler", "tigera-operator", "azuredisk-csi-driver", "azurefile-csi-driver"}
     if is_ecr_pull_through_enabled(S.keos_cluster) or is_private_registry_enabled(S.cluster_config):
         # create_default_values() rewrites image paths for pull-through and moves them to the keos
         # registry — an already-matching chart would otherwise SKIP and keep its old paths forever.
