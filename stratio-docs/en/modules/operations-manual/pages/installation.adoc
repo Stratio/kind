@@ -1078,7 +1078,7 @@ spec:
     private_helm_repo: true
 ----
 
-NOTE: If the `ClusterConfig` does not include `cluster_operator_version`, _Stratio Cloud Provisioner_ installs the highest version of the _cluster-operator_ chart available in the Helm repository of the cluster, with the image that that chart specifies. To set a version, indicate it in `cluster_operator_version` and in `cluster_operator_image_version` (for example, `0.8.0` in both fields).
+NOTE: If the `ClusterConfig` does not include `cluster_operator_version`, _Stratio Cloud Provisioner_ installs the highest version of the _cluster-operator_ chart available in the Helm repository of the cluster, with the image that that chart specifies. To set a version, indicate it in `cluster_operator_version` and in `cluster_operator_image_version` (for example, `0.8.1` in both fields).
 
 ==== Unmanaged Azure
 
@@ -1185,7 +1185,7 @@ To create a cluster, a command is enough (see the particularities of each provid
 sudo ./cloud-provisioner create cluster --name stratio-pre --descriptor cluster-gcp.yaml
 Vault Password:
 Creating temporary cluster "stratio-pre" ...
- ✓ Ensuring node image (cloud-provisioner:0.10.1) 🖼
+ ✓ Ensuring node image (cloud-provisioner:0.10.2) 🖼
  ✓ Preparing nodes 📦
  ✓ Writing configuration 📜
  ✓ Starting control-plane 🕹️
