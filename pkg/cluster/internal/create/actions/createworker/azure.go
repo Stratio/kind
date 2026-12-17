@@ -79,7 +79,7 @@ var azureCharts = ChartsDictionary{
 		"35": {
 			"managed": {},
 			"unmanaged": {
-				"azuredisk-csi-driver": {Repository: "https://raw.githubusercontent.com/kubernetes-sigs/azuredisk-csi-driver/master/charts", Namespace: "kube-system", Version: "1.34.5", Pull: false, Reconcile: false},
+				"azuredisk-csi-driver": {Repository: "https://raw.githubusercontent.com/kubernetes-sigs/azuredisk-csi-driver/release-1.36/charts", Namespace: "kube-system", Version: "1.36.3", Pull: false, Reconcile: false},
 				"azurefile-csi-driver": {Repository: "https://raw.githubusercontent.com/kubernetes-sigs/azurefile-csi-driver/release-1.35/charts", Namespace: "kube-system", Version: "1.35.11", Pull: false, Reconcile: false},
 				"cloud-provider-azure": {Repository: "https://raw.githubusercontent.com/kubernetes-sigs/cloud-provider-azure/master/helm/repo", Namespace: "kube-system", Version: "1.35.3", Pull: true, Reconcile: true},
 				"cluster-autoscaler":   {Repository: "https://kubernetes.github.io/autoscaler", Version: "9.59.0", Namespace: "kube-system", Pull: false, Reconcile: false},
