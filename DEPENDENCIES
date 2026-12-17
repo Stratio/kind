@@ -28,7 +28,7 @@ core:
       kustomize-controller: v1.8.5
       source-controller: v1.8.5
     kind:
-      cloud-provisioner: 0.10.1
+      cloud-provisioner: 0.10.2
       coredns: v1.14.6
       etcd: 3.7.0-0
       kindnetd: v20260820-69b56db7
@@ -61,9 +61,9 @@ aws:
       kube-proxy: v1.37.0-eksbuild.39
       vpc-cni: v1.23.3-eksbuild.1
     charts:
-      aws-load-balancer-controller: 3.6.3
+      aws-load-balancer-controller: 3.8.0
     images:
-      aws-load-balancer-controller: v3.6.3
+      aws-load-balancer-controller: v3.8.0
 azure:
   capz:
     images:
@@ -83,11 +83,11 @@ azure:
         azure-cloud-node-manager: v1.37.5
       azuredisk-csi-driver:
         azuredisk-csi: v1.36.3
-        csi-attacher: v4.13.0
+        csi-attacher: v4.13.1
         csi-node-driver-registrar: v2.18.0
-        csi-provisioner: v6.4.0
-        csi-resizer: v2.3.0
-        csi-snapshotter: v8.7.0
+        csi-provisioner: v6.4.1
+        csi-resizer: v2.3.1
+        csi-snapshotter: v8.7.1
         livenessprobe: v2.20.0
         snapshot-controller: v8.7.0
       azurefile-csi-driver:
