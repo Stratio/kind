@@ -655,19 +655,21 @@ def unsettled_crds():
             and c.get("status", {}).get("storedVersions") != ["v1beta2"]]
 
 
-def migrate_crd(crd):
-    '''Same as CAPI's crdmigrator (crd_migrator.go:239-250,380-420): no-op SSA per object, then storedVersions=[v1beta2].'''
+def migrate_crd(crd, version="v1beta2"):
+    '''Same as CAPI's crdmigrator (crd_migrator.go:239-250,380-420): no-op SSA per object, then storedVersions=[version].'''
     group, plural, kind = crd["spec"]["group"], crd["spec"]["names"]["plural"], crd["spec"]["names"]["kind"]
-    objects = kjson(f"get {plural}.v1beta2.{group} -A")["items"]
+    objects = kjson(f"get {plural}.{version}.{group} -A")["items"]
     for o in objects:
         md = o["metadata"]
-        stub = {"apiVersion": f"{group}/v1beta2", "kind": kind,
+        stub = {"apiVersion": f"{group}/{version}", "kind": kind,
                 "metadata": {k: md[k] for k in ("name", "namespace", "uid", "resourceVersion") if k in md}}
         out = subprocess.run(f"{kubectl} apply --server-side --field-manager=upgrade-providers -f -", shell=True,
                              input=json.dumps(stub), capture_output=True, text=True)
-        if out.returncode != 0 and not re.search(r"NotFound|not found|Conflict|the object has been modified", out.stderr):
+        # A webhook that does not answer (or whose Service is "not found") means the object was not rewritten.
+        gone_or_changed = re.search(r"NotFound|not found|Conflict|the object has been modified", out.stderr) and "webhook" not in out.stderr
+        if out.returncode != 0 and not gone_or_changed:
             raise Exception(f"storage migration of {kind} {md.get('namespace', '')}/{md['name']} failed: {out.stderr.strip()}")
-    patch = {"metadata": {"resourceVersion": crd["metadata"]["resourceVersion"]}, "status": {"storedVersions": ["v1beta2"]}}
+    patch = {"metadata": {"resourceVersion": crd["metadata"]["resourceVersion"]}, "status": {"storedVersions": [version]}}
     run(f"{kubectl} patch crd {crd['metadata']['name']} --subresource=status --type=merge -p '{json.dumps(patch)}'", retries=0)
     return len(objects)
 
@@ -698,6 +700,55 @@ def wait_storage_migration():
     if left:
         raise Exception(f"storedVersions still not [v1beta2] on: {', '.join(left)}")
     print("  OK — every CAPI CRD stores only v1beta2")
+
+
+def settle_aso_storage_versions(aso_may_be_down):
+    '''ASO drops old API versions from its CRDs, and the API server rejects a CRD that drops a version still listed in
+    status.storedVersions, so ASO crash loops on startup. Leave only the current storage version before ASO is upgraded.'''
+    info("Storage versions of the ASO CRDs:", end="\n")
+    pending = False
+    for crd in kjson(f"get crd -l {ASO_CRD_SELECTOR}")["items"]:
+        name = crd["metadata"]["name"]
+        storage = next(v["name"] for v in crd["spec"]["versions"] if v.get("storage"))
+        stored = crd.get("status", {}).get("storedVersions") or []
+        if stored == [storage]:
+            continue
+        pending = True
+        if config["dry_run"]:
+            print(f"  [DRY-RUN] {name} storedVersions={stored} — would be left as [{storage}]")
+            continue
+        try:
+            count = migrate_crd(crd, storage)
+        except Exception as e:
+            if not aso_may_be_down:
+                raise Exception(f"could not leave {name} with storedVersions [{storage}], stopping before ASO is upgraded: {e}")
+            # With ASO down its conversion webhook does not answer, so a CRD with objects cannot be settled here.
+            # That is harmless when the new ASO still ships the old version; otherwise ASO does not start.
+            print(f"  [WARN] {name}: storedVersions left as {stored} ({str(e).strip()[:400]})")
+            continue
+        print(f"  [MIGRATED] {name}: {count} object(s) rewritten, storedVersions {stored} -> [{storage}]")
+    if not pending:
+        print("  OK — every ASO CRD stores only its storage version")
+
+
+def wait_aso_available():
+    '''A relaunch after a phase 2 that failed on ASO finds it crash looping: restart it instead of waiting out the backoff.'''
+    deploy = "azureserviceoperator-controller-manager"
+    info("Waiting for the Azure Service Operator to be available:")
+    if config["dry_run"]:
+        print("SKIP (dry-run)")
+        return
+    available = run(f"{kubectl} -n {infra['ns']} get deploy {deploy} -o jsonpath='{{.status.availableReplicas}}'").strip()
+    if available in ("", "0"):
+        run(f"{kubectl} -n {infra['ns']} rollout restart deploy {deploy}", mutating=True)
+    # Not `rollout status`: it fails at once on the ProgressDeadlineExceeded condition left by the crash looping ReplicaSet.
+    try:
+        run(f"{kubectl} -n {infra['ns']} wait deploy {deploy} --for=condition=Available --timeout=600s", retries=0)
+    except Exception as e:
+        print("FAILED")
+        raise Exception(f"{e}\n{deploy} did not become available. If its log says 'missing from spec.versions', the CRD it names still lists "
+                        "a version this ASO does not ship in status.storedVersions, and its objects must be migrated with an ASO that serves that version")
+    print("OK")
 
 
 # ---------------------------------------------------------------- cluster-operator and cluster-autoscaler
@@ -779,6 +830,9 @@ def upgrade_operator(operator_version):
     if not config["dry_run"]:
         run(f"{kubectl} -n kube-system wait helmrelease cluster-operator --for=condition=Ready --timeout=10m", retries=0)
         run(f"{kubectl} -n kube-system wait deploy {OPERATOR_DEPLOYMENT} --for=jsonpath='{{.spec.template.spec.containers[0].image}}'={repo}:{operator_version} --timeout=5m", retries=0)
+    # Only once the Deployment carries the target image; a HelmRelease already on the target version does not scale it back from 0.
+    scale("kube-system", OPERATOR_DEPLOYMENT, 2, wait=False)
+    if not config["dry_run"]:
         run(f"{kubectl} -n kube-system rollout status deploy {OPERATOR_DEPLOYMENT} --timeout 5m", retries=0)
     print("OK")
 
@@ -827,7 +881,12 @@ def verify(before, keos_name):
             problems.append(f"provider {key} is {after['providers'].get(key)}, expected {version}")
     problems += [f"CRD {c['metadata']['name']} storedVersions {c.get('status', {}).get('storedVersions')}" for c in unsettled_crds()]
     for kind in ("clusters", "machinedeployments", "machinepools", "machinesets", "machines"):
-        if before["objects"][kind] != after["objects"][kind]:
+        expected_names = before["objects"][kind]
+        if kind == "machinesets":
+            # CAPI v1beta2 has no revisionHistoryLimit: the empty MachineSets left by earlier rollouts are deleted.
+            expected_names = [n for n in expected_names if n in after["objects"][kind]
+                              or before["content"].get(f"machinesets/{n}", {}).get("spec", {}).get("replicas") != 0]
+        if expected_names != after["objects"][kind]:
             problems.append(f"{kind} changed: {before['objects'][kind]} -> {after['objects'][kind]}")
     for ns, deploy in PROVIDER_DEPLOYMENTS:
         want = kubeadm_replicas(ns, deploy) if (ns, deploy) in KUBEADM_DEPLOYMENTS else 2
@@ -957,6 +1016,11 @@ if __name__ == "__main__":
                              os.path.join(backup_dir, "clusterctl-phase1.log"), "Phase 1")
             for ns, deploy in KUBEADM_DEPLOYMENTS:
                 scale(ns, deploy, 0, wait=False)
+
+        if provider == "azure":
+            settle_aso_storage_versions(aso_may_be_down=at_target)
+            if at_target:
+                wait_aso_available()
 
         if not at_target:
             if provider == "azure":
