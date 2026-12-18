@@ -2,7 +2,7 @@
 
 All notable changes to this project will be documented in this file.
 
-## 0.9.12 (upcoming)
+## 0.9.12 (2026-12-18)
 
 * [PLT-6083] EKS (Kubernetes 1.35): `create cluster` and `upgrade-provisioner.py` install the aws-load-balancer-controller chart
   3.8.0, whose default image is v3.8.0; it fixes GHSA-xh24-9qpg-8w28.
