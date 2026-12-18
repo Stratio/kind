@@ -2,7 +2,7 @@
 
 All notable changes to this project will be documented in this file.
 
-## 0.10.2 (upcoming)
+## 0.10.2 (2026-12-18)
 
 * [PLT-6089] EKS: `create cluster` and `upgrade-provisioner.py` install the aws-load-balancer-controller chart 3.8.0, whose
   default image is v3.8.0; it fixes GHSA-xh24-9qpg-8w28.
