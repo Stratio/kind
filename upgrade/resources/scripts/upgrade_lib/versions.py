@@ -14,10 +14,10 @@
 #   - GKE                                                    #
 ##############################################################
 
-__version__ = "0.10.2"
+__version__ = "0.10.3"
 
 # NOTE: plain semver since 0.9.0, no legacy "0.17.0-0.X" prefix.
-CLOUD_PROVISIONER = "0.10.2"
+CLOUD_PROVISIONER = "0.10.3"
 
 # Must match a minor in keoscluster_webhook.go:61 k8sVersionSupported (bare "major.minor", no "v").
 # EKS is patched to ".0" (ignored by EKS), GKE resolves a real patch, Azure uses AZURE_K8S_VERSION_BY_MINOR.

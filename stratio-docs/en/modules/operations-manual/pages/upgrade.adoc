@@ -239,7 +239,7 @@ WARNING: The `--private` flag is only necessary if you want to *force the use of
 
 This step is common to `ecr_pull_through.py` and `upgrade-provisioner.py` (see the <<_migration_to_ecr_pull_through_cache, migration to ECR pull-through cache>> and the <<upgrade_provisioner_sintaxis, syntax of `upgrade-provisioner.py`>>). `upgrade-providers.py` uses the same image, but with other mounts (see the <<upgrade_providers, migration of the providers to Cluster API v1beta2>>).
 
-Download the image. In this command and in the following ones, replace `0.10.X` with the latest published patch of 0.10 (for example, `0.10.2`):
+Download the image. In this command and in the following ones, replace `0.10.X` with the latest published patch of 0.10 (for example, `0.10.3`):
 
 [source,bash]
 ----
