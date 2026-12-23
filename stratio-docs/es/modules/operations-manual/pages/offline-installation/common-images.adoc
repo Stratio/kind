@@ -137,7 +137,7 @@ Asociadas a los _charts_ que instala _Stratio Cloud Provisioner_ para todos los 
 | Imagen | Versión
 
 | stratio-releases.repo.stratio.com/stratio/cloud-provisioner
-| 0.10.2
+| 0.10.3
 
 | docker.io/kindest/kindnetd
 | v20260820-69b56db7

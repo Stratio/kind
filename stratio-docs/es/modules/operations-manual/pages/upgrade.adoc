@@ -239,7 +239,7 @@ WARNING: El _flag_ `--private` solo es necesario si quieres *forzar el uso de re
 
 Este paso es común a `ecr_pull_through.py` y a `upgrade-provisioner.py` (consulta la <<_migración_a_ecr_pull_through_cache, migración a ECR _pull-through cache_>> y la <<upgrade_provisioner_sintaxis, sintaxis de `upgrade-provisioner.py`>>). `upgrade-providers.py` usa la misma imagen, pero con otros montajes (consulta la <<upgrade_providers, migración de los proveedores a Cluster API v1beta2>>).
 
-Descarga la imagen. En este comando y en los siguientes, sustituye `0.10.X` por el último _patch_ publicado de la 0.10 (por ejemplo, `0.10.2`):
+Descarga la imagen. En este comando y en los siguientes, sustituye `0.10.X` por el último _patch_ publicado de la 0.10 (por ejemplo, `0.10.3`):
 
 [source,bash]
 ----
