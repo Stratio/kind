@@ -658,43 +658,43 @@ kubectl -n kube-system get deployment cluster-autoscaler-aws-cluster-autoscaler
 
 [[eks-desactivar-cluster-autoscaler-clusterapi]]
 
-==== Desactivación de la instancia anterior de _cluster-autoscaler_ en EKS
+==== Disabling the previous cluster-autoscaler instance in EKS
 
-Cuando ya no quede ningún grupo _MachineDeployment_ en el _cluster_, desactiva la instancia anterior. Hazlo desde sus valores de Helm, no con `kubectl scale`, por el mismo motivo que en la activación.
+When no _MachineDeployment_ group is left in the cluster, disable the previous instance. Do it from its Helm values, not with `kubectl scale`, for the same reason as when enabling.
 
-No la desinstales: déjala con 0 réplicas. La actualización a la versión 0.10 la configura para escalar los _MachinePools_ y elimina `cluster-autoscaler-aws`.
+Don't uninstall it: leave it with 0 replicas. The upgrade to version 0.10 configures it to scale the _MachinePools_ and deletes `cluster-autoscaler-aws`.
 
-. Guarda los valores propios de la instancia en un fichero:
+. Save the instance's own values to a file:
 +
 [source,bash]
 ----
 kubectl -n kube-system get configmap 02-cluster-autoscaler-helm-chart-override-values -o jsonpath='{.data.values\.yaml}' > cluster-autoscaler-values.yaml
 ----
 +
-Si el fichero ya tiene una línea `replicaCount`, cámbiala por `replicaCount: 0` y pasa al paso 3.
+If the file already has a `replicaCount` line, change it to `replicaCount: 0`, then move on to step 3.
 
-. Añade `replicaCount: 0` al fichero:
+. Add `replicaCount: 0` to the file:
 +
 [source,bash]
 ----
 printf '\nreplicaCount: 0\n' >> cluster-autoscaler-values.yaml
 ----
 
-. Sustituye el _ConfigMap_ por el contenido del fichero:
+. Replace the _ConfigMap_ with the content of the file:
 +
 [source,bash]
 ----
 kubectl -n kube-system create configmap 02-cluster-autoscaler-helm-chart-override-values --from-file=values.yaml=cluster-autoscaler-values.yaml --dry-run=client -o yaml | kubectl replace -f -
 ----
 
-. Comprueba que Flux aplica el cambio:
+. Check that Flux applies the change:
 +
 [source,bash]
 ----
 kubectl -n kube-system get deployment cluster-autoscaler-clusterapi-cluster-autoscaler
 ----
 +
-*Salida esperada:* `READY` en `0/0` al cabo de unos minutos.
+*Expected output:* `READY` at `0/0` after a few minutes.
 
 === Kubernetes upgrade
 
