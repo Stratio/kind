@@ -8,18 +8,20 @@ En EKS, los grupos _MachineDeployment_ no tienen imágenes de nodo para las nuev
 
 Mientras dura la migración, el _cluster_ tiene grupos de ambos tipos, y cada tipo lo escala un _cluster-autoscaler_ distinto. Por eso, la actualización instala una segunda instancia, `cluster-autoscaler-aws`, que escala los _MachinePools_. La instancia existente sigue escalando los _MachineDeployments_.
 
-Cada instancia gestiona solo sus propios grupos de nodos, pero ambas reaccionan a los mismos _pods_ pendientes.
+Cada instancia añade y retira nodos solo en sus propios grupos, pero ambas reaccionan a los mismos _pods_ pendientes.
 
-El problema surge cuando el _cluster_ contiene grupos de nodos de ambos tipos. Un _pod_ pendiente que no indica dónde tiene que ejecutarse cabe en un nodo de cualquiera de ellos. Los dos _cluster-autoscaler_ añaden nodos para ese mismo _pod_, y el _cluster_ crece más de lo necesario.
+El problema surge cuando el _cluster_ contiene grupos de nodos de ambos tipos. Un _pod_ pendiente que no indica dónde tiene que ejecutarse cabe en un nodo de cualquiera de ellos. Los dos _cluster-autoscaler_ añaden nodos para ese mismo _pod_, y el _cluster_ crece más de lo necesario. Al retirar nodos no ocurre, porque ninguna instancia retira nodos de los grupos de la otra.
 
 Este problema tiene estas consecuencias:
 
 * El _cluster_ arranca más nodos de los que la carga requiere. _Cluster-autoscaler_ los retira después, cuando se quedan vacíos, pero, mientras tanto, generan costes.
 * Los nodos de más consumen direcciones IP de las subredes. Si una subred se queda sin direcciones libres, los _pods_ nuevos se quedan en el estado `ContainerCreating`, con el error `failed to assign an IP address to container`.
 
+Para no gastar recursos de más, mantén los dos tipos de grupos en el _cluster_ el menor tiempo posible.
+
 El problema solo afecta a los _clusters_ de EKS actualizados que tienen _MachineDeployments_ y _MachinePools_ al mismo tiempo. Un _cluster_ creado con la 0.9 no está afectado, porque solo tiene _MachinePools_ y un único _cluster-autoscaler_.
 
-Las dos instancias de _cluster-autoscaler_ no se coordinan entre sí: un _cluster_ actualizado a la versión 0.9 que conserva sus _MachineDeployments_ no está preparado para tener _MachinePools_ al mismo tiempo. Ten en cuenta que un grupo de _workers_ nuevo sin `node_image` se crea como _MachinePool_.
+Las dos instancias de _cluster-autoscaler_ no se coordinan entre sí, pero puedes tenerlas activas a la vez mientras migras los grupos. Ten en cuenta que un grupo de _workers_ nuevo sin `node_image` se crea como _MachinePool_.
 
 [#cluster-autoscaler-grupo-sin-nodos-etiquetas-taints]
 

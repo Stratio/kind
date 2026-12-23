@@ -656,6 +656,46 @@ kubectl -n kube-system get deployment cluster-autoscaler-aws-cluster-autoscaler
 +
 *Salida esperada:* `READY` en `2/2` al cabo de unos minutos.
 
+[[eks-desactivar-cluster-autoscaler-clusterapi]]
+
+==== Desactivación de la instancia anterior de _cluster-autoscaler_ en EKS
+
+Cuando ya no quede ningún grupo _MachineDeployment_ en el _cluster_, desactiva la instancia anterior. Hazlo desde sus valores de Helm, no con `kubectl scale`, por el mismo motivo que en la activación.
+
+No la desinstales: déjala con 0 réplicas. La actualización a la versión 0.10 la configura para escalar los _MachinePools_ y elimina `cluster-autoscaler-aws`.
+
+. Guarda los valores propios de la instancia en un fichero:
++
+[source,bash]
+----
+kubectl -n kube-system get configmap 02-cluster-autoscaler-helm-chart-override-values -o jsonpath='{.data.values\.yaml}' > cluster-autoscaler-values.yaml
+----
++
+Si el fichero ya tiene una línea `replicaCount`, cámbiala por `replicaCount: 0` y pasa al paso 3.
+
+. Añade `replicaCount: 0` al fichero:
++
+[source,bash]
+----
+printf '\nreplicaCount: 0\n' >> cluster-autoscaler-values.yaml
+----
+
+. Sustituye el _ConfigMap_ por el contenido del fichero:
++
+[source,bash]
+----
+kubectl -n kube-system create configmap 02-cluster-autoscaler-helm-chart-override-values --from-file=values.yaml=cluster-autoscaler-values.yaml --dry-run=client -o yaml | kubectl replace -f -
+----
+
+. Comprueba que Flux aplica el cambio:
++
+[source,bash]
+----
+kubectl -n kube-system get deployment cluster-autoscaler-clusterapi-cluster-autoscaler
+----
++
+*Salida esperada:* `READY` en `0/0` al cabo de unos minutos.
+
 === Actualización de Kubernetes
 
 La actualización del _cluster_ a una versión superior de Kubernetes se realizará en dos partes dentro del mismo proceso atómico: primero, el _control-plane_, y una vez que esté en la nueva versión, los nodos _worker_, iterando por cada grupo y actualizándolos uno a uno.

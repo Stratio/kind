@@ -545,6 +545,11 @@ When any check fails, the script ends with an `[ERROR]` message and does not sho
 
 IMPORTANT: Before creating a _MachinePool_ group in an upgraded cluster, see the xref:ROOT:known-issues.adoc#eks-doble-escalado-machinedeployments-machinepools[known issue of the double scaling in EKS].
 
+If the cluster uses cluster-autoscaler, manage its two instances from the operations manual:
+
+* When _MachinePool_ groups are to be used, xref:operations-manual:operations-manual.adoc#eks-activar-cluster-autoscaler-aws[enable `cluster-autoscaler-aws`].
+* When no _MachineDeployment_ group is left, xref:operations-manual:operations-manual.adoc#eks-desactivar-cluster-autoscaler-clusterapi[disable the previous instance].
+
 == Troubleshooting
 
 include::partial$upgrade-recovery.adoc[]
