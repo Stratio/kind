@@ -359,6 +359,33 @@ def create_configmap_from_values(configmap_name, namespace, values_file):
     except Exception as e:
         raise e
 
+def drop_zero_replica_count_override(configmap_name, namespace, patch_file):
+    '''Remove a top-level `replicaCount: 0` from an override values ConfigMap, keeping every other line as the user wrote it'''
+
+    current, _ = run_command(f"{S.kubectl} get configmap {configmap_name} -n {namespace} --ignore-not-found -o jsonpath='{{.data.values\\.yaml}}'")
+    manual = f"set replicaCount to 2 in the ConfigMap {namespace}/{configmap_name}, or its next change stops the autoscaler"
+    try:
+        values = yaml.safe_load(current)
+    except (yaml.YAMLError, ValueError) as e:  # ValueError: an unquoted value shaped like a date that is not one, valid for Helm
+        print(f"\n[WARN] {configmap_name} could not be parsed, left as is ({e}): if it sets replicaCount to 0, {manual}", end=" ", flush=True)
+        return
+    if not isinstance(values, dict) or str(values.get("replicaCount")).strip() != "0":
+        return
+    updated = re.sub(r'^replicaCount[ \t]*:[ \t]*["\']?0["\']?[ \t]*(?:#[^\n]*)?(?:\n|\Z)', '', current, flags=re.MULTILINE)
+    expected = {key: value for key, value in values.items() if key != "replicaCount"}
+    try:
+        only_that_line = (yaml.safe_load(updated) or {}) == expected
+    except (yaml.YAMLError, ValueError):
+        only_that_line = False
+    if not only_that_line:
+        print(f"\n[WARN] {configmap_name}: could not remove replicaCount: 0 without touching other values, left as is: {manual}", end=" ", flush=True)
+        return
+    # Patch, not apply: an apply would drop the labels, annotations and other keys the user applied to this ConfigMap
+    with open(patch_file, 'w') as file:
+        json.dump({"data": {"values.yaml": updated}}, file)
+    run_command(f"{S.kubectl} patch configmap {configmap_name} -n {namespace} --type merge --patch-file {patch_file}")
+    print(f"\n[INFO] {configmap_name}: replicaCount: 0 removed{' (DRY-RUN)' if S.config['dry_run'] else ''}", end=" ", flush=True)
+
 def filter_installed_charts(charts):
     '''Remove not installed charts'''
 
@@ -635,6 +662,7 @@ def upgrade_chart(chart_name, chart_data):
     default_values_file = f"/tmp/{release_name}_default_values.yaml"
     empty_values_file = f"/tmp/{release_name}_empty_values.yaml"
     previous_values_file = f"/tmp/{release_name}_previous_default_values.yaml"
+    override_patch_file = f"/tmp/{release_name}_override_patch.json"
     default_values_configmap = f"00-{release_name}-helm-chart-default-values"
     previous_values = ""
     values_written = False
@@ -645,7 +673,7 @@ def upgrade_chart(chart_name, chart_data):
 
     # Cleanup function for temp files
     def cleanup_temp_files():
-        for temp_file in [default_values_file, empty_values_file, previous_values_file]:
+        for temp_file in [default_values_file, empty_values_file, previous_values_file, override_patch_file]:
             if os.path.exists(temp_file):
                 try:
                     os.remove(temp_file)
@@ -749,6 +777,9 @@ def upgrade_chart(chart_name, chart_data):
             flux_migrate_sa_created = ensure_flux_migrate_serviceaccount(chart_namespace)
         run_command(f"{S.kubectl} apply -f {release_file} -n {chart_namespace} --server-side --force-conflicts")
         release_applied = True
+        if release_name == "cluster-autoscaler" and S.provider == "aws":
+            # Once the new chart is in place and before the resume: until then a failure resumes the old chart, which must keep the 0
+            drop_zero_replica_count_override(override_configmap, chart_namespace, override_patch_file)
         if suspended:
             set_helmrelease_suspend(release_name, chart_namespace, False)
             suspended = False

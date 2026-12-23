@@ -290,6 +290,10 @@ def update_cluster_autoscaler_aws_values(values_file):
         auto_discovery["clusterName"] = name
         auto_discovery["tags"] = ["k8s.io/cluster-autoscaler/enabled", f"k8s.io/cluster-autoscaler/{name}"]
         auto_discovery.pop("labels", None)
+        # The upgrade always ends with the autoscaler running: a 0 left here would stop it on the next change of its values
+        if str(values.get("replicaCount")).strip() == "0":
+            values["replicaCount"] = 2
+            print("\n[INFO] cluster-autoscaler default values: replicaCount 0 -> 2", end=" ", flush=True)
 
         with open(values_file, 'w') as file:
             yaml.safe_dump(values, file, default_flow_style=False)

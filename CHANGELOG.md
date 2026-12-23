@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file.
 
+## 0.10.3 (upcoming)
+
+* [PLT-6289] EKS: `upgrade-provisioner.py` leaves no `replicaCount: 0` in the Helm values of the cluster-autoscaler, so a later
+  change of those values does not stop it:
+  * The default values ConfigMap (`00-`) gets `replicaCount: 2`, as `create cluster` sets it.
+  * The `replicaCount: 0` line is removed from the override ConfigMap (`02-`); the rest of its content is kept.
+
 ## 0.10.2 (2026-12-18)
 
 * [PLT-6089] EKS: `create cluster` and `upgrade-provisioner.py` install the aws-load-balancer-controller chart 3.8.0, whose
