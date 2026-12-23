@@ -2,7 +2,7 @@
 
 All notable changes to this project will be documented in this file.
 
-## 0.10.3 (upcoming)
+## 0.10.3 (2026-12-23)
 
 * [PLT-6289] EKS: `upgrade-provisioner.py` leaves no `replicaCount: 0` in the Helm values of the cluster-autoscaler, so a later
   change of those values does not stop it:
