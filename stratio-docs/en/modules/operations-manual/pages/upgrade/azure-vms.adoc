@@ -24,7 +24,7 @@ The Azure VMs _control-plane_ is a Cluster API `KubeadmControlPlane`. Its webhoo
 
 In each step, the script:
 
-. Changes the Kubernetes version (`vX.Y.0`) and the VM image of the _control-plane_ and of the worker groups that have `node_image` in the `KeosCluster`. The image is taken from `--node-image-map`.
+. Changes the Kubernetes version (1.33.13, 1.34.13, or 1.35.12, depending on the minor) and the VM image of the _control-plane_ and of the worker groups that have `node_image` in the `KeosCluster`. The image is taken from `--node-image-map`: use images of those same versions, so that the _control-plane_ and the nodes end up on the same one.
 . Waits for the `KubeadmControlPlane` to be on the new version, ready, and for all its replicas to be updated. The limit is `--control-plane-timeout` (90 minutes by default).
 . Waits for the worker groups with `node_image` to have all their replicas ready on the new version. It also waits for the nodes' `kubeletVersion` to match that minor version. The limit is `--node-convergence-timeout` (90 minutes by default): it only aborts when no node advances during that time. A group that cluster-autoscaler has reduced to zero nodes is also upgraded: its `MachineDeployment` moves to the new version and the new image. Since it has no nodes, the script does not wait for any and continues with the next group.
 . Waits 90 seconds before the next step.
@@ -215,7 +215,7 @@ Respond to the prompts in this order:
 
 . "Press ENTER to continue upgrading the cluster or any other key to abort:": press Enter.
 . "The current helm repository is: <url>. Do you want to indicate a new helm repository? Press enter or specify new repository:" press Enter to keep the current repository if there is no change, or type the URL of the target repository.
-. "Proceed with the k8s_version bump <current version> -> v1.35.0? [y/N]:" type `y`. It is the point of no return.
+. "Proceed with the k8s_version bump <current version> -> v1.35.12? [y/N]:" type `y`. It is the point of no return.
 
 *Expected output on finishing:* "[INFO] Upgrade process finished successfully in ..." and "[INFO] Mode was: REAL — changes were applied".
 
@@ -227,7 +227,7 @@ include::partial$upgrade-monitoring.adoc[]
 
 === `k8s_version` change
 
-During the version change, the script shows one line per step: `Stepping control plane to vX.Y.0`, `Waiting for the real control plane to reach vX.Y.0`, `Waiting for the real worker nodes (<group>) to reach vX.Y.0`, and `Letting the cluster settle for 90s before the next step`.
+During the version change, the script shows one line per step: `Stepping control plane to vX.Y.Z`, `Waiting for the real control plane to reach vX.Y.Z`, `Waiting for the real worker nodes (<group>) to reach vX.Y.Z`, and `Letting the cluster settle for 90s before the next step`.
 
 While the _control-plane_ replicas are being replaced, the lines "[INFO] 1 control-plane Node(s) with no matching Machine — holding until the confirmation window elapses" and "[INFO] 1 etcd member(s) with no matching Node — holding until the confirmation window elapses" may appear. When the wait ends in `OK`, there is no need to do anything.
 
@@ -275,7 +275,7 @@ kubectl get machines -A
 kubectl get nodes -o custom-columns=NAME:.metadata.name,VERSION:.status.nodeInfo.kubeletVersion
 ----
 +
-*Expected output:* all the machines with `PHASE = Running`; the `KubeadmControlPlane` and the _MachineDeployments_ with `node_image` at `v1.35.0`; and all their nodes with a `kubeletVersion` of `v1.35.<patch>`, corresponding to the 1.35 version image of the map (for example, `v1.35.12`).
+*Expected output:* all the machines with `PHASE = Running`; the `KubeadmControlPlane` and the _MachineDeployments_ with `node_image` at `v1.35.12`; and all their nodes with a `kubeletVersion` of `v1.35.<patch>`, corresponding to the 1.35 version image of the map (for example, `v1.35.12`).
 
 * _Control-plane_ network policy, when the cluster has it:
 +
