@@ -608,7 +608,7 @@ python3 upgrade-provisioner.py -p <vault-password> --node-image-map '{
 
 [NOTE]
 ====
-Imágenes de prueba de Platform para el cambio de la 1.35 a la 1.37, en la Community Gallery, que se pueden usar fuera de la suscripción del propio _cluster_. Están replicadas en las regiones `westeurope`, `northeurope` y `spaincentral`. Las imágenes definitivas las publicará PIT:
+Ejemplo de mapa con imágenes de la _Community Gallery_ de Stratio. Están replicadas en las regiones `westeurope`, `northeurope` y `spaincentral`:
 
 [source,json]
 ----
