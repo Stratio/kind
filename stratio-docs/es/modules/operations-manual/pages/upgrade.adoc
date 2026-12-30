@@ -613,8 +613,8 @@ Imágenes de prueba de Platform para el cambio de la 1.35 a la 1.37, en la Commu
 [source,json]
 ----
 {
-  "1.36": "/CommunityGalleries/stratio-b00cbc3d-2c79-4721-a4d8-3a2ffbd01854/Images/Stratio-K8s-1.36.5/Versions/1.0.0",
-  "1.37": "/CommunityGalleries/stratio-b00cbc3d-2c79-4721-a4d8-3a2ffbd01854/Images/Stratio-K8s-1.37.1/Versions/1.0.0"
+  "1.36": "/CommunityGalleries/stratiopit-b91c1fee-31bb-4126-b137-6949e9e5564c/Images/Stratio-K8s-1.36.8/Versions/1.0.0",
+  "1.37": "/CommunityGalleries/stratiopit-b91c1fee-31bb-4126-b137-6949e9e5564c/Images/Stratio-K8s-1.37.4/Versions/1.0.0"
 }
 ----
 
