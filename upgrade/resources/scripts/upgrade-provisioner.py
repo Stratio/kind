@@ -39,6 +39,9 @@ CLOUD_PROVISIONER = "0.9.12"
 # Must match a minor in keoscluster_webhook.go:61 k8sVersionSupported (bare "major.minor", no "v").
 # CR patch digit is always ".0" when patching — EKS/GKE ignore it, not an exact release pin.
 K8S_VERSION = "1.35"
+
+# Azure only: exact version each minor step is patched to, the one of the control plane; must match that minor's image in --node-image-map
+AZURE_K8S_VERSION_BY_MINOR = {"1.33": "v1.33.13", "1.34": "v1.34.13", "1.35": "v1.35.12"}
 CLUSTER_OPERATOR = "0.7.8"
 
 # Flux's own default (5m) is too short for a DaemonSet rollout (maxUnavailable=1) — a
@@ -2935,6 +2938,13 @@ def resolve_gke_version(cluster_name, target_minor):
         raise Exception(f"No valid GKE version found for minor {target_minor} (channel '{channel}')")
     return "v" + patches[-1]
 
+def azure_k8s_version(minor):
+    '''Exact vX.Y.Z the Azure upgrade patches a minor to'''
+
+    if minor not in AZURE_K8S_VERSION_BY_MINOR:
+        raise Exception(f"No Azure k8s version for minor {minor} in AZURE_K8S_VERSION_BY_MINOR")
+    return AZURE_K8S_VERSION_BY_MINOR[minor]
+
 def bump_k8s_version(keos_cluster, cluster_name, target_minor, start_from_k8s_version, dry_run, provider=None, node_image_map=None):
     '''AWS: single patch (CAPA steps it internally). Azure/GCP: step one minor at a time —
     Azure via node_image_map; GCP because GKE rejects a >1-minor master jump (confirmed live
@@ -2961,7 +2971,12 @@ def bump_k8s_version(keos_cluster, cluster_name, target_minor, start_from_k8s_ve
         # skip the critical section's controlled-recovery except block (webhooks stay disabled).
         raise Exception(f"Cluster k8s_version ({current_version}) is newer than the requested target (v{target_minor}.0) — downgrade is not supported")
 
-    target_version = resolve_gke_version(cluster_name, target_minor) if provider == "gcp" else f"v{target_minor}.0"
+    if provider == "gcp":
+        target_version = resolve_gke_version(cluster_name, target_minor)
+    elif provider == "azure":
+        target_version = azure_k8s_version(target_minor)
+    else:
+        target_version = f"v{target_minor}.0"
     print(f"[INFO] Planned k8s_version bump: {current_version} -> {target_version}")
     if provider == "azure":
         steps = []
@@ -2969,7 +2984,7 @@ def bump_k8s_version(keos_cluster, cluster_name, target_minor, start_from_k8s_ve
         target_major, target_minor_num = target_minor_tuple
         while (step_major, step_minor) != (target_major, target_minor_num):
             step_minor += 1
-            steps.append(f"v{step_major}.{step_minor}.0")
+            steps.append(azure_k8s_version(f"{step_major}.{step_minor}"))
         print(f"[INFO] Control plane will step through each minor in order: {' -> '.join([current_version] + steps)}")
 
         # Validated here, ahead of the dry_run cutoff below, so a malformed --node-image-map
@@ -3032,7 +3047,7 @@ def bump_k8s_version(keos_cluster, cluster_name, target_minor, start_from_k8s_ve
         try:
             while (major, minor) != (target_major, target_minor_num):
                 minor += 1
-                step_version = f"v{major}.{minor}.0"
+                step_version = azure_k8s_version(f"{major}.{minor}")
                 step_key = f"{major}.{minor}"
                 step_image = image_map.get(step_key)
                 if not step_image:
@@ -3155,7 +3170,7 @@ def wait_for_k8s_version_bump(cluster_name, provider, target_minor, timeout_minu
         raise Exception(f"Timed out after {timeout_minutes}m waiting for the EKS control plane to reach {target_minor}")
 
     if provider == "azure":
-        wait_for_capi_kcp_version(cluster_name, f"v{target_minor}.0", timeout_minutes)
+        wait_for_capi_kcp_version(cluster_name, azure_k8s_version(target_minor), timeout_minutes)
         return
 
     if provider == "gcp":

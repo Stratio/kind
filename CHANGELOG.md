@@ -13,6 +13,8 @@ All notable changes to this project will be documented in this file.
     is below the target minor.
   * NFS volumes with encryption in transit, which need `aznfs`, are named in a `[WARN]`.
   * `installAznfsMount` set in `02-azurefile-csi-driver-helm-chart-override-values` is left as is.
+* [PLT-6344] Azure: `upgrade-provisioner.py` sets Kubernetes v1.33.13, v1.34.13 and v1.35.12, the versions of the node images of
+  the upgrade guide, so the control plane runs the Kubernetes images those node images carry.
 
 ## 0.9.12 (2026-12-18)
 
