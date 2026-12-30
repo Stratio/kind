@@ -245,6 +245,23 @@ watch -n30 kubectl get nodes -o custom-columns=NAME:.metadata.name,VERSION:.stat
 
 *Salida esperada:* la versión avanza de _minor_ en _minor_ (1.33, 1.34 y 1.35) en el `KubeadmControlPlane`, en los _MachineDeployments_ y en el `kubeletVersion` de los nodos.
 
+=== _Driver_ de Azure Files
+
+Al arrancar, el _driver_ de Azure Files (`azurefile-csi-driver`) instala el paquete `aznfs` en cada nodo. Solo lo necesitan los volúmenes NFS con cifrado en tránsito. La instalación falla en los nodos cuya imagen tiene caducada la clave del repositorio de paquetes de Kubernetes.
+
+Para que la actualización no se detenga por ese motivo, el _script_ la desactiva mientras los nodos son los antiguos y la activa al final. Muestra estas dos líneas:
+
+* Al actualizar el _driver_: "[INFO] Disabling the aznfs installation of azurefile-csi-driver until the nodes are replaced: OK (verified in the DaemonSet: INSTALL_AZNFS_MOUNT=false)".
+* Al final, con todos los nodos sustituidos: "[INFO] Enabling the aznfs installation of azurefile-csi-driver again: OK (verified on every node: INSTALL_AZNFS_MOUNT=true)". El _driver_ se reinicia nodo a nodo y tarda unos 2 minutos en cada uno.
+
+Si el _driver_ no arranca al activarla, el _script_ la desactiva de nuevo, muestra un `[WARN]` y termina la actualización. En ese caso, comprueba que las imágenes de los nodos tienen una clave válida.
+
+Si la segunda línea termina en `SKIP`, quedan nodos en una versión anterior y la instalación sigue desactivada. Cuando se hayan sustituido, vuelve a ejecutar el _script_ con el mismo comando.
+
+IMPORTANT: Los volúmenes NFS con cifrado en tránsito no se pueden montar en los nodos nuevos hasta que el _script_ activa la instalación al final. Si el _cluster_ tiene alguno, el _script_ muestra sus nombres en un `[WARN]`, también en el _dry-run_. Planifica la parada de las aplicaciones que los usan. Ese aviso no impide la actualización.
+
+Si has definido `node.azurefileProxy.installAznfsMount` en el `ConfigMap` `02-azurefile-csi-driver-helm-chart-override-values`, el _script_ respeta tu valor.
+
 == Comprobaciones posteriores
 
 Además de la xref:operations-manual:upgrade.adoc#_verificación_final[verificación final] común, en Azure VMs comprueba lo siguiente:
