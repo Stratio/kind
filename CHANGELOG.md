@@ -2,6 +2,18 @@
 
 All notable changes to this project will be documented in this file.
 
+## 0.9.13 (upcoming)
+
+* [PLT-6344] Azure: `upgrade-provisioner.py` installs azurefile-csi-driver without `aznfs` while the nodes are the old ones and
+  enables it at the end, once every node has been replaced. Installing it runs `apt-get update` on the node, which fails on
+  node images with an expired Kubernetes apt key:
+  * the script checks the value in the `csi-azurefile-node` DaemonSet and shows it.
+  * if the driver does not start with `aznfs` on the new nodes, the script disables it again with a `[WARN]`.
+  * a relaunch after an interruption while `aznfs` is being enabled starts that step over, and it stays disabled while any node
+    is below the target minor.
+  * NFS volumes with encryption in transit, which need `aznfs`, are named in a `[WARN]`.
+  * `installAznfsMount` set in `02-azurefile-csi-driver-helm-chart-override-values` is left as is.
+
 ## 0.9.12 (2026-12-18)
 
 * [PLT-6083] EKS (Kubernetes 1.35): `create cluster` and `upgrade-provisioner.py` install the aws-load-balancer-controller chart
