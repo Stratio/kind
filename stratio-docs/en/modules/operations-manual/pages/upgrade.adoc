@@ -608,13 +608,13 @@ python3 upgrade-provisioner.py -p <vault-password> --node-image-map '{
 
 [NOTE]
 ====
-Platform test images for the change from 1.35 to 1.37 are available in the Community Gallery and can be used outside the cluster subscription. They are replicated in the `westeurope`, `northeurope`, and `spaincentral` regions. PIT will publish the definitive images:
+Example of a map with images from the Stratio _Community Gallery_. They are replicated in the `westeurope`, `northeurope`, and `spaincentral` regions:
 
 [source,json]
 ----
 {
-  "1.36": "/CommunityGalleries/stratio-b00cbc3d-2c79-4721-a4d8-3a2ffbd01854/Images/Stratio-K8s-1.36.5/Versions/1.0.0",
-  "1.37": "/CommunityGalleries/stratio-b00cbc3d-2c79-4721-a4d8-3a2ffbd01854/Images/Stratio-K8s-1.37.1/Versions/1.0.0"
+  "1.36": "/CommunityGalleries/stratiopit-b91c1fee-31bb-4126-b137-6949e9e5564c/Images/Stratio-K8s-1.36.8/Versions/1.0.0",
+  "1.37": "/CommunityGalleries/stratiopit-b91c1fee-31bb-4126-b137-6949e9e5564c/Images/Stratio-K8s-1.37.4/Versions/1.0.0"
 }
 ----
 

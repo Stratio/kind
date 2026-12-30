@@ -26,7 +26,7 @@ CLOUD_PROVISIONER = "0.10.3"
 K8S_VERSION_BY_PROVIDER = {"aws": "1.37", "azure": "1.37", "gcp": "1.37"}
 
 # Azure only: exact version each minor step is patched to; must match that minor's image in --node-image-map (PLT-4916).
-AZURE_K8S_VERSION_BY_MINOR = {"1.36": "v1.36.5", "1.37": "v1.37.1"}
+AZURE_K8S_VERSION_BY_MINOR = {"1.36": "v1.36.8", "1.37": "v1.37.4"}
 
 # First cluster-operator release with the v1beta2 core objects (PLT-4852) and k8s 1.36 (PLT-4916).
 CLUSTER_OPERATOR = "0.8.1"

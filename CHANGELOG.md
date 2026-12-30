@@ -2,6 +2,11 @@
 
 All notable changes to this project will be documented in this file.
 
+## 0.10.4 (upcoming)
+
+* [PLT-6344] Azure: `upgrade-provisioner.py` sets Kubernetes v1.36.8 and v1.37.4, the versions of the node images of the
+  upgrade guide, so the control plane runs the Kubernetes images those node images carry.
+
 ## 0.10.3 (2026-12-23)
 
 * [PLT-6289] EKS: `upgrade-provisioner.py` leaves no `replicaCount: 0` in the Helm values of the cluster-autoscaler, so a later
