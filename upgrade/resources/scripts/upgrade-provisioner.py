@@ -39,6 +39,9 @@ CLOUD_PROVISIONER = "0.9.12"
 # Must match a minor in keoscluster_webhook.go:61 k8sVersionSupported (bare "major.minor", no "v").
 # CR patch digit is always ".0" when patching — EKS/GKE ignore it, not an exact release pin.
 K8S_VERSION = "1.35"
+
+# Azure only: exact version each minor step is patched to, the one of the control plane; must match that minor's image in --node-image-map
+AZURE_K8S_VERSION_BY_MINOR = {"1.33": "v1.33.13", "1.34": "v1.34.13", "1.35": "v1.35.12"}
 CLUSTER_OPERATOR = "0.7.8"
 
 # Flux's own default (5m) is too short for a DaemonSet rollout (maxUnavailable=1) — a
@@ -1513,6 +1516,17 @@ def update_cloud_provider_azure_image_tag_value(values_file):
     except Exception as e:
         print(f"An error occurred: {e}")
 
+# Values ConfigMaps of the azurefile-csi-driver HelmRelease: the second one is the user's and wins
+AZUREFILE_DEFAULT_VALUES_CONFIGMAP = "00-azurefile-csi-driver-helm-chart-default-values"
+AZUREFILE_OVERRIDE_VALUES_CONFIGMAP = "02-azurefile-csi-driver-helm-chart-override-values"
+
+def request_helmrelease_reconcile(release_name, namespace):
+    '''Ask Flux to reconcile a HelmRelease now and return the token it reports in status.lastHandledReconcileAt'''
+
+    token = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
+    run_command(f"{kubectl} annotate helmrelease {release_name} -n {namespace} reconcile.fluxcd.io/requestedAt={token} --overwrite")
+    return token
+
 def pin_cloud_provider_azure_ccm_to_current_minor(cluster_name, dry_run):
     '''Azure, at the end of the run: set the CCM/cloud-node-manager tag of the minor the cluster is at now.
     The chart phase pinned the minor the cluster had then, and skips the chart on a relaunch.'''
@@ -1549,8 +1563,7 @@ def pin_cloud_provider_azure_ccm_to_current_minor(cluster_name, dry_run):
     os.remove(values_file)
 
     # The HelmRelease reads this ConfigMap through valuesFrom: request a reconcile and wait until Flux handled it
-    token = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
-    run_command(f"{kubectl} annotate helmrelease cloud-provider-azure -n {namespace} reconcile.fluxcd.io/requestedAt={token} --overwrite")
+    token = request_helmrelease_reconcile("cloud-provider-azure", namespace)
     deadline = time.time() + 600
     while True:
         handled, _ = run_command(f"{kubectl} get helmrelease cloud-provider-azure -n {namespace} -o jsonpath='{{.status.lastHandledReconcileAt}}'", allow_errors=True)
@@ -1605,11 +1618,218 @@ def update_azurefile_csi_driver_image_tag_value(values_file):
             values["controller"] = {}
         values["controller"]["tolerations"] = {}
 
+        # The driver runs apt-get update on every node to install aznfs, which fails on nodes whose image has an expired
+        # Kubernetes apt key: off while the nodes are the old ones, enable_azurefile_aznfs() turns it on at the end
+        if azurefile_aznfs_override() is None and azurefile_aznfs_pending():
+            if not isinstance(values.get("node"), dict):
+                values["node"] = {}
+            if not isinstance(values["node"].get("azurefileProxy"), dict):
+                values["node"]["azurefileProxy"] = {}
+            values["node"]["azurefileProxy"]["installAznfsMount"] = False
+
         with open(values_file, 'w') as file:
             yaml.safe_dump(values, file, default_flow_style=False)
 
     except Exception as e:
         print(f"An error occurred: {e}")
+
+def azurefile_aznfs_pending():
+    '''Whether aznfs has to be off in the chart phase and enabled at the end: the cluster is below the target minor, or an
+    earlier run left the value in the default ConfigMap (false: still disabled, true: enabled but not confirmed)'''
+
+    return (parse_k8s_minor(keos_cluster["spec"]["k8s_version"]) < parse_k8s_minor(config["k8s_version"])
+            or azurefile_aznfs_value(AZUREFILE_DEFAULT_VALUES_CONFIGMAP) is not None)
+
+def azurefile_aznfs_value(configmap):
+    '''node.azurefileProxy.installAznfsMount in a values ConfigMap of azurefile-csi-driver, None if it is not set'''
+
+    values_yaml, _ = run_command(f"{kubectl} get configmap {configmap} -n kube-system --ignore-not-found -o jsonpath='{{.data.values\\.yaml}}'")
+    values = yaml.safe_load(values_yaml or "") or {}
+    return ((values.get("node") or {}).get("azurefileProxy") or {}).get("installAznfsMount")
+
+def azurefile_aznfs_override():
+    '''The value the user set in the override ConfigMap: it wins over the default values, so the script leaves it alone'''
+
+    return azurefile_aznfs_value(AZUREFILE_OVERRIDE_VALUES_CONFIGMAP)
+
+def get_azurefile_node_daemonset():
+    '''csi-azurefile-node as (INSTALL_AZNFS_MOUNT of its pod template, updated and ready pods, desired pods, whether the rollout is complete)'''
+
+    output, _ = run_command(f"{kubectl} get daemonset csi-azurefile-node -n kube-system -o json", allow_errors=True)
+    try:
+        ds = json.loads(output)
+    except (ValueError, TypeError):
+        return None, 0, 0, False
+    aznfs = next((env.get("value") for c in ds["spec"]["template"]["spec"].get("initContainers") or []
+                  for env in c.get("env") or [] if env.get("name") == "INSTALL_AZNFS_MOUNT"), None)
+    status = ds.get("status", {})
+    desired = status.get("desiredNumberScheduled", 0)
+    updated = status.get("updatedNumberScheduled", 0)
+    complete = (status.get("observedGeneration") == ds["metadata"].get("generation")
+                and updated == desired and status.get("numberAvailable", 0) == desired)
+    return aznfs, updated, desired, complete
+
+def warn_azurefile_encrypted_nfs_volumes():
+    '''Name the NFS volumes with encryption in transit: they need aznfs, which the new nodes do not have until the end'''
+
+    output, _ = run_command(f"{kubectl} get persistentvolumes -o json")
+    volumes = []
+    for pv in json.loads(output).get("items", []):
+        csi = pv["spec"].get("csi") or {}
+        # The driver reads the parameter names case-insensitively
+        attributes = {k.lower(): str(v).lower() for k, v in (csi.get("volumeAttributes") or {}).items()}
+        if csi.get("driver") == "file.csi.azure.com" and attributes.get("encryptintransit") == "true":
+            volumes.append(pv["metadata"]["name"])
+    if volumes:
+        print(f"[WARN] NFS volumes with encryption in transit cannot be mounted on the new nodes until aznfs is enabled at the end of the upgrade: {', '.join(volumes)}")
+
+def report_azurefile_aznfs():
+    '''After the chart upgrade: say whether the running driver installs aznfs on the nodes'''
+
+    if not azurefile_aznfs_pending():
+        return
+    override = azurefile_aznfs_override()
+    if override is not None:
+        print(f"[INFO] azurefile-csi-driver: aznfs installation set to {str(override).lower()} in {AZUREFILE_OVERRIDE_VALUES_CONFIGMAP}: left as is")
+        return
+    warn_azurefile_encrypted_nfs_volumes()
+    print("[INFO] Disabling the aznfs installation of azurefile-csi-driver until the nodes are replaced:", end=" ", flush=True)
+    if config["dry_run"]:
+        print("DRY-RUN")
+        return
+    for attempt in range(3):
+        aznfs, _, _, _ = get_azurefile_node_daemonset()
+        if aznfs is not None:
+            break
+        time.sleep(5)
+    if aznfs == "true":
+        raise Exception("DaemonSet kube-system/csi-azurefile-node still has INSTALL_AZNFS_MOUNT=true")
+    if aznfs is None:
+        # The chart is Ready: not being able to read the value is no reason to stop the upgrade
+        print("NOT VERIFIED")
+        print("[WARN] Could not read INSTALL_AZNFS_MOUNT in DaemonSet kube-system/csi-azurefile-node")
+        return
+    print("OK (verified in the DaemonSet: INSTALL_AZNFS_MOUNT=false)")
+
+def set_azurefile_aznfs_default_value(enabled):
+    '''Write installAznfsMount in the default values ConfigMap (None: remove the key, back to the chart default, which is on)
+    and ask Flux to apply it'''
+
+    values_yaml, _ = run_command(f"{kubectl} get configmap {AZUREFILE_DEFAULT_VALUES_CONFIGMAP} -n kube-system -o jsonpath='{{.data.values\\.yaml}}'")
+    values = yaml.safe_load(values_yaml) or {}
+    if enabled is None:
+        values["node"]["azurefileProxy"].pop("installAznfsMount", None)
+        if not values["node"]["azurefileProxy"]:
+            del values["node"]["azurefileProxy"]
+        if not values["node"]:
+            del values["node"]
+    else:
+        values.setdefault("node", {}).setdefault("azurefileProxy", {})["installAznfsMount"] = enabled
+    values_file = "/tmp/azurefile-csi-driver_aznfs_values.yaml"
+    with open(values_file, "w") as f:
+        yaml.safe_dump(values, f, default_flow_style=False)
+    create_configmap_from_values(AZUREFILE_DEFAULT_VALUES_CONFIGMAP, "kube-system", values_file)
+    os.remove(values_file)
+    request_helmrelease_reconcile("azurefile-csi-driver", "kube-system")
+
+def set_azurefile_helm_timeout():
+    '''Set the HelmRelease timeout for a restart of the driver on the nodes there are now, one at a time (up to 3 minutes each).
+    Returns it in minutes.'''
+
+    _, _, desired, _ = get_azurefile_node_daemonset()
+    minutes = max(15, 5 + 3 * desired)
+    run_command(f"{kubectl} patch helmrelease azurefile-csi-driver -n kube-system --type merge --patch '{{\"spec\":{{\"timeout\":\"{minutes}m\"}}}}'")
+    return minutes
+
+def azurefile_nodes_to_replace():
+    '''Nodes whose kubelet is still below the target minor'''
+
+    output, _ = run_command(f"{kubectl} get nodes -o json")
+    return [n["metadata"]["name"] for n in json.loads(output)["items"]
+            if parse_k8s_minor(n["status"]["nodeInfo"]["kubeletVersion"]) < parse_k8s_minor(config["k8s_version"])]
+
+def failed_azurefile_nodes():
+    '''Nodes where the init container of csi-azurefile-node has failed twice or more: a single failure can be a network error'''
+
+    output, _ = run_command(f"{kubectl} get pods -n kube-system -l app=csi-azurefile-node -o json", allow_errors=True)
+    try:
+        pods = json.loads(output).get("items", [])
+    except (ValueError, TypeError):
+        return []
+    return [p["spec"].get("nodeName") for p in pods
+            if any(not cs.get("ready") and cs.get("restartCount", 0) >= 2 for cs in p.get("status", {}).get("initContainerStatuses") or [])]
+
+def wait_for_azurefile_aznfs(enabled, stall_minutes):
+    '''Wait until every csi-azurefile-node pod runs with the value; the limit restarts when another pod is updated.
+    Returns the reason it gave up, None if it converged.'''
+
+    expected = "true" if enabled else "false"
+    best = -1
+    applied = False
+    deadline = time.time() + stall_minutes * 60
+    while time.time() < deadline:
+        aznfs, updated, desired, complete = get_azurefile_node_daemonset()
+        if applied and aznfs is not None and aznfs != expected:
+            return "Flux rolled the change back"
+        if aznfs == expected:
+            applied = True
+            if complete:
+                return None
+            failed = failed_azurefile_nodes() if enabled else []
+            if failed:
+                return f"the driver does not start on {', '.join(failed)}"
+            if updated > best:
+                best = updated
+                deadline = time.time() + stall_minutes * 60
+        time.sleep(10)
+    return f"no progress for {stall_minutes}m"
+
+def enable_azurefile_aznfs(dry_run):
+    '''Azure, at the end of the run: turn the aznfs installation back on once every node has been replaced.
+    The upgrade is already done, so nothing here stops it: if the driver does not start with aznfs, it is turned off again with a warning.'''
+
+    try:
+        # The chart phase of a dry-run does not write the value, so only the real run can rely on it
+        pending = azurefile_aznfs_pending() if dry_run else azurefile_aznfs_value(AZUREFILE_DEFAULT_VALUES_CONFIGMAP) is not None
+        if azurefile_aznfs_override() is not None or not pending:
+            return
+        print("[INFO] Enabling the aznfs installation of azurefile-csi-driver again:", end=" ", flush=True)
+        if dry_run:
+            print("DRY-RUN")
+            return
+        old_nodes = azurefile_nodes_to_replace()
+        if old_nodes:
+            print(f"SKIP (nodes below Kubernetes {config['k8s_version']}: {', '.join(old_nodes)}. Run the script again once they are replaced)")
+            return
+    except Exception as e:
+        print(f"[WARN] The aznfs installation of azurefile-csi-driver was not enabled again: {e}. Run the script again to enable it")
+        return
+
+    minutes = 15
+    try:
+        minutes = set_azurefile_helm_timeout()
+        # Written as true, not removed, until it is confirmed: a relaunch after an interruption finds it and starts over
+        set_azurefile_aznfs_default_value(True)
+        problem = wait_for_azurefile_aznfs(True, config["node_convergence_timeout"])
+        if problem is None:
+            wait_for_helmrelease_ready("azurefile-csi-driver", "kube-system")
+            set_azurefile_aznfs_default_value(None)
+            print("OK (verified on every node: INSTALL_AZNFS_MOUNT=true)")
+            return
+    except Exception as e:
+        problem = str(e)
+    print("FAILED")
+    print(f"[WARN] azurefile-csi-driver with the aznfs installation: {problem}. Disabling it again; only NFS volumes with encryption in transit need it", flush=True)
+    try:
+        set_azurefile_aznfs_default_value(False)
+        # Flux applies the new values when the failed Helm upgrade ends, at most after the HelmRelease timeout
+        problem = wait_for_azurefile_aznfs(False, minutes + 10)
+    except Exception as e:
+        problem = str(e)
+    if problem is None:
+        print("[WARN] The aznfs installation stays disabled. Check that the node images have a valid Kubernetes apt key")
+    else:
+        print(f"[WARN] Could not confirm that azurefile-csi-driver is back ({problem}): check DaemonSet kube-system/csi-azurefile-node")
 
 def update_tigera_operator_image_tag_value(values_file):
     '''Update tigera-operator calicoctl/controller image tags. Currently match the chart's
@@ -2058,6 +2278,8 @@ def upgrade_chart(chart_name, chart_data):
             check_release_pods_healthy(chart_name, release_name, chart_namespace)
 
         print("OK")
+        if release_name == "azurefile-csi-driver" and provider == "azure":
+            report_azurefile_aznfs()
 
         # Cleanup temp files after successful apply
         cleanup_temp_files()
@@ -2716,6 +2938,13 @@ def resolve_gke_version(cluster_name, target_minor):
         raise Exception(f"No valid GKE version found for minor {target_minor} (channel '{channel}')")
     return "v" + patches[-1]
 
+def azure_k8s_version(minor):
+    '''Exact vX.Y.Z the Azure upgrade patches a minor to'''
+
+    if minor not in AZURE_K8S_VERSION_BY_MINOR:
+        raise Exception(f"No Azure k8s version for minor {minor} in AZURE_K8S_VERSION_BY_MINOR")
+    return AZURE_K8S_VERSION_BY_MINOR[minor]
+
 def bump_k8s_version(keos_cluster, cluster_name, target_minor, start_from_k8s_version, dry_run, provider=None, node_image_map=None):
     '''AWS: single patch (CAPA steps it internally). Azure/GCP: step one minor at a time —
     Azure via node_image_map; GCP because GKE rejects a >1-minor master jump (confirmed live
@@ -2742,7 +2971,12 @@ def bump_k8s_version(keos_cluster, cluster_name, target_minor, start_from_k8s_ve
         # skip the critical section's controlled-recovery except block (webhooks stay disabled).
         raise Exception(f"Cluster k8s_version ({current_version}) is newer than the requested target (v{target_minor}.0) — downgrade is not supported")
 
-    target_version = resolve_gke_version(cluster_name, target_minor) if provider == "gcp" else f"v{target_minor}.0"
+    if provider == "gcp":
+        target_version = resolve_gke_version(cluster_name, target_minor)
+    elif provider == "azure":
+        target_version = azure_k8s_version(target_minor)
+    else:
+        target_version = f"v{target_minor}.0"
     print(f"[INFO] Planned k8s_version bump: {current_version} -> {target_version}")
     if provider == "azure":
         steps = []
@@ -2750,7 +2984,7 @@ def bump_k8s_version(keos_cluster, cluster_name, target_minor, start_from_k8s_ve
         target_major, target_minor_num = target_minor_tuple
         while (step_major, step_minor) != (target_major, target_minor_num):
             step_minor += 1
-            steps.append(f"v{step_major}.{step_minor}.0")
+            steps.append(azure_k8s_version(f"{step_major}.{step_minor}"))
         print(f"[INFO] Control plane will step through each minor in order: {' -> '.join([current_version] + steps)}")
 
         # Validated here, ahead of the dry_run cutoff below, so a malformed --node-image-map
@@ -2813,7 +3047,7 @@ def bump_k8s_version(keos_cluster, cluster_name, target_minor, start_from_k8s_ve
         try:
             while (major, minor) != (target_major, target_minor_num):
                 minor += 1
-                step_version = f"v{major}.{minor}.0"
+                step_version = azure_k8s_version(f"{major}.{minor}")
                 step_key = f"{major}.{minor}"
                 step_image = image_map.get(step_key)
                 if not step_image:
@@ -2936,7 +3170,7 @@ def wait_for_k8s_version_bump(cluster_name, provider, target_minor, timeout_minu
         raise Exception(f"Timed out after {timeout_minutes}m waiting for the EKS control plane to reach {target_minor}")
 
     if provider == "azure":
-        wait_for_capi_kcp_version(cluster_name, f"v{target_minor}.0", timeout_minutes)
+        wait_for_capi_kcp_version(cluster_name, azure_k8s_version(target_minor), timeout_minutes)
         return
 
     if provider == "gcp":
@@ -4133,6 +4367,7 @@ if __name__ == '__main__':
 
     if provider == "azure":
         pin_cloud_provider_azure_ccm_to_current_minor(cluster_name, config["dry_run"])
+        enable_azurefile_aznfs(config["dry_run"])
 
     # Last, with the cluster at its target version: the CA aws image is the one of Kubernetes 1.35.
     # Installed with 0 replicas: it must not run next to the clusterapi instance (known issue) until MachinePools are used.

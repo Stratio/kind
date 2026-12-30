@@ -24,7 +24,7 @@ The Azure VMs _control-plane_ is a Cluster API `KubeadmControlPlane`. Its webhoo
 
 In each step, the script:
 
-. Changes the Kubernetes version (`vX.Y.0`) and the VM image of the _control-plane_ and of the worker groups that have `node_image` in the `KeosCluster`. The image is taken from `--node-image-map`.
+. Changes the Kubernetes version (1.33.13, 1.34.13, or 1.35.12, depending on the minor) and the VM image of the _control-plane_ and of the worker groups that have `node_image` in the `KeosCluster`. The image is taken from `--node-image-map`: use images of those same versions, so that the _control-plane_ and the nodes end up on the same one.
 . Waits for the `KubeadmControlPlane` to be on the new version, ready, and for all its replicas to be updated. The limit is `--control-plane-timeout` (90 minutes by default).
 . Waits for the worker groups with `node_image` to have all their replicas ready on the new version. It also waits for the nodes' `kubeletVersion` to match that minor version. The limit is `--node-convergence-timeout` (90 minutes by default): it only aborts when no node advances during that time. A group that cluster-autoscaler has reduced to zero nodes is also upgraded: its `MachineDeployment` moves to the new version and the new image. Since it has no nodes, the script does not wait for any and continues with the next group.
 . Waits 90 seconds before the next step.
@@ -180,9 +180,9 @@ This is an example of a map with images from Stratio's Community Gallery:
 [source,json]
 ----
 {
-  "1.33": "/CommunityGalleries/stratio-b00cbc3d-2c79-4721-a4d8-3a2ffbd01854/Images/k8s-node-2204/versions/1.33.13",
-  "1.34": "/CommunityGalleries/stratio-b00cbc3d-2c79-4721-a4d8-3a2ffbd01854/Images/k8s-node-2204/versions/1.34.3",
-  "1.35": "/CommunityGalleries/stratio-b00cbc3d-2c79-4721-a4d8-3a2ffbd01854/Images/k8s-node-2204/versions/1.35.8"
+  "1.33": "/CommunityGalleries/stratiopit-b91c1fee-31bb-4126-b137-6949e9e5564c/Images/Stratio-K8s-1.33.13/Versions/1.0.0",
+  "1.34": "/CommunityGalleries/stratiopit-b91c1fee-31bb-4126-b137-6949e9e5564c/Images/Stratio-K8s-1.34.13/Versions/1.0.0",
+  "1.35": "/CommunityGalleries/stratiopit-b91c1fee-31bb-4126-b137-6949e9e5564c/Images/Stratio-K8s-1.35.12/Versions/1.0.0"
 }
 ----
 
@@ -215,7 +215,7 @@ Respond to the prompts in this order:
 
 . "Press ENTER to continue upgrading the cluster or any other key to abort:": press Enter.
 . "The current helm repository is: <url>. Do you want to indicate a new helm repository? Press enter or specify new repository:" press Enter to keep the current repository if there is no change, or type the URL of the target repository.
-. "Proceed with the k8s_version bump <current version> -> v1.35.0? [y/N]:" type `y`. It is the point of no return.
+. "Proceed with the k8s_version bump <current version> -> v1.35.12? [y/N]:" type `y`. It is the point of no return.
 
 *Expected output on finishing:* "[INFO] Upgrade process finished successfully in ..." and "[INFO] Mode was: REAL — changes were applied".
 
@@ -227,7 +227,7 @@ include::partial$upgrade-monitoring.adoc[]
 
 === `k8s_version` change
 
-During the version change, the script shows one line per step: `Stepping control plane to vX.Y.0`, `Waiting for the real control plane to reach vX.Y.0`, `Waiting for the real worker nodes (<group>) to reach vX.Y.0`, and `Letting the cluster settle for 90s before the next step`.
+During the version change, the script shows one line per step: `Stepping control plane to vX.Y.Z`, `Waiting for the real control plane to reach vX.Y.Z`, `Waiting for the real worker nodes (<group>) to reach vX.Y.Z`, and `Letting the cluster settle for 90s before the next step`.
 
 While the _control-plane_ replicas are being replaced, the lines "[INFO] 1 control-plane Node(s) with no matching Machine — holding until the confirmation window elapses" and "[INFO] 1 etcd member(s) with no matching Node — holding until the confirmation window elapses" may appear. When the wait ends in `OK`, there is no need to do anything.
 
@@ -245,6 +245,23 @@ watch -n30 kubectl get nodes -o custom-columns=NAME:.metadata.name,VERSION:.stat
 
 *Expected output:* the version advances from minor to minor (1.33, 1.34, and 1.35) on the `KubeadmControlPlane`, on the _MachineDeployments_, and on the `kubeletVersion` of the nodes.
 
+=== _Driver_ de Azure Files
+
+Al arrancar, el _driver_ de Azure Files (`azurefile-csi-driver`) instala el paquete `aznfs` en cada nodo. Solo lo necesitan los volúmenes NFS con cifrado en tránsito. La instalación falla en los nodos cuya imagen tiene caducada la clave del repositorio de paquetes de Kubernetes.
+
+Para que la actualización no se detenga por ese motivo, el _script_ la desactiva mientras los nodos son los antiguos y la activa al final. Muestra estas dos líneas:
+
+* Al actualizar el _driver_: "[INFO] Disabling the aznfs installation of azurefile-csi-driver until the nodes are replaced: OK (verified in the DaemonSet: INSTALL_AZNFS_MOUNT=false)".
+* Al final, con todos los nodos sustituidos: "[INFO] Enabling the aznfs installation of azurefile-csi-driver again: OK (verified on every node: INSTALL_AZNFS_MOUNT=true)". El _driver_ se reinicia nodo a nodo y tarda unos 2 minutos en cada uno.
+
+Si el _driver_ no arranca al activarla, el _script_ la desactiva de nuevo, muestra un `[WARN]` y termina la actualización. En ese caso, comprueba que las imágenes de los nodos tienen una clave válida.
+
+Si la segunda línea termina en `SKIP`, quedan nodos en una versión anterior y la instalación sigue desactivada. Cuando se hayan sustituido, vuelve a ejecutar el _script_ con el mismo comando.
+
+IMPORTANT: Los volúmenes NFS con cifrado en tránsito no se pueden montar en los nodos nuevos hasta que el _script_ activa la instalación al final. Si el _cluster_ tiene alguno, el _script_ muestra sus nombres en un `[WARN]`, también en el _dry-run_. Planifica la parada de las aplicaciones que los usan. Ese aviso no impide la actualización.
+
+Si has definido `node.azurefileProxy.installAznfsMount` en el `ConfigMap` `02-azurefile-csi-driver-helm-chart-override-values`, el _script_ respeta tu valor.
+
 == Subsequent checks
 
 In addition to the common xref:operations-manual:upgrade.adoc#_final_verification[final verification], in Azure VMs, check the following:
@@ -258,7 +275,7 @@ kubectl get machines -A
 kubectl get nodes -o custom-columns=NAME:.metadata.name,VERSION:.status.nodeInfo.kubeletVersion
 ----
 +
-*Expected output:* all the machines with `PHASE = Running`; the `KubeadmControlPlane` and the _MachineDeployments_ with `node_image` at `v1.35.0`; and all their nodes with a `kubeletVersion` of `v1.35.<patch>`, corresponding to the 1.35 version image of the map (for example, `v1.35.8`).
+*Expected output:* all the machines with `PHASE = Running`; the `KubeadmControlPlane` and the _MachineDeployments_ with `node_image` at `v1.35.12`; and all their nodes with a `kubeletVersion` of `v1.35.<patch>`, corresponding to the 1.35 version image of the map (for example, `v1.35.12`).
 
 * _Control-plane_ network policy, when the cluster has it:
 +
