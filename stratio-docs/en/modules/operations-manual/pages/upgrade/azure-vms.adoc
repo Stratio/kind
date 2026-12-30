@@ -180,9 +180,9 @@ This is an example of a map with images from Stratio's Community Gallery:
 [source,json]
 ----
 {
-  "1.33": "/CommunityGalleries/stratio-b00cbc3d-2c79-4721-a4d8-3a2ffbd01854/Images/k8s-node-2204/versions/1.33.13",
-  "1.34": "/CommunityGalleries/stratio-b00cbc3d-2c79-4721-a4d8-3a2ffbd01854/Images/k8s-node-2204/versions/1.34.3",
-  "1.35": "/CommunityGalleries/stratio-b00cbc3d-2c79-4721-a4d8-3a2ffbd01854/Images/k8s-node-2204/versions/1.35.8"
+  "1.33": "/CommunityGalleries/stratiopit-b91c1fee-31bb-4126-b137-6949e9e5564c/Images/Stratio-K8s-1.33.13/Versions/1.0.0",
+  "1.34": "/CommunityGalleries/stratiopit-b91c1fee-31bb-4126-b137-6949e9e5564c/Images/Stratio-K8s-1.34.13/Versions/1.0.0",
+  "1.35": "/CommunityGalleries/stratiopit-b91c1fee-31bb-4126-b137-6949e9e5564c/Images/Stratio-K8s-1.35.12/Versions/1.0.0"
 }
 ----
 
@@ -258,7 +258,7 @@ kubectl get machines -A
 kubectl get nodes -o custom-columns=NAME:.metadata.name,VERSION:.status.nodeInfo.kubeletVersion
 ----
 +
-*Expected output:* all the machines with `PHASE = Running`; the `KubeadmControlPlane` and the _MachineDeployments_ with `node_image` at `v1.35.0`; and all their nodes with a `kubeletVersion` of `v1.35.<patch>`, corresponding to the 1.35 version image of the map (for example, `v1.35.8`).
+*Expected output:* all the machines with `PHASE = Running`; the `KubeadmControlPlane` and the _MachineDeployments_ with `node_image` at `v1.35.0`; and all their nodes with a `kubeletVersion` of `v1.35.<patch>`, corresponding to the 1.35 version image of the map (for example, `v1.35.12`).
 
 * _Control-plane_ network policy, when the cluster has it:
 +

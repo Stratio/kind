@@ -34,8 +34,8 @@ In turn, the "kw" alias can be used from the local container to interact with th
 ----
 root@example-azure-control-plane:/# kw get nodes
 NAME                                STATUS   ROLES           AGE   VERSION
-example-azure-control-plane-6kp94   Ready    control-plane   60m   v1.35.8
-example-azure-control-plane-fgkcc   Ready    control-plane   63m   v1.35.8
+example-azure-control-plane-6kp94   Ready    control-plane   60m   v1.35.12
+example-azure-control-plane-fgkcc   Ready    control-plane   63m   v1.35.12
 ...
 ----
 
